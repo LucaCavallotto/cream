@@ -20,8 +20,8 @@ test('Need/Want filters combine with search and allow bulk classification of mat
   await page.locator('#btnSelectMode').click();
   await page.locator('#selectAllCheckbox').check();
   await page.locator('#bulkNeedWant').selectOption('need');
-  page.once('dialog',dialog=>dialog.accept());
   await page.locator('#btnBulkApplyNeedWant').click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
   await expect(page.locator('#transactionResultCount')).toHaveText('0 transactions');
   await tab(page,'Overview');
   await tab(page,'Transactions');

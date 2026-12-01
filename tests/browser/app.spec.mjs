@@ -3,8 +3,9 @@ import Papa from 'papaparse';
 
 test('create a file, enter a transaction, save and reopen the downloaded CSV', async ({ page }) => {
   await launch(page);
-  page.once('dialog', dialog => dialog.accept('new.csv'));
   await page.getByRole('button', { name: 'Create New File', exact: true }).click();
+  await page.locator('.app-dialog input').fill('new.csv');
+  await page.locator('.app-dialog').getByText('Create', { exact: true }).click();
   await addModal(page);
   await page.locator('#inputDate').fill('2026-11-02');
   await page.locator('#inputAmount').fill('-2.50');
@@ -32,14 +33,14 @@ test('edit and delete a transaction, cancel deletion, then undo', async ({ page 
   await expect(page.locator('#inputCategory')).toHaveValue('Income');
   await saveModal(page);
   await expect(page.locator('#transactionsTbody')).toContainText('Changed');
-  page.once('dialog', dialog => dialog.dismiss());
   await page.locator('.btn-del').click();
+  await page.locator('.app-dialog').getByText('Cancel', { exact: true }).click();
   await expect(page.locator('.btn-edit')).toHaveCount(1);
-  page.once('dialog', dialog => dialog.accept());
   await page.locator('.btn-del').click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
   await expect(page.locator('.btn-edit')).toHaveCount(0);
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Undo Changes', exact: true }).click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
   await expect(page.locator('#transactionsTbody')).toContainText('Original');
   await expect(page.locator('#btnSaveChanges')).toBeDisabled();
 });
@@ -84,25 +85,35 @@ test('bulk subcategory, category, tags and delete affect only selected records',
     await page.locator('.transaction-checkbox').nth(1).check();
   }
   await selectTwo();
-  await page.locator('#bulkSubcategorySelect').selectOption('Bills|Subscriptions');
-  page.once('dialog', d => d.accept());
+  const category = page.locator('#bulkCategorySelect');
+  const subcategory = page.locator('#bulkSubcategorySelect');
+  await subcategory.selectOption(JSON.stringify(['Entertainment', 'Subscriptions']));
+  await category.selectOption('Bills');
+  await expect(subcategory).toHaveValue('');
+  await expect(subcategory.locator('optgroup')).toHaveCount(1);
+  await expect(subcategory.locator('optgroup')).toHaveAttribute('label', 'Bills');
+  await category.selectOption('');
+  await expect(subcategory.locator('optgroup[label="Entertainment"]')).toHaveCount(1);
+  await category.selectOption('Bills');
+  await subcategory.selectOption(JSON.stringify(['Bills', 'Subscriptions']));
   await page.locator('#btnBulkApplySubcategory').click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
   await selectTwo();
   await page.locator('#bulkCategorySelect').selectOption('Tools');
-  page.once('dialog', d => d.accept());
   await page.locator('#btnBulkApplyCategory').click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
   await selectTwo();
   await page.locator('#bulkTagsInput').fill('work, #monthly #work');
-  page.once('dialog', d => d.accept());
   await page.locator('#btnBulkApplyTags').click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
   const { rows } = await downloadRows(page);
   expect(rows.filter(r => r.Category === 'Tools')).toHaveLength(2);
   expect(rows.filter(r => r.Category === 'Tools').every(r => r.Subcategory === '')).toBe(true);
   expect(rows.filter(r => r.Tags.includes('#work'))).toHaveLength(2);
   expect(rows.find(r => r.Description === 'Untouched').Category).toBe('Bar');
   await selectTwo();
-  page.once('dialog', d => d.accept());
   await page.locator('#btnBulkDelete').click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
   await expect(page.locator('.btn-edit')).toHaveCount(1);
 });
 
@@ -133,8 +144,8 @@ test('Dataset Health repairs invalid source values and undo restores the report'
   await page.locator('#inputSubcategory').selectOption(JSON.stringify(['Bar', 'Coffee']));
   await saveModal(page);
   await expect(page.locator('#cleanupDirty')).toHaveText('0');
-  page.once('dialog', d => d.accept());
   await page.getByRole('button', { name: 'Undo Changes', exact: true }).click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
   await expect(page.locator('#cleanupDirty')).toHaveText('1');
 });
 
@@ -192,7 +203,7 @@ test('View Transactions and Back preserve exclusions, period, expansions and ori
   await page.locator('#detailedCategoryList .category-header .btn-filter-tx').click();
   await expect(page.locator('#btnBackToAnalytics')).toBeVisible();
   await expect(page.locator('#inputSearchTransaction')).toHaveValue('');
-  await expect(page.locator('#list-tab-pane .scope-note')).toContainText('Bar');
+  await expect(page.locator('#filterCategory')).toHaveValue(JSON.stringify('Bar'));
   await page.locator('#btnBackToAnalytics').click();
   await expect(page.locator('#analytics-tab')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#inputSearchTransaction')).toHaveValue('ETF');
@@ -203,11 +214,9 @@ test('View Transactions and Back preserve exclusions, period, expansions and ori
 
 test('malformed CSV is rejected and view-only mode prevents editing', async ({ page }) => {
   await launch(page);
-  const dialogPromise = page.waitForEvent('dialog');
   const upload = openRawCSV(page, 'wrong,header\n1,2', 'invalid.csv', { valid: false });
-  const dialog = await dialogPromise;
-  expect(dialog.message()).toContain('Incompatible');
-  await dialog.accept();
+  await expect(page.locator('.app-dialog')).toContainText('Incompatible');
+  await page.locator('.app-dialog').getByText('OK').click();
   await upload;
   await expect(page.locator('#landingView')).toBeVisible();
   await openRows(page, [row()]);
@@ -237,12 +246,12 @@ test('native file-save failure keeps the edit pending and baseline unchanged', a
   await expect(page.locator('#expenseModal')).toHaveCSS('opacity', '1');
   await page.locator('#inputDescription').fill('Pending');
   await saveModal(page);
-  page.once('dialog', d => d.accept());
   await page.locator('#btnSaveChanges').click();
+  await page.locator('.app-dialog').getByText('OK', { exact: true }).click();
   await expect(page.locator('#unsavedWarning')).toBeVisible();
   await expect(page.locator('#btnSaveChanges')).toBeEnabled();
-  page.once('dialog', d => d.accept());
   await page.locator('#btnUndoChanges').click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
   await expect(page.locator('#transactionsTbody')).toContainText('Native');
 });
 
@@ -276,8 +285,8 @@ test('drag/drop imports a real File and refuses to discard pending changes when 
   await addModal(page);
   await page.locator('#inlineInput').fill('2026-11-03, -1, Pending');
   await saveModal(page);
-  page.once('dialog', d => d.dismiss());
   await drop('Replacement');
+  await page.locator('.app-dialog').getByText('Cancel', { exact: true }).click();
   await expect(page.locator('.btn-edit')).toHaveCount(2);
   await expect(page.locator('#transactionsTbody')).not.toContainText('Replacement');
   await expect(page.locator('#unsavedWarning')).toBeVisible();

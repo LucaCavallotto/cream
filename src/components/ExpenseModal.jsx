@@ -20,6 +20,7 @@ export default function ExpenseModal({
   onAddClassification,
   tags,
   viewOnly,
+  preview = false,
   onClose,
   onDirtyChange,
   onCommit,
@@ -43,8 +44,8 @@ export default function ExpenseModal({
     [errors, setErrors] = useState([]);
   const initialDraft = useRef(draft);
   useLayoutEffect(() => {
-    onDirtyChange?.(!viewOnly && (inline.trim() !== '' || JSON.stringify(draft) !== JSON.stringify(initialDraft.current)));
-  }, [draft, inline, viewOnly, onDirtyChange]);
+    onDirtyChange?.(!preview && !viewOnly && (inline.trim() !== '' || JSON.stringify(draft) !== JSON.stringify(initialDraft.current)));
+  }, [draft, inline, viewOnly, preview, onDirtyChange]);
   const [adding, setAdding] = useState(''), [newName, setNewName] = useState(''), [nameError, setNameError] = useState('');
   const parsed = useMemo(
     () =>
@@ -74,6 +75,7 @@ export default function ExpenseModal({
     document.body.classList.add('modal-open');
     modal.current.focus();
     function keyboard(event) {
+      if (document.querySelector('dialog[open]')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
@@ -142,7 +144,7 @@ export default function ExpenseModal({
 
   function submit(event) {
     event.preventDefault();
-    if (viewOnly) return;
+    if (viewOnly || preview) return;
     if (parsed?.errors.length || (parsed && !parsed.rows.length)) {
       setErrors(
         parsed.errors.length
@@ -256,6 +258,7 @@ export default function ExpenseModal({
                 {issues.map((issue) => issue.message).join(' · ')}
               </div>
               <form id="expenseForm" onSubmit={submit}>
+                {preview && <p className="alert alert-info">Demo preview. Entries are discarded when you close this form.</p>}
                 <input
                   id="editTransactionId"
                   type="hidden"
@@ -453,7 +456,7 @@ export default function ExpenseModal({
                     </select>
                   </div>
                 </div>
-                {!viewOnly && <div className="mb-3 classification-create">
+                {!viewOnly && !preview && <div className="mb-3 classification-create">
                   <div className="d-flex flex-wrap gap-2">
                     {['category', 'subcategory'].map(kind => <button key={kind} type="button" className="btn btn-outline-secondary btn-sm" onClick={() => { setAdding(kind); setNewName(''); setNameError(''); }}>Add {kind}</button>)}
                   </div>
@@ -517,7 +520,7 @@ export default function ExpenseModal({
                     >
                       Cancel
                     </button>
-                    {!viewOnly && (
+                    {!viewOnly && !preview && (
                       <button
                         type="submit"
                         id="btnSaveTransaction"

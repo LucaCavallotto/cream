@@ -11,12 +11,9 @@ async function refreshPrompt(page) {
 test('native close and refresh confirmations protect pending file edits', async ({ page }) => {
   await launch(page); await openRows(page, [row('Original')]);
   await addModal(page); await page.locator('#inlineInput').fill('2026-11-21, -5, Pending'); await saveModal(page);
-  const pending = page.waitForEvent('dialog');
-  const closing = page.locator('#btnCloseFile').click();
-  const dialog = await pending;
-  expect(dialog.type()).toBe('confirm');
-  expect(dialog.message()).toContain('unsaved changes');
-  await dialog.dismiss(); await closing;
+  await page.locator('#btnCloseFile').click();
+  await expect(page.locator('.app-dialog')).toContainText('unsaved changes');
+  await page.locator('.app-dialog').getByText('Cancel').click();
   await expect(page.locator('#transactionsTbody')).toContainText('Pending');
   await (await refreshPrompt(page)).dismiss();
   await expect(page.locator('#transactionsTbody')).toContainText('Pending');

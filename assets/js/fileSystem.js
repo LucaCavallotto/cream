@@ -19,14 +19,14 @@ export async function readCSVSession(source, { isDemo = false } = {}) {
   };
 }
 
-export async function createCSVSession(environment = globalThis) {
+export async function createCSVSession(environment = globalThis, askFilename = (...args) => environment.prompt(...args)) {
   if (environment.showSaveFilePicker) {
     const handle = await environment.showSaveFilePicker({
       types: [{ description: 'CSV Files', accept: { 'text/csv': ['.csv'] } }],
     });
     return { fileName: handle.name, fileHandle: handle, transactions: [] };
   }
-  const name = environment.prompt(
+  const name = await askFilename(
     'Enter file name for your new CSV:',
     'expenses.csv',
   );

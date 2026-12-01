@@ -18,8 +18,8 @@ test('files open protected and cream returns to Overview without closing or losi
   await expect(page.locator('#currentFileName')).toHaveText('protected.csv');
   await expect(page.locator('#unsavedWarning')).toBeVisible();
   await expect(page.locator('#inputSearchTransaction')).toHaveValue('Coffee');
-  page.once('dialog', dialog => dialog.accept());
   await page.locator('#btnCloseFile').click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
   await openRawCSV(page, text, 'again.csv', { editable: false });
   await expect(page.locator('#btnToggleViewOnly')).toHaveAttribute('aria-pressed', 'true');
 });

@@ -7,6 +7,14 @@ test('built-in demo is permanently read only and a personal demo.csv remains edi
   await expect(page.locator('#btnToggleViewOnly')).toBeHidden();
   await expect(page.locator('#textViewOnly')).toBeVisible();
   await expect(page.locator('#btnSaveChanges')).toBeHidden();
+  const preview = page.getByRole('button', { name: 'Try adding a transaction' });
+  await preview.click();
+  await page.locator('#inputDescription').fill('Temporary preview');
+  await expect(page.locator('#btnSaveTransaction')).toBeHidden();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await preview.click();
+  await expect(page.locator('#inputDescription')).toHaveValue('');
+  await page.keyboard.press('Escape');
   await page.locator('#textViewOnly').click();
   await expect(page.getByRole('dialog', { name: 'Read-only mode', exact: true })).toContainText('always read only');
   await page.getByRole('button', { name: 'Got it', exact: true }).click();

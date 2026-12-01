@@ -1,3 +1,4 @@
+import { confirmAction, requestFilename, showNotice } from './components/appDialog.js';
 import { isReadOnlyDevice } from '../assets/js/device.js';
 import Star from './components/Star.jsx';
 import {
@@ -112,7 +113,7 @@ export default function App() {
       })
       .then((categories) => dispatch({ type: 'categories', categories }))
       .catch((error) => {
-        if (error.name !== 'AbortError') alert(error.message);
+        if (error.name !== 'AbortError') showNotice(error.message);
       });
     return () => controller.abort();
   }, []);
@@ -132,7 +133,7 @@ export default function App() {
   useEffect(() => () => clearTimeout(saveTimer.current), []);
   const canReplace = useCallback(() => {
     const current = currentState.current;
-    return (!current.hasUnsavedChanges && !editorDirty.current) || confirm('You have unsaved changes. Discard them and open another file?');
+    return (!current.hasUnsavedChanges && !editorDirty.current) || confirmAction('You have unsaved changes. Discard them and open another file?');
   }, []);
   const open = useCallback(async (source, options, requestId) => {
     if (!source) return;
@@ -142,14 +143,14 @@ export default function App() {
       const session = await readCSVSession(source, options);
       // Validate first, then ask about the latest working data, not the state
       // captured before a potentially slow disk read. Only the latest request wins.
-      if (request !== fileRequest.current || !canReplace()) return;
+      if (request !== fileRequest.current || !(await canReplace()) || request !== fileRequest.current) return;
       pendingScroll.current = 0;
       dispatch({ type: 'open', session });
       setNotice('');
       setSaved(false);
       closeModal();
     } catch (error) {
-      if (request === fileRequest.current && error.name !== 'AbortError') alert(error.message);
+      if (request === fileRequest.current && error.name !== 'AbortError') showNotice(error.message);
     }
   }, [canReplace, closeModal]);
   useEffect(() => {
@@ -177,7 +178,7 @@ export default function App() {
       try {
         await open(await droppedCSVSource(event.dataTransfer));
       } catch (error) {
-        alert(error.message);
+        showNotice(error.message);
       }
     };
     window.addEventListener('dragenter', enter);
@@ -203,22 +204,22 @@ export default function App() {
     try {
       await open(await pickCSVHandle());
     } catch (error) {
-      if (error.name !== 'AbortError') alert(error.message);
+      if (error.name !== 'AbortError') showNotice(error.message);
     }
   }
   async function create() {
     if (state.deviceReadOnly) return;
     const request = ++fileRequest.current;
     try {
-      const session = await createCSVSession();
-      if (session && request === fileRequest.current && canReplace()) {
+      const session = await createCSVSession(window, requestFilename);
+      if (session && request === fileRequest.current && await canReplace() && request === fileRequest.current) {
         pendingScroll.current = 0;
         dispatch({ type: 'open', session, editable: true });
         setNotice('');
         setSaved(false);
       }
     } catch (error) {
-      if (error.name !== 'AbortError') alert(error.message);
+      if (error.name !== 'AbortError') showNotice(error.message);
     }
   }
   async function save() {
@@ -241,15 +242,15 @@ export default function App() {
         saveTimer.current = setTimeout(() => setSaved(false), 3000);
       }
     } catch (error) {
-      alert(`Error saving file: ${error.message}`);
+      showNotice(`Error saving file: ${error.message}`);
     } finally {
       setSaving(false);
     }
   }
-  function remove(ids) {
+  async function remove(ids) {
     if (
       viewOnly ||
-      !confirm(
+      !await confirmAction(
         `Delete ${ids.length === 1 ? 'this transaction' : `${ids.length} transactions`}?`,
       )
     )
@@ -281,15 +282,15 @@ export default function App() {
         request,
       );
     } catch (error) {
-      if (request === fileRequest.current) alert(error.message);
+      if (request === fileRequest.current) showNotice(error.message);
     } finally {
       setDemoLoading(false);
     }
   }
-  function closeFile() {
+  async function closeFile() {
     if (
       (!state.hasUnsavedChanges && !editorDirty.current) ||
-      confirm('You have unsaved changes. Close without saving?')
+      await confirmAction('You have unsaved changes. Close without saving?')
     ) {
       fileRequest.current++;
       pendingScroll.current = 0;
@@ -397,8 +398,8 @@ export default function App() {
               aria-label="Undo Changes"
               title="Undo Changes"
               disabled={!state.hasUnsavedChanges || saving}
-              onClick={() => {
-                if (confirm('Discard all unsaved changes?')) {
+              onClick={async () => {
+                if (await confirmAction('Discard all unsaved changes?')) {
                   dispatch({ type: 'undo' });
                   setNotice('');
                 }
@@ -514,7 +515,7 @@ export default function App() {
           </div>
         </aside>
         <main id="appView" className="workspace-content" tabIndex={-1}>
-          {state.isDemo && <p className="alert demo-notice" role="status" id="demoNotice">Demo session. Explore the sample dataset in read-only mode.</p>}
+          {state.isDemo && <p className="alert demo-notice" role="status" id="demoNotice">Demo session. Explore the sample dataset in read-only mode. <button type="button" className="btn btn-outline-secondary" onClick={event => openModal(null, event.currentTarget)}>Try adding a transaction</button></p>}
           <div
             id="unsavedWarning"
             className={`save-notice ${state.hasUnsavedChanges ? '' : 'd-none'}`}
@@ -524,8 +525,7 @@ export default function App() {
             You have unsaved changes.
             <span>Save Changes to keep them in your CSV.</span>
           </div>
-          {state.pendingDownload && <div id="downloadConfirmation" className="alert alert-info" role="status">
-            <p>Check that the CSV download finished, then confirm it is saved.</p>
+          {state.pendingDownload && <div id="downloadConfirmation" className="mb-3">
             <div className="d-flex flex-wrap gap-2">
               <button id="btnConfirmDownload" className="btn btn-primary" onClick={() => dispatch({ type: 'save', ...state.pendingDownload })}>Confirm saved</button>
               <button className="btn btn-outline-secondary" onClick={() => dispatch({ type: 'downloadDismiss' })}>Keep unsaved</button>
@@ -602,8 +602,9 @@ export default function App() {
                     </Suspense>
                   ) : (
                     <DatasetHealth
-                      transactions={state.transactions}
-                      categories={state.suggestedCategories}
+                      report={health}
+                      catalog={state.categories}
+                      onBulk={action => dispatch({ ...action, type: 'bulk' })}
                       viewOnly={viewOnly}
                       onEdit={openModal}
                     />
@@ -622,7 +623,8 @@ export default function App() {
           categories={state.categories}
           tags={tags}
           onAddClassification={(category, subcategory) => dispatch({ type: 'addClassification', category, subcategory })}
-          viewOnly={viewOnly}
+          preview={state.isDemo && !modal.transaction}
+          viewOnly={viewOnly && !(state.isDemo && !modal.transaction)}
           onClose={closeModal}
           onDirtyChange={onEditorDirtyChange}
           onCommit={commit}

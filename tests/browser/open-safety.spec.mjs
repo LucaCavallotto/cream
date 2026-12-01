@@ -20,10 +20,9 @@ async function slowOpen(page) {
 test('a slow open checks current unsaved edits when the replacement is ready', async ({ page }) => {
   await prepare(page); await slowOpen(page);
   await addModal(page); await page.locator('#inlineInput').fill('2026-11-21, -2, Pending addition'); await saveModal(page);
-  const dialog = page.waitForEvent('dialog');
   const release = page.evaluate(() => window.releaseSlow());
-  expect((await dialog).message()).toContain('unsaved changes');
-  await (await dialog).dismiss(); await release;
+  await expect(page.locator('.app-dialog')).toContainText('unsaved changes');
+  await page.locator('.app-dialog').getByText('Cancel').click(); await release;
   await expect(page.locator('#currentFileName')).toHaveText('test.csv');
   await expect(page.locator('#transactionsTbody')).toContainText('Pending addition');
   await expect(page.locator('#unsavedWarning')).toBeVisible();
