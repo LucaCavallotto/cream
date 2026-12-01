@@ -91,19 +91,28 @@ for (const width of [390, 1280]) test(`expanded tags show expense categories and
 
 test('period highlights follow the selected month, exclusions and income source', async ({ page }) => {
   await launch(page);
-  await openRows(page, [{ ...row('Meal', -30), Tags: '#out' }, row('Trip', -200, 'Travel', 'Tours', '2026-10-01'), { ...row('Pay', 90, 'Income', 'Salary'), Tags: '#pay' }]);
+  await openRows(page, [
+    { ...row('Meal', -30), Tags: '#out' },
+    row('Trip', -200, 'Travel', 'Tours', '2026-10-01'),
+    { ...row('Pay', 90, 'Income', 'Salary'), Tags: '#pay' },
+    { ...row('Pay adjustment', -100, 'Other', 'One-off'), Tags: '#pay' },
+    { ...row('Freelance', 30, 'Income', 'Freelance'), Tags: '#profitable' },
+    { ...row('Freelance costs', -5, 'Tools', 'Equipment'), Tags: '#profitable' },
+  ]);
   await tab(page, 'Analytics');
   const panel = page.getByRole('region', { name: 'Period highlights' });
   await page.locator('#analyticsTimePeriod').selectOption('overall');
   await expect(panel.locator('.highlight-spending li strong')).toHaveText(['Travel → Tours', 'Bar → Coffee']);
   await expect(panel.locator('.highlight-spending')).toContainText('#out');
-  await expect(panel.locator('.highlight-income')).toContainText('#pay');
+  await expect(panel.locator('.highlight-income')).toContainText('#profitable');
+  await expect(panel.locator('.highlight-income')).not.toContainText('#pay');
+  await expect(panel.locator('.highlight-income .highlight-amount').last()).toContainText('€25.00');
   await page.locator('#analyticsTimePeriod').selectOption('current_month');
   await expect(panel).toContainText('Bar');
-  await expect(panel).toContainText('Income → Salary');
-  await panel.locator('[data-filter="Income → Salary"]').click();
+  await expect(panel).toContainText('Income → Freelance');
+  await panel.locator('[data-filter="Income → Freelance"]').click();
   await expect(page.locator('#transactionsTbody tr[data-id]')).toHaveCount(1);
-  await expect(page.locator('#transactionsTbody')).toContainText('Pay');
+  await expect(page.locator('#transactionsTbody')).toContainText('Freelance');
   await page.locator('#btnBackToAnalytics').click();
   await page.getByText('Exclude categories', { exact: true }).click();
   await page.locator('#analyticsExcludeAll').click();

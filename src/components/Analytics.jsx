@@ -2,6 +2,7 @@ import NeedWantSummary from './NeedWantSummary.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AnalyticsChart from './AnalyticsChart.jsx';
 import { analyticsModel } from '../../assets/js/analyticsModel.js';
+import PeriodHighlights from './PeriodHighlights.jsx';
 import { isValidTransactionDate } from '../../assets/js/datasetHealth.js';
 import AnalyticsFilters from './AnalyticsFilters.jsx';
 import Money from './Money.jsx';
@@ -37,48 +38,6 @@ function ViewTransactions({ name, scope, onDrilldown, small = false }) {
     >
       <i className="bi bi-search" />
     </button>
-  );
-}
-
-function PeriodHighlights({ model, onDrilldown }) {
-  const sections = [
-    { heading: 'Top spending', kind: 'expenses', groups: model.spending, total: model.expenses, tagField: 'expenses' },
-    { heading: 'Top income', kind: 'income', groups: model.incomeGroups, total: model.income, tagField: 'income' },
-  ];
-  return (
-    <section className="cream-panel period-highlights mb-4" aria-labelledby="highlightsHeading">
-      <h2 id="highlightsHeading">Period highlights</h2>
-      <div className="highlights-columns">
-        {sections.map(({ heading, kind, groups, total, tagField }) => {
-          const spending = kind === 'expenses';
-          const ranked = groups.flatMap(group => group.subcategories.map(([subcategory, amount]) => ({
-            category: group.name, subcategory, amount,
-          }))).sort((a, b) => b.amount - a.amount || a.category.localeCompare(b.category) || a.subcategory.localeCompare(b.subcategory)).slice(0, 3);
-          const highest = model.tags.reduce((max, tag) => Math.max(max, tag[tagField]), 0);
-          const topTags = model.tags.filter(tag => highest > 0 && tag[tagField] === highest);
-          return <div key={kind} className={spending ? 'highlight-spending' : 'highlight-income'}>
-            <h3>{heading}</h3>
-            {ranked.length === 0 && <p>No {kind} in this period.</p>}
-            <ol>
-              {ranked.map(({ category, subcategory, amount }) => {
-                const label = category + ' → ' + subcategory;
-                return <li key={JSON.stringify([category, subcategory])}>
-                  <strong>{label}</strong>
-                  <ViewTransactions name={label} scope={{ kind, category, subcategory, label }} onDrilldown={onDrilldown} />
-                  <div className="highlight-amount"><Money value={spending ? -amount : amount} signed /> <small>{(100 * amount / total).toFixed(1)}%</small></div>
-                </li>;
-              })}
-            </ol>
-            <h4>{spending ? 'Top spending tag' : 'Top income tag'}</h4>
-            {topTags.length ? topTags.map(tag => <div key={tag.name}>
-              <strong>{tag.name}</strong>
-              <ViewTransactions name={tag.name} scope={{ kind: 'tags', tag: tag.name, side: kind, label: tag.name + ' · ' + heading }} onDrilldown={onDrilldown} />
-              <div className="highlight-amount"><Money value={spending ? -highest : highest} signed /></div>
-            </div>) : <p className="text-muted">No tagged {spending ? 'expenses' : 'income'}.</p>}
-          </div>;
-        })}
-      </div>
-    </section>
   );
 }
 

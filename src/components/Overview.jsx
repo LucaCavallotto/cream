@@ -7,6 +7,7 @@ import { compareTransactions } from '../../assets/js/transactions.js';
 import { formatDate } from '../../assets/js/dateTime.js';
 import Money from './Money.jsx';
 import { getCategoryMeta } from '../../assets/js/categoryMeta.js';
+import PeriodHighlights from './PeriodHighlights.jsx';
 
 function CardCallout({ children, onClick }) {
   return <div className="card-callout"><button type="button" onClick={onClick}>{children}<span aria-hidden="true">↗</span></button></div>;
@@ -23,6 +24,7 @@ export default function Overview({
   onTab,
   onEdit,
   onViewAll,
+  onDrilldown,
 }) {
   const flowModel = useMemo(() => analyticsModel(state.transactions, state.analyticsExclusions, 'last_12_months', ''), [state.transactions, state.analyticsExclusions]);
   const recent = [...state.transactions]
@@ -157,6 +159,11 @@ export default function Overview({
         </section>
       </div>
       <NeedWantSummary rows={model.selection.included} />
+      <PeriodHighlights
+        compact
+        model={model}
+        onDrilldown={onDrilldown}
+      />
       <section className="cream-panel recent-panel">
         <div className="panel-heading">
           <div>

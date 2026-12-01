@@ -1,0 +1,59 @@
+import Money from './Money.jsx';
+
+function ViewTransactions({ name, scope, onDrilldown, small = false }) {
+  return <button type="button" title="View Transactions" style={small ? { fontSize: '.75rem' } : undefined}
+    className={`btn btn-sm btn-filter-tx ${small ? 'btn-outline-secondary py-0 px-2' : 'btn-link text-muted p-0 ms-1'}`}
+    data-filter={name} onClick={event => { event.stopPropagation(); onDrilldown(scope); }}>
+    <i className="bi bi-search" />
+  </button>;
+}
+
+export default function PeriodHighlights({ model, onDrilldown, compact = false }) {
+  const sections = [
+    { heading: 'Top spending', kind: 'expenses', groups: model.spending, total: model.expenses },
+    { heading: 'Top income', kind: 'income', groups: model.incomeGroups, total: model.income },
+  ];
+  return (
+    <section className="cream-panel period-highlights mb-4" aria-labelledby="highlightsHeading">
+      <h2 id="highlightsHeading">Period highlights</h2>
+      <div className="highlights-columns">
+        {sections.map(({ heading, kind, groups, total }) => {
+          const spending = kind === 'expenses';
+          const ranked = groups.flatMap(group => group.subcategories.map(([subcategory, amount]) => ({
+            category: group.name, subcategory, amount,
+          }))).sort((a, b) => b.amount - a.amount || a.category.localeCompare(b.category) || a.subcategory.localeCompare(b.subcategory)).slice(0, 3);
+          const topTags = model.tags.filter(tag => spending
+            ? tag.income - tag.expenses < 0
+            : tag.income - tag.expenses > 0)
+            .sort((a, b) => spending
+              ? a.income - a.expenses - (b.income - b.expenses)
+              : b.income - b.expenses - (a.income - a.expenses))
+            .slice(0, 1);
+          return <div key={kind} className={spending ? 'highlight-spending' : 'highlight-income'}>
+            <h3>{heading}</h3>
+            {ranked.length === 0 && <p>No {kind} in this period.</p>}
+            <ol>
+              {ranked.slice(0, compact ? 1 : ranked.length).map(({ category, subcategory, amount }) => {
+                const label = category + ' → ' + subcategory;
+                return <li key={JSON.stringify([category, subcategory])}>
+                  <strong>{label}</strong>
+                  <ViewTransactions name={label} scope={{ kind, category, subcategory, label }} onDrilldown={onDrilldown} />
+                  <div className="highlight-amount"><Money value={spending ? -amount : amount} signed /> <small>{(100 * amount / total).toFixed(1)}%</small></div>
+                </li>;
+              })}
+            </ol>
+            <h4>{spending ? 'Top spending tag' : 'Top income tag'}</h4>
+            {topTags.length ? topTags.map(tag => <div key={tag.name}>
+              <strong>{tag.name}</strong>
+              <ViewTransactions name={tag.name} scope={{ kind: 'tags', tag: tag.name, side: kind, label: tag.name + ' · ' + heading }} onDrilldown={onDrilldown} />
+              <div className="highlight-amount">
+                <Money value={tag.income - tag.expenses} signed />
+              </div>
+            </div>) : <p className="text-muted">No tagged {spending ? 'expenses' : 'income'}.</p>}
+          </div>;
+        })}
+      </div>
+    </section>
+  );
+}
+

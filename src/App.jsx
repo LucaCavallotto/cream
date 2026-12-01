@@ -569,6 +569,10 @@ export default function App() {
                         dispatch({ type: 'clearTransactionFilters' });
                         changeTab('Transactions');
                       }}
+                      onDrilldown={(scope) => {
+                        dispatch({ type: 'drilldown', filter: scope, scrollY: window.scrollY });
+                        changeTab('Transactions');
+                      }}
                     />
                   ) : name === 'Transactions' ? (
                     <Transactions
