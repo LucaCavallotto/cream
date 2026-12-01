@@ -308,7 +308,7 @@ test('subcategory choices narrow by category and clearing the category restores 
   await expect(page.locator('#inputSubcategory optgroup')).toHaveCount(21);
   await page.locator('#inputCategory').selectOption('Travel');
   await expect(page.locator('#inputSubcategory optgroup')).toHaveCount(1);
-  await page.locator('#inputSubcategory').selectOption(JSON.stringify(['Travel', 'Transport']));
+  await page.locator('#inputSubcategory').selectOption(JSON.stringify(['Travel', 'Accommodation']));
   await page.locator('#inputCategory').selectOption('');
   await page.locator('#inputSubcategory').selectOption(JSON.stringify(['Income', 'Salary']));
   await expect(page.locator('#inputCategory')).toHaveValue('Income');
@@ -610,9 +610,7 @@ test('supporting text and tag bars remain readable in light and dark themes', as
       await page.emulateMedia({ colorScheme: theme });
       await expect(page.locator('html')).toHaveAttribute('data-bs-theme', theme);
       await tab(page, 'Analytics');
-      const title = page.locator('.breakdown-tags .card-title');
-      const blue = await title.evaluate(el => getComputedStyle(el).color);
-      await expect(page.locator('.breakdown-tags .category-progress-bar').first()).toHaveCSS('background-color', blue);
+      await expect(page.locator('.breakdown-tags .category-progress-bar')).toHaveCount(0);
       await page.locator('#analyticsExclusionsPanel > summary').click();
       await expect(page.locator('#analyticsExclusionsPanel > summary')).toHaveCSS('font-size', '16px');
       await expect(page.locator('#analyticsExclusionSummary')).toHaveCSS('font-size', '14px');

@@ -1,10 +1,12 @@
 import { isValidTransactionDate } from './datasetHealth.js';
 
 export function createTransactionFilters() {
-  return { category: '', subcategory: '', from: '', to: '', type: '', needWant: '' };
+  return { category: '', subcategory: '', from: '', to: '', type: '', needWant: '', tag: '' };
 }
 
 export function matchesTransactionFilters(transaction, filters) {
+  if (filters.tag && !(transaction.Tags || '').split(/\s+/).includes(filters.tag))
+    return false;
   if (filters.needWant) {
     const value = transaction.NeedWant || 'unclassified';
     if (value !== filters.needWant) return false;

@@ -1,5 +1,57 @@
 import { test, expect, launch, openRows, row, tab } from './fixtures.mjs';
 
+test('tag filtering matches whole tags and combines with the other ledger filters', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [
+    { ...row('Dinner', -20, 'Food & Dining', 'Restaurant'), Tags: '#trip #food' },
+    { ...row('Lunch', -10, 'Food & Dining', 'Fast Food'), Tags: '#trip-next' },
+    { ...row('Train', -40, 'Transportation', 'Train'), Tags: '#trip' },
+    row('Coffee'),
+  ]);
+  await page.getByText('Transaction filters', { exact: true }).click();
+  const tag = page.getByLabel('Tag', { exact: true });
+  await expect(tag.locator('option')).toHaveText(['All tags', '#food', '#trip', '#trip-next']);
+  await tag.selectOption('#trip');
+  await expect(page.locator('.btn-edit')).toHaveCount(2);
+  await page.locator('#filterCategory').selectOption(JSON.stringify('Food & Dining'));
+  await expect(page.locator('.btn-edit')).toHaveCount(1);
+  await expect(page.getByRole('row', { name: /Dinner Restaurant/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(tag).toHaveValue('');
+  await expect(page.locator('.btn-edit')).toHaveCount(4);
+});
+
+test('analytics stacks breakdowns in narrow windows and ranks tags by the visible amount', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [
+    { ...row('Hotel', -100, 'Travel', 'Accommodation'), Tags: '#trip' },
+    { ...row('Refund', 95, 'Income', 'Reimbursement'), Tags: '#trip' },
+    { ...row('Supplies', -70, 'Shopping', 'Home'), Tags: '#home' },
+  ]);
+  await tab(page, 'Analytics');
+  const cards = page.locator('.analytics-breakdowns > .analytics-breakdown');
+  for (const width of [320, 390, 1024, 1199, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [spending, income, tags] = await Promise.all((await cards.all()).map(card => card.boundingBox()));
+    if (width < 1200) {
+      expect(income.y).toBeGreaterThanOrEqual(spending.y + spending.height);
+      expect(tags.y).toBeGreaterThanOrEqual(income.y + income.height);
+      expect(tags.width).toBe(spending.width);
+    } else {
+      expect(income.y).toBe(spending.y);
+      expect(tags.y).toBe(spending.y);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  const sort = page.getByLabel('Sort tags by');
+  const amounts = page.locator('#detailedTagsList .category-amount-badge');
+  const names = page.locator('#detailedTagsList .category-header .fw-bold');
+  await expect(sort).toHaveCount(0);
+  await expect(names).toHaveText(['#home', '#trip']);
+  await expect(amounts).toHaveText(['−€70.00', '−€5.00']);
+
+});
+
 for (const width of [390, 1280]) test(`expanded tags show expense categories and update with scope at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   await launch(page);
@@ -35,4 +87,26 @@ for (const width of [390, 1280]) test(`expanded tags show expense categories and
   await tab(page, 'Analytics');
   await expect(detail).toBeVisible();
   await expect(page.locator('#unsavedWarning')).toBeHidden();
+});
+
+test('period highlights follow the selected month, exclusions and income source', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [{ ...row('Meal', -30), Tags: '#out' }, row('Trip', -200, 'Travel', 'Tours', '2026-10-01'), { ...row('Pay', 90, 'Income', 'Salary'), Tags: '#pay' }]);
+  await tab(page, 'Analytics');
+  const panel = page.getByRole('region', { name: 'Period highlights' });
+  await page.locator('#analyticsTimePeriod').selectOption('overall');
+  await expect(panel.locator('.highlight-spending li strong')).toHaveText(['Travel → Tours', 'Bar → Coffee']);
+  await expect(panel.locator('.highlight-spending')).toContainText('#out');
+  await expect(panel.locator('.highlight-income')).toContainText('#pay');
+  await page.locator('#analyticsTimePeriod').selectOption('current_month');
+  await expect(panel).toContainText('Bar');
+  await expect(panel).toContainText('Income → Salary');
+  await panel.locator('[data-filter="Income → Salary"]').click();
+  await expect(page.locator('#transactionsTbody tr[data-id]')).toHaveCount(1);
+  await expect(page.locator('#transactionsTbody')).toContainText('Pay');
+  await page.locator('#btnBackToAnalytics').click();
+  await page.getByText('Exclude categories', { exact: true }).click();
+  await page.locator('#analyticsExcludeAll').click();
+  await expect(panel).toContainText('No expenses in this period.');
+  await expect(panel).toContainText('No income in this period.');
 });

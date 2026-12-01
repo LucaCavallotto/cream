@@ -1,4 +1,4 @@
-export default function TransactionFilters({ state, dispatch }) {
+export default function TransactionFilters({ state, dispatch, tags }) {
   const filters = state.transactionFilters;
   const groups = new Map(
     Object.entries(state.categories).map(([category, subs]) => [
@@ -10,6 +10,11 @@ export default function TransactionFilters({ state, dispatch }) {
     if (!groups.has(t.Category)) groups.set(t.Category, new Set());
     groups.get(t.Category).add(t.Subcategory);
   });
+  const scope = state.analyticsDrilldown;
+  if (scope?.category !== undefined) {
+    if (!groups.has(scope.category)) groups.set(scope.category, new Set());
+    if (scope.subcategory !== undefined) groups.get(scope.category).add(scope.subcategory);
+  }
   const update = (field, value) =>
     dispatch({
       type: 'transactionFilters',
@@ -20,12 +25,13 @@ export default function TransactionFilters({ state, dispatch }) {
       },
     });
   return (
-    <details className="transaction-filters cream-panel mb-3">
+    <details open={scope ? true : undefined} className="transaction-filters cream-panel mb-3">
       <summary>
         Transaction filters
         {Object.values(filters).filter(Boolean).length ? ' · Active' : ''}
       </summary>
       <div className="row g-3 mt-1">
+        {scope && <p className="small text-muted mb-0">Analytics exclusions apply. Only valid transactions are included.</p>}
         <div className="col-sm-6 col-lg-4">
           <label className="form-label" htmlFor="filterCategory">
             Category
@@ -97,8 +103,22 @@ export default function TransactionFilters({ state, dispatch }) {
             <option value="unclassified">Not classified</option>
           </select>
         </div>
+        <div className="col-sm-6 col-lg-4">
+          <label className="form-label" htmlFor="filterTag">Tag</label>
+          <select
+            className="form-select"
+            id="filterTag"
+            value={filters.tag}
+            onChange={(event) => update('tag', event.target.value)}
+          >
+            <option value="">All tags</option>
+            {filters.tag && !tags.includes(filters.tag) && <option value={filters.tag}>{filters.tag}</option>}
+            {tags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
+          </select>
+        </div>
+        <div className="col-12"><div className="row g-3">
         {['from', 'to'].map((field) => (
-          <div className="col-sm-6 col-lg-4" key={field}>
+          <div className="col-6 col-lg-4" key={field}>
             <label className="form-label" htmlFor={`filter-${field}`}>
               {field === 'from' ? 'From' : 'To'}
             </label>
@@ -114,6 +134,7 @@ export default function TransactionFilters({ state, dispatch }) {
             </div>
           </div>
         ))}
+        </div></div>
         {filters.from && filters.to && filters.from > filters.to && (
           <p className="text-danger" role="alert">
             The start date must be before or equal to the end date.

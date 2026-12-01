@@ -40,7 +40,49 @@ function ViewTransactions({ name, scope, onDrilldown, small = false }) {
   );
 }
 
-function Breakdown({ kind, groups, periodLabel, onDrilldown }) {
+function PeriodHighlights({ model, onDrilldown }) {
+  const sections = [
+    { heading: 'Top spending', kind: 'expenses', groups: model.spending, total: model.expenses, tagField: 'expenses' },
+    { heading: 'Top income', kind: 'income', groups: model.incomeGroups, total: model.income, tagField: 'income' },
+  ];
+  return (
+    <section className="cream-panel period-highlights mb-4" aria-labelledby="highlightsHeading">
+      <h2 id="highlightsHeading">Period highlights</h2>
+      <div className="highlights-columns">
+        {sections.map(({ heading, kind, groups, total, tagField }) => {
+          const spending = kind === 'expenses';
+          const ranked = groups.flatMap(group => group.subcategories.map(([subcategory, amount]) => ({
+            category: group.name, subcategory, amount,
+          }))).sort((a, b) => b.amount - a.amount || a.category.localeCompare(b.category) || a.subcategory.localeCompare(b.subcategory)).slice(0, 3);
+          const highest = model.tags.reduce((max, tag) => Math.max(max, tag[tagField]), 0);
+          const topTags = model.tags.filter(tag => highest > 0 && tag[tagField] === highest);
+          return <div key={kind} className={spending ? 'highlight-spending' : 'highlight-income'}>
+            <h3>{heading}</h3>
+            {ranked.length === 0 && <p>No {kind} in this period.</p>}
+            <ol>
+              {ranked.map(({ category, subcategory, amount }) => {
+                const label = category + ' → ' + subcategory;
+                return <li key={JSON.stringify([category, subcategory])}>
+                  <strong>{label}</strong>
+                  <ViewTransactions name={label} scope={{ kind, category, subcategory, label }} onDrilldown={onDrilldown} />
+                  <div className="highlight-amount"><Money value={spending ? -amount : amount} signed /> <small>{(100 * amount / total).toFixed(1)}%</small></div>
+                </li>;
+              })}
+            </ol>
+            <h4>{spending ? 'Top spending tag' : 'Top income tag'}</h4>
+            {topTags.length ? topTags.map(tag => <div key={tag.name}>
+              <strong>{tag.name}</strong>
+              <ViewTransactions name={tag.name} scope={{ kind: 'tags', tag: tag.name, side: kind, label: tag.name + ' · ' + heading }} onDrilldown={onDrilldown} />
+              <div className="highlight-amount"><Money value={spending ? -highest : highest} signed /></div>
+            </div>) : <p className="text-muted">No tagged {spending ? 'expenses' : 'income'}.</p>}
+          </div>;
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Breakdown({ kind, groups, onDrilldown }) {
   const [showAll, setShowAll] = useState(false),
     [expanded, setExpanded] = useState(new Set());
   const tag = kind === 'tags',
@@ -61,6 +103,9 @@ function Breakdown({ kind, groups, periodLabel, onDrilldown }) {
       ? 'btnShowMoreIncome'
       : 'btnShowMoreCategories';
   const color = tag ? 'info' : income ? 'success' : 'primary';
+  const orderedGroups = tag
+    ? [...groups].sort((a, b) => a.total - b.total || a.name.localeCompare(b.name))
+    : groups;
   const total = groups.reduce(
     (sum, group) => sum + (tag ? group.volume : group.total),
     0,
@@ -76,19 +121,15 @@ function Breakdown({ kind, groups, periodLabel, onDrilldown }) {
       <div className="card shadow-sm h-100">
         <div className="card-header bg-transparent border-bottom-0 d-flex justify-content-between align-items-center">
           <h5 className="card-title mb-0">
-            {title}{' '}
-            <small className="text-muted fw-normal">({periodLabel})</small>
+            {title}
           </h5>
-          <span
-            className={`badge bg-${color}-subtle text-${color} border border-${color}-subtle`}
-          >
-            {periodLabel}
-          </span>
         </div>
         <div className="card-body p-0">
           <div id={listId} className="list-group list-group-flush">
             {groups.length ? (
-              groups.slice(0, showAll ? groups.length : 5).map((group) => {
+              orderedGroups.slice(0, showAll ? groups.length : 5).map((group) => {
+                const amount = group.total;
+                const netTone = amount > 0 ? 'text-success' : amount < 0 ? 'text-danger' : 'text-body';
                 const percent =
                   total > 0
                     ? ((tag ? group.volume : group.total) / total) * 100
@@ -118,14 +159,11 @@ function Breakdown({ kind, groups, periodLabel, onDrilldown }) {
                     >
                       <div className="flex-grow-1">
                         <div className="d-flex justify-content-between align-items-start mb-1">
-                          <div>
-                            <span
+                          <div className={tag ? "tag-name-row" : undefined}>
+                            <span title={tag ? group.name : undefined}
                               className="fw-bold d-inline-block"
                               style={{ fontSize: '1.1rem' }}
                             >
-                              {tag && (
-                                <i className="bi bi-tag-fill text-info me-1 small" />
-                              )}
                               {group.name}
                             </span>{' '}
                             <ViewTransactions
@@ -133,28 +171,23 @@ function Breakdown({ kind, groups, periodLabel, onDrilldown }) {
                               scope={tag ? { kind, tag: group.name, label: group.name } : { kind, category: group.name, label: group.name }}
                               onDrilldown={onDrilldown}
                             />
-                            <span className="text-muted small d-block">
-                              {tag ? 'Net' : 'Total'} for {periodLabel}
-                            </span>
                           </div>
                           <div className="text-end">
                             <span
-                              className={`category-amount-badge ${tag && group.total < 0 ? 'text-danger' : 'text-success'}`}
+                              className={`category-amount-badge ${tag ? netTone : 'text-success'}`}
                               style={{ fontSize: '1.1rem', fontWeight: 700 }}
                             >
-                              <Money value={group.total} signed={income || (tag && group.total > 0)} />
+                              <Money value={kind === 'expenses' ? -amount : amount} signed={income || (tag && amount > 0)} />
                             </span>
-                            <div className="text-muted small">
-                              {percent.toFixed(1)}%{tag ? ' of tagged vol' : ''}
-                            </div>
+                            {!tag && <div className="text-muted small">{percent.toFixed(1)}%</div>}
                           </div>
                         </div>
-                        <div className="category-progress">
+                        {!tag && <div className="category-progress">
                           <div
                             className={`category-progress-bar ${tag ? 'bg-info' : income ? 'bg-success' : ''}`}
                             style={{ width: `${percent}%` }}
                           />
-                        </div>
+                        </div>}
                       </div>
                       <div className="ms-3">
                         <i className="bi bi-chevron-down chevron-icon text-muted" />
@@ -166,13 +199,19 @@ function Breakdown({ kind, groups, periodLabel, onDrilldown }) {
                       {tag ? (
                         <>
                           <div className="subcategory-item d-flex justify-content-between align-items-center">
-                            <span className="text-muted">Income</span>
+                            <span className="text-muted">Net <ViewTransactions small name="Net" scope={{ kind, tag: group.name, label: group.name + " · Net" }} onDrilldown={onDrilldown} /></span>
+                            <span className={`fw-semibold ${netTone}`}>
+                              <Money value={group.total} signed={group.total > 0} />
+                            </span>
+                          </div>
+                          <div className="subcategory-item d-flex justify-content-between align-items-center">
+                            <span className="text-muted">Income <ViewTransactions small name="Income" scope={{ kind, tag: group.name, side: 'income', label: group.name + " · Income" }} onDrilldown={onDrilldown} /></span>
                             <span className="fw-semibold text-success">
                               <Money value={group.income} signed />
                             </span>
                           </div>
                           <div className="subcategory-item d-flex justify-content-between align-items-center">
-                            <span className="text-muted">Expenses</span>
+                            <span className="text-muted">Expenses <ViewTransactions small name="Expenses" scope={{ kind, tag: group.name, side: 'expenses', label: group.name + " · Expenses" }} onDrilldown={onDrilldown} /></span>
                             <span className="fw-semibold text-danger">
                               <Money value={-group.expenses} />
                             </span>
@@ -181,7 +220,7 @@ function Breakdown({ kind, groups, periodLabel, onDrilldown }) {
                             <p className="tag-spending-title">Spending by category</p>
                             {group.spending.length ? group.spending.map(([category, amount]) => (
                               <div key={category} className="subcategory-item d-flex justify-content-between align-items-center gap-3">
-                                <span className="text-muted">{category}</span>
+                                <span className="text-muted">{category}<ViewTransactions small name={category} scope={{ kind, tag: group.name, side: "expenses", category, label: group.name + " · " + category }} onDrilldown={onDrilldown} /></span>
                                 <span className="fw-semibold text-danger"><Money value={-amount} /></span>
                               </div>
                             )) : <p className="tag-spending-empty">No expenses for this tag in the selected period.</p>}
@@ -196,7 +235,7 @@ function Breakdown({ kind, groups, periodLabel, onDrilldown }) {
                             <span className="text-muted">{sub}</span>
                             <div className="d-flex align-items-center gap-2">
                               <span className="fw-semibold">
-                                <Money value={amount} signed={income} />
+                                <Money value={kind === 'expenses' ? -amount : amount} signed={income} />
                               </span>
                               <ViewTransactions
                                 name={sub}
@@ -291,6 +330,7 @@ export default function Analytics({
       ),
     [state.transactions, state.analyticsExclusions, period, selectedMonth],
   );
+  const openDrilldown = (scope) => onDrilldown({ ...scope, period, month: selectedMonth, now: new Date().toISOString(), label: `${scope.label} · ${model.periodLabel}` });
   return (
     <>
       <div className="page-heading">
@@ -371,20 +411,20 @@ export default function Analytics({
             id="metricDelta"
             className={model.net >= 0 ? 'positive' : 'negative'}
           >
-            <Money value={model.net} signed fit />
+            <Money value={model.net} signed fit={active} />
           </h2>
         </div>
         <div className="analytics-in-out">
           <div>
             <span className="eyebrow">↙ MONEY IN</span>
             <h2 id="metricIncome" className="positive">
-              <Money value={model.income} fit />
+              <Money value={model.income} fit={active} />
             </h2>
           </div>
           <div>
             <span className="eyebrow">↗ MONEY OUT</span>
             <h2 id="metricExpenses" className="negative">
-              <Money value={model.expenses} fit />
+              <Money value={model.expenses} fit={active} />
             </h2>
           </div>
         </div>
@@ -393,7 +433,7 @@ export default function Analytics({
           <div>
             <span className="analytics-kpi-label">Current month</span>
             <div className="comparison-value">
-              <strong id="metricCurrentMonth"><Money value={model.current} fit /></strong>
+              <strong id="metricCurrentMonth"><Money value={model.current} fit={active} /></strong>
               <span
                 id="metricComparisonPercent"
                 className={
@@ -407,10 +447,11 @@ export default function Analytics({
           </div>
           <div>
             <span className="analytics-kpi-label">Previous month</span>
-            <div className="comparison-value"><strong id="metricPrevMonth"><Money value={model.previous} fit /></strong></div>
+            <div className="comparison-value"><strong id="metricPrevMonth"><Money value={model.previous} fit={active} /></strong></div>
           </div>
         </div>
       </div>
+      <PeriodHighlights model={model} onDrilldown={openDrilldown} />
       <NeedWantSummary rows={model.rows} />
       <div className="analytics-charts">
         <ChartCard
@@ -432,20 +473,17 @@ export default function Analytics({
         <Breakdown
           kind="expenses"
           groups={model.spending}
-          periodLabel={model.periodLabel}
-          onDrilldown={(scope) => onDrilldown({ ...scope, period, month: selectedMonth, now: new Date().toISOString(), label: `${scope.label} · ${model.periodLabel}` })}
+          onDrilldown={openDrilldown}
         />
         <Breakdown
           kind="income"
           groups={model.incomeGroups}
-          periodLabel={model.periodLabel}
-          onDrilldown={(scope) => onDrilldown({ ...scope, period, month: selectedMonth, now: new Date().toISOString(), label: `${scope.label} · ${model.periodLabel}` })}
+          onDrilldown={openDrilldown}
         />
         <Breakdown
           kind="tags"
           groups={model.tags}
-          periodLabel={model.periodLabel}
-          onDrilldown={(scope) => onDrilldown({ ...scope, period, month: selectedMonth, now: new Date().toISOString(), label: `${scope.label} · ${model.periodLabel}` })}
+          onDrilldown={openDrilldown}
         />
       </div>
     </>

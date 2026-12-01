@@ -1,5 +1,31 @@
 import { filterAnalyticsPeriod, selectAnalyticsTransactions } from './analyticsScope.js';
-import { createTransactionFilters } from './transactionFilters.js';
+import { createTransactionFilters, matchesTransactionFilters } from './transactionFilters.js';
+function localDay(date) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
+
+function drilldownFilters(scope) {
+  const filters = createTransactionFilters();
+  if (!scope || typeof scope !== 'object') return filters;
+  const side = scope.kind === 'tags' ? scope.side : scope.kind;
+  filters.type = side === 'expenses' ? 'expense' : side || '';
+  filters.tag = scope.kind === 'tags' ? scope.tag : '';
+  if (scope.category !== undefined) filters.category = JSON.stringify(scope.category);
+  if (scope.subcategory !== undefined) filters.subcategory = JSON.stringify([scope.category, scope.subcategory]);
+  const now = new Date(scope.now);
+  if (scope.period === 'current_month' || (scope.period === 'specific_month' && scope.month)) {
+    const month = scope.period === 'specific_month' ? new Date(scope.month + '-01T12:00:00') : now;
+    filters.from = localDay(new Date(month.getFullYear(), month.getMonth(), 1));
+    filters.to = localDay(new Date(month.getFullYear(), month.getMonth() + 1, 0));
+  }
+  const months = { last_3_months: 3, last_6_months: 6, last_12_months: 12 }[scope.period];
+  if (months) {
+    now.setMonth(now.getMonth() - months);
+    filters.from = localDay(now);
+  }
+  return filters;
+}
+
 export function beginAnalyticsDrilldown(state, filter, searchText, scrollY) {
   // Keep the original list context even if a second drilldown is requested.
   state.analyticsReturnContext ??= {
@@ -12,7 +38,7 @@ export function beginAnalyticsDrilldown(state, filter, searchText, scrollY) {
     state.analyticsReturnContext.transactionFilters ??= {
       ...state.transactionFilters,
     };
-    state.transactionFilters = createTransactionFilters();
+    state.transactionFilters = drilldownFilters(filter);
   }
   state.analyticsDrilldown = typeof filter === 'object' ? filter : null;
   state.searchQuery = typeof filter === 'string' ? filter.toLowerCase() : '';
@@ -31,12 +57,16 @@ export function finishAnalyticsDrilldown(state) {
   return context;
 }
 
-export function drilldownTransactions(transactions, exclusions, scope) {
-  if (!scope) return transactions;
-  return filterAnalyticsPeriod(selectAnalyticsTransactions(transactions, exclusions).included, scope.period, scope.month, new Date(scope.now))
-    .filter(t => scope.kind === 'tags'
-      ? (t.Tags || '').split(/\s+/).includes(scope.tag)
-      : (t.Category || 'Uncategorized') === scope.category &&
-        (scope.subcategory === undefined || (t.Subcategory || '(No Subcategory)') === scope.subcategory) &&
-        (scope.kind === 'income' ? t.Amount > 0 : t.Amount < 0));
+export function drilldownTransactions(transactions, exclusions, scope, filters) {
+  if (!scope) return transactions.filter(t => matchesTransactionFilters(t, filters || {}));
+  const initial = drilldownFilters(scope);
+  const selected = filters || initial;
+  let rows = selectAnalyticsTransactions(transactions, exclusions).included;
+  if (selected.from === initial.from && selected.to === initial.to)
+    rows = filterAnalyticsPeriod(rows, scope.period, scope.month, new Date(scope.now));
+  return rows.filter(t => matchesTransactionFilters({
+    ...t,
+    Category: selected.category === JSON.stringify('Uncategorized') ? t.Category || 'Uncategorized' : t.Category,
+    Subcategory: selected.subcategory === initial.subcategory && scope.subcategory === '(No Subcategory)' ? t.Subcategory || '(No Subcategory)' : t.Subcategory,
+  }, selected));
 }

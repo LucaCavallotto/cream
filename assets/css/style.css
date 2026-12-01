@@ -1864,7 +1864,7 @@ button:disabled {
 }
 .health-summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-block: 1px solid var(--line);
   margin-bottom: 20px;
 }
@@ -2034,10 +2034,7 @@ button:disabled {
     gap: 20px;
   }
   .analytics-breakdowns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .analytics-breakdown:first-child {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
   }
   .analytics-period-controls {
     flex-wrap: wrap;
@@ -2772,11 +2769,7 @@ button:disabled {
     font-size: 13px;
   }
   .analytics-breakdowns {
-    grid-template-columns: 1fr;
     gap: 16px;
-  }
-  .analytics-breakdown:first-child {
-    grid-column: auto;
   }
   .analytics-breakdown .card-title {
     font-size: 16px;
@@ -3570,6 +3563,7 @@ body {
 @media (max-width: 767.98px) {
   .analytics-comparison > .eyebrow { font-size: 15px; }
 }
+.demo-notice .btn { margin: .25rem .5rem; padding: .5rem .875rem; }
 .demo-notice {
   color: var(--amber);
   background: color-mix(in srgb, var(--amber) 9%, var(--paper));
@@ -3592,6 +3586,7 @@ body {
 .breakdown-expenses .card-title { color: var(--red); }
 .breakdown-income .card-title { color: var(--green); }
 .breakdown-tags .card-title, .analytics-breakdown .category-header .fw-bold { color: var(--blue); }
+#filter-from, #filter-to { min-width: 0; width: 100%; }
 .analytics-controls .form-label, label[for="analyticsTimePeriod"], .form-label.small { font-size: 16px; }
 #cleanupStatus { font-size: 17px; line-height: 1.6; }
 .health-explainer { font-size: 16px; }
@@ -4024,3 +4019,24 @@ body {
     padding: 0 0 0 clamp(16px, 2.25vw, 32px);
   }
 }
+
+.tag-name-row { display: flex; align-items: center; min-width: 0; }
+.tag-name-row > .fw-bold { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag-name-row > button { flex: 0 0 auto; }
+.app-dialog { width: min(28rem, calc(100% - 2rem)); max-height: 85dvh; overflow: auto; }
+.app-dialog button { min-height: 44px; }
+
+.period-highlights { padding: clamp(18px, 3vw, 32px); }
+.period-highlights h2 { font-size: 22px; font-weight: 650; margin: 0 0 24px; }
+.highlights-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.highlights-columns h3 { font-size: 18px; font-weight: 650; }
+.highlights-columns ol { padding-left: 1.6rem; margin-bottom: 20px; }
+.highlights-columns li { padding: 8px 0; }
+.highlights-columns li::marker, .highlight-amount small { color: var(--muted); font-size: 14px; }
+.highlights-columns strong { overflow-wrap: anywhere; }
+.highlights-columns h4 { border-top: 1px solid var(--line); padding-top: 16px; font-size: 16px; font-weight: 600; }
+.highlight-amount { font-size: 18px; font-weight: 600; }
+.highlight-amount small { margin-left: 6px; font-weight: 400; }
+.highlight-spending .highlight-amount { color: var(--red); }
+.highlight-income .highlight-amount { color: var(--green); }
+@media (max-width: 767.98px) { .highlights-columns { grid-template-columns: minmax(0, 1fr); gap: 24px; } }

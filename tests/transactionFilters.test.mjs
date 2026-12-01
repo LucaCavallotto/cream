@@ -55,12 +55,14 @@ test('drilldowns clear ledger filters temporarily, restore them on return and ne
   let state = createAppState();
   state = appReducer(state, {
     type: 'transactionFilters',
-    value: { ...state.transactionFilters, type: 'income' },
+    value: { ...state.transactionFilters, type: 'income', tag: '#trip' },
   });
   state = appReducer(state, { type: 'drilldown', filter: 'Bar', scrollY: 80 });
   assert.equal(state.transactionFilters.type, '');
+  assert.equal(state.transactionFilters.tag, '');
   state = appReducer(state, { type: 'tab', tab: 'Analytics' });
   assert.equal(state.transactionFilters.type, 'income');
+  assert.equal(state.transactionFilters.tag, '#trip');
   assert.equal(state.hasUnsavedChanges, false);
   state = appReducer(state, { type: 'clearTransactionFilters' });
   assert.deepEqual(state.transactionFilters, createTransactionFilters());

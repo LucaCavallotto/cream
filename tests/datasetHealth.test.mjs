@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { analyzeDataset, getTransactionIssues, isValidTransactionDate, parseImportedAmount } from '../assets/js/datasetHealth.js';
+import { buildCatalog } from '../assets/js/classificationCatalog.js';
 
 const categories = JSON.parse(readFileSync(new URL('../public/data/categories.json', import.meta.url)));
 const transaction = {
@@ -70,7 +71,25 @@ test('CSV amount parsing preserves missing and malformed data instead of manufac
   assert.equal(parseImportedAmount('+20'), 20);
 });
 
-test('original Travel / Transport and newer Trip Transport remain valid', () => {
-  assert.deepEqual(codes({ Category: 'Travel', Subcategory: 'Transport' }), []);
-  assert.deepEqual(codes({ Category: 'Travel', Subcategory: 'Trip Transport' }), []);
+test('travel transport is omitted from suggestions and remains valid when imported', () => {
+  const legacy = ['Transport', 'Trip Transport'];
+  const imported = legacy.map(Subcategory => ({ ...transaction, Category: 'Travel', Subcategory }));
+  const catalog = buildCatalog(categories, imported);
+  for (const Subcategory of legacy) {
+    assert(!categories.Travel.includes(Subcategory));
+    assert(catalog.Travel.includes(Subcategory));
+    assert.deepEqual(codes({ Category: 'Travel', Subcategory }), []);
+  }
+});
+
+test('the catalog suggests water, wine, fast food and bike or scooter expenses', () => {
+  for (const [category, subcategory] of [
+    ['Bar', 'Water'],
+    ['Bar', 'Wine'],
+    ['Food & Dining', 'Fast Food'],
+    ['Transportation', 'Bike & Scooter Sharing'],
+    ['Vehicles', 'Bikes & Scooters'],
+  ]) {
+    assert(categories[category].includes(subcategory));
+  }
 });

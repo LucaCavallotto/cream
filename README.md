@@ -74,13 +74,15 @@ Overview cards use centered callouts at the bottom. **This month** opens Analyti
 
 ### Filters and analytics exclusions
 
-Transaction filters combine with search. Empty From/To controls show **Any date**, meaning no date limit is applied. Use **Need / Want** to show **Need**, **Want** or **Not classified** records; **All classifications** removes this restriction. Old CSV records without NeedWant are included in Not classified. Filter the unclassified records, unlock editing on desktop and use bulk selection to assign a value. Updated records immediately leave the list when they no longer match the filter. **Clear** resets the ledger's search and selectors. **Select all** in desktop bulk-edit mode selects only visible matching records.
+Transaction filters combine with search. Choose **Tag** to match an exact tag, including on transactions with multiple tags. Empty From/To controls show **Any date**, meaning no date limit is applied. Use **Need / Want** to show **Need**, **Want** or **Not classified** records; **All classifications** removes this restriction. Old CSV records without NeedWant are included in Not classified. Filter the unclassified records, unlock editing on desktop and use bulk selection to assign a value. Updated records immediately leave the list when they no longer match the filter. **Clear** resets the ledger's search and selectors. **Select all** in desktop bulk-edit mode selects only visible matching records.
 
 In Analytics, select **Time Period** above the two exclusion panels. Each panel starts with **Include all** (green) and **Exclude all** (red). These controls affect only their own type of exclusion: category controls keep individual selections, and transaction controls keep category rules. Bulk transaction actions cover the entire dataset, even when the transaction search is active. Records covered by a category rule stay excluded until that rule is removed. You cannot add the same category exclusion twice. The monthly comparison always compares the current and previous calendar months using the same exclusions.
 
-Expand a tag in **Detailed Tags Breakdown** to see its income and expense totals and the categories of its expenses, ordered by amount. These categories follow the selected period and exclusions; income does not reduce category spending. A transaction with multiple tags contributes its full amount to each tag.
+**Period highlights** shows the three largest category/subcategory pairs for spending and income, with their shares of the selected period. Each list also shows the tags with the highest total expenses or income. Analytics exclusions apply. Use the magnifying glass to inspect the matching records.
 
-The magnifying glasses in breakdowns open the exact category/subcategory or tag, matching the source period, amount sign and exclusions. **Back to Analytics** restores the analysis and the previous ledger search, sorting and filters. Ledger filters can further narrow a drilldown; Clear removes that temporary scope too.
+In **Detailed Tags Breakdown**, tags are ordered by signed net balance, from the largest deficit to the highest surplus. The displayed balance keeps its sign and uses green for positive, red for negative and neutral text for zero. Expand a tag to see its signed balance, income, expenses and spending by category. The breakdown follows the selected period and exclusions. A transaction with multiple tags contributes its full amount to each tag.
+
+The magnifying glasses in breakdowns open the exact category/subcategory or tag, matching the source period, amount sign and exclusions. **Back to Analytics** restores the analysis and the previous ledger search, sorting and filters. The selected category, subcategory, tag, type and date range appear in **Transaction filters**, where you can adjust them. **Clear** also removes the analytics exclusions from this ledger view.
 
 A yellow notice in Overview and Analytics counts active category, subcategory and individual transaction exclusions. Expand **Show details** to inspect classification rules, or choose **Review exclusions** to open the relevant controls without resetting your selections.
 
@@ -110,7 +112,7 @@ Choose a category to narrow the subcategory list. With no category, or an `Uncat
 
 The catalog combines [built-in suggestions](public/data/categories.json) with classifications in the current CSV. Use **Add category** or **Add subcategory** for a new name. Case and whitespace duplicates are rejected. New names become portable when used in a transaction and saved in the CSV. Unused additions disappear when a different file is opened. Imported names remain readable and selectable even when no longer suggested.
 
-Custom classifications are valid. Dataset Health shows them for information and flags similar spellings as possible duplicates for manual review. It never automatically renames or merges records. Missing fields still need attention; tags and notes are optional.
+In Dataset Health, click the custom classification count to inspect those transactions. In an unlocked file, choose **Select transactions**, select the records, then apply one correction to all of them. Custom classifications are valid. Dataset Health shows them for information and flags similar spellings as possible duplicates for manual review. It never automatically renames or merges records. Missing fields still need attention; tags and notes are optional.
 
 Some useful examples:
 
@@ -120,11 +122,16 @@ Some useful examples:
 | Coffee bought for a friend | Treats → Coffee |
 | A meal bought for someone | Treats → Meals |
 | Reusable water bottle | Shopping → Everyday Accessories |
+| Bottled water from a bar or kiosk | Bar → Water |
+| A glass of wine at a bar | Bar → Wine |
+| Fast food meal | Food & Dining → Fast Food |
+| Shared bike or scooter ride | Transportation → Bike & Scooter Sharing |
+| Buying or maintaining your own bike or scooter | Vehicles → Bikes & Scooters |
 | Work software subscription, including AI services | Tools → Software & Licenses |
-| Transport during a trip | Travel → Trip Transport; the original Travel → Transport remains valid |
-| Everyday transport | Transportation → the relevant subcategory |
+| Train during a trip | Transportation → Train, with a trip tag such as `#paris` |
+| Restaurant during a trip | Food & Dining → Restaurant, with the same trip tag |
 
-Click a record to edit it, or inspect it while locked. Desktop **Select** mode supports changing category, subcategory and tags for selected rows, as well as deletion. Deletion and bulk changes ask for confirmation.
+Click a record to edit it, or inspect it while locked. Desktop **Select** mode supports changing category, subcategory and tags for selected rows, as well as deletion. Choose a category to narrow the bulk subcategory list before applying the change. Deletion and bulk changes ask for confirmation.
 
 ## Quick Inline Entry
 
@@ -200,7 +207,7 @@ Financial data is processed locally in the browser. There is no account, automat
 | Symptom | What to check |
 | --- | --- |
 | Editing buttons are missing | Existing files start locked. Unlock with the header lock on desktop. Smartphones and iPad cannot be unlocked. |
-| Save Changes is missing in the demo | The demo always stays read only. Open or create your own file to add and save transactions. |
+| Save Changes is missing in the demo | Choose **Try adding a transaction** to explore the editor. Closing the preview discards your entries. Open your own file to save transactions. |
 | Saving downloads a file | This is the fallback when direct writes are unavailable. Use the downloaded CSV as the updated version. |
 | A CSV is rejected | Check the required headers and optional NeedWant column above and quote commas/newlines correctly. Rejection leaves the current file open. |
 | Totals differ from the ledger | Check analytics period and exclusions. Invalid dates/amounts are omitted from calculations; the ledger and health checks retain all records. |

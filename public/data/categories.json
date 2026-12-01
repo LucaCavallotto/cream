@@ -15,7 +15,9 @@
     "Gelato",
     "Mixed Order",
     "Snack",
-    "Soda"
+    "Soda",
+    "Water",
+    "Wine"
   ],
   "Bills": [
     "Phone & Internet",
@@ -49,6 +51,7 @@
   "Food & Dining": [
     "Canteen",
     "Delivery & Takeaway",
+    "Fast Food",
     "Groceries",
     "Restaurant"
   ],
@@ -138,6 +141,7 @@
   ],
   "Transportation": [
     "Airline",
+    "Bike & Scooter Sharing",
     "Bus",
     "Public Transport",
     "Rental",
@@ -150,9 +154,7 @@
     "Accommodation",
     "Fees",
     "Souvenirs",
-    "Tours",
-    "Trip Transport",
-    "Transport"
+    "Tours"
   ],
   "Treats": [
     "Coffee",
@@ -163,6 +165,7 @@
     "Other"
   ],
   "Vehicles": [
+    "Bikes & Scooters",
     "Car Payment & Lease",
     "Fuel",
     "Insurance",

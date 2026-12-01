@@ -9,6 +9,10 @@ test('Other subcategory drilldown matches its parent, sign, month and exclusions
   const group = page.locator('#detailedCategoryList [data-breakdown-key="Shopping"]');
   await group.locator('.category-header').click();
   await group.locator('.subcategory-list .btn-filter-tx').click();
+  await expect(page.locator('#filterType')).toHaveValue('expense');
+  await expect(page.locator('#filter-from')).toHaveValue('2026-11-01');
+  await expect(page.locator('#filter-to')).toHaveValue('2026-11-30');
+  await expect(page.locator('#filterSubcategory')).toHaveValue(JSON.stringify(['Shopping', 'Other']));
   await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(1);
   await expect(page.locator('#transactionsTbody')).toContainText('Wanted');
   await page.locator('#btnBackToAnalytics').click();

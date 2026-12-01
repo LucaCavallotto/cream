@@ -1,7 +1,7 @@
+import { confirmAction } from './appDialog.js';
 import { isValidTransactionDate } from '../../assets/js/datasetHealth.js';
 import { drilldownTransactions } from '../../assets/js/analyticsNavigation.js';
 import TransactionFilters from './TransactionFilters.jsx';
-import { matchesTransactionFilters } from '../../assets/js/transactionFilters.js';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { compareTransactions } from '../../assets/js/transactions.js';
 import { formatDate } from '../../assets/js/dateTime.js';
@@ -54,7 +54,7 @@ export default function Transactions({
   }, [state.isSelectionMode]);
   const rows = useMemo(
     () =>
-      drilldownTransactions(state.transactions, state.analyticsExclusions, state.analyticsDrilldown)
+      drilldownTransactions(state.transactions, state.analyticsExclusions, state.analyticsDrilldown, state.transactionFilters)
         .filter(
           (t) =>
             !state.searchQuery ||
@@ -71,7 +71,6 @@ export default function Transactions({
                 .includes(state.searchQuery),
             ),
         )
-        .filter((t) => matchesTransactionFilters(t, state.transactionFilters))
         .sort((a, b) => compareTransactions(a, b, state.sort)),
     [
       state.transactions,
@@ -89,10 +88,10 @@ export default function Transactions({
         ? state.selectedIds.filter((value) => value !== id)
         : [...state.selectedIds, id],
     });
-  const bulk = (field, value) => {
+  const bulk = async (field, value) => {
     if ((!value && field !== 'NeedWant') || !state.selectedIds.length) return;
     if (
-      confirm(
+      await confirmAction(
         `Apply ${field.toLowerCase()} to ${state.selectedIds.length} transactions?`,
       )
     )
@@ -107,7 +106,6 @@ export default function Transactions({
       >
         <i className="bi bi-arrow-left" aria-hidden="true" /> Back to Analytics
       </button>
-      {state.analyticsDrilldown && <p className="scope-note" role="status">Analytics selection: {state.analyticsDrilldown.label}. Period and exclusions apply.</p>}
       <div className="page-heading">
         <div>
           <h1>Transactions</h1>
@@ -176,7 +174,7 @@ export default function Transactions({
           </select>
         </div>
       </div>
-      <TransactionFilters state={state} dispatch={dispatch} />
+      <TransactionFilters state={state} dispatch={dispatch} tags={tags} />
       <div
         id="bulkActionsMenu"
         className={`mb-3 p-3 bg-body-tertiary rounded shadow-sm border border-primary-subtle ${state.isSelectionMode ? '' : 'd-none'}`}
@@ -209,9 +207,12 @@ export default function Transactions({
                 id="bulkCategorySelect"
                 className="form-select"
                 value={bulkCategory}
-                onChange={(e) => setBulkCategory(e.target.value)}
+                onChange={(e) => {
+                  setBulkCategory(e.target.value);
+                  setBulkSubcategory('');
+                }}
               >
-                <option value="" disabled>
+                <option value="">
                   Choose...
                 </option>
                 {Object.keys(state.categories).map((cat) => (
@@ -221,7 +222,7 @@ export default function Transactions({
               <button
                 id="btnBulkApplyCategory"
                 className="btn btn-primary"
-                disabled={!state.selectedIds.length}
+                disabled={!state.selectedIds.length || !bulkCategory}
                 onClick={() => bulk('Category', bulkCategory)}
               >
                 Apply
@@ -246,26 +247,23 @@ export default function Transactions({
                 <option value="" disabled>
                   Choose...
                 </option>
-                {Object.entries(state.categories).map(([cat, subs]) => (
-                  <optgroup key={cat} label={cat}>
-                    {subs.map((sub) => (
-                      <option key={sub} value={`${cat}|${sub}`}>
-                        {sub}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
+                {Object.entries(state.categories)
+                  .filter(([cat]) => !bulkCategory || cat === bulkCategory)
+                  .map(([cat, subs]) => (
+                    <optgroup key={cat} label={cat}>
+                      {subs.map((sub) => (
+                        <option key={sub} value={JSON.stringify([cat, sub])}>
+                          {sub}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
               </select>
               <button
                 id="btnBulkApplySubcategory"
                 className="btn btn-primary"
-                disabled={!state.selectedIds.length}
-                onClick={() =>
-                  bulk(
-                    'Subcategory',
-                    bulkSubcategory ? bulkSubcategory.split('|') : '',
-                  )
-                }
+                disabled={!state.selectedIds.length || !bulkSubcategory}
+                onClick={() => bulk('Subcategory', JSON.parse(bulkSubcategory))}
               >
                 Apply
               </button>
