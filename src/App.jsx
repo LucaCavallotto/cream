@@ -288,10 +288,11 @@ export default function App() {
     }
   }
   async function closeFile() {
-    if (
-      (!state.hasUnsavedChanges && !editorDirty.current) ||
-      await confirmAction('You have unsaved changes. Close without saving?')
-    ) {
+    const hasPendingChanges = state.hasUnsavedChanges || editorDirty.current;
+    const message = hasPendingChanges
+      ? 'Close this file and discard unsaved changes?'
+      : 'Close this file?';
+    if (await confirmAction(message)) {
       fileRequest.current++;
       pendingScroll.current = 0;
       dispatch({ type: 'close' });
@@ -388,7 +389,7 @@ export default function App() {
               }}
               aria-haspopup="dialog"
               id="textViewOnly"
-              className={`read-only-badge ${viewOnly ? '' : 'd-none'}`}
+              className={`read-only-badge ${viewOnly && (state.isDemo || state.deviceReadOnly) ? '' : 'd-none'}`}
             >
               Read only
             </button>

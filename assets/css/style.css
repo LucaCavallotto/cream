@@ -3051,11 +3051,12 @@ button:disabled {
 @media (max-width: 767.98px) {
   .cream-header.has-file {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto auto;
-    grid-template-rows: 44px 40px;
-    height: 112px;
+    grid-template-columns: minmax(0, 1fr) repeat(4, 44px);
+    grid-template-rows: 44px auto 44px;
+    height: auto;
+    min-height: 156px;
     gap: 4px 6px;
-    padding: 10px 18px;
+    padding: 8px 12px;
   }
   :root {
     --chrome-height: 150px;
@@ -3068,7 +3069,7 @@ button:disabled {
     display: contents;
   }
   .global-add {
-    grid-column: 2 / 5;
+    grid-column: 2 / 6;
     grid-row: 1;
     margin: 0;
     justify-self: end;
@@ -3080,7 +3081,7 @@ button:disabled {
     content: none;
   }
   .file-context {
-    grid-column: 1;
+    grid-column: 1 / -1;
     grid-row: 2;
     margin: 0;
     width: 100%;
@@ -3100,18 +3101,20 @@ button:disabled {
   }
   #btnUndoChanges {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 3;
   }
   #btnSaveChanges {
     grid-column: 3;
-    grid-row: 2;
+    grid-row: 3;
     margin: 0;
   }
   #btnCloseFile {
-    grid-column: 4;
-    grid-row: 2;
+    grid-column: 5;
+    grid-row: 3;
     margin: 0;
   }
+  #btnToggleViewOnly:not(.d-none) { grid-column: 4; grid-row: 3; }
+  .cream-header.is-read-only .read-only-badge { grid-column: 2 / 5; grid-row: 1; }
   .read-only-badge {
     grid-column: 2 / 4;
     grid-row: 1;
@@ -4027,6 +4030,7 @@ body {
 .app-dialog button { min-height: 44px; }
 
 .period-highlights { padding: clamp(18px, 3vw, 32px); }
+.overview .period-highlights { margin-top: 24px; }
 .period-highlights h2 { font-size: 22px; font-weight: 650; margin: 0 0 24px; }
 .highlights-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
 .highlights-columns h3 { font-size: 18px; font-weight: 650; }
@@ -4040,3 +4044,27 @@ body {
 .highlight-spending .highlight-amount { color: var(--red); }
 .highlight-income .highlight-amount { color: var(--green); }
 @media (max-width: 767.98px) { .highlights-columns { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+
+@media (min-width: 768px) {
+  .file-actions #btnUndoChanges { order: 1; }
+  .file-actions #btnSaveChanges { order: 2; }
+  .file-actions .global-add { order: 3; }
+  .file-actions #btnToggleViewOnly { order: 4; }
+  .file-actions #btnCloseFile { order: 5; }
+}
+
+@media (max-width: 767.98px) {
+  .cream-header.has-file.supports-editing:not(.is-read-only) {
+    grid-template-columns: minmax(0, 1fr) repeat(5, 44px);
+    grid-template-rows: 44px auto 44px;
+    min-height: 156px;
+    height: auto;
+  }
+  .cream-header.has-file.supports-editing:not(.is-read-only) .brand-lockup { grid-column: 1; grid-row: 1; }
+  .cream-header.has-file.supports-editing:not(.is-read-only) .file-context { grid-column: 1 / -1; grid-row: 2; }
+  .cream-header.has-file.supports-editing:not(.is-read-only) .global-add { grid-column: 4; grid-row: 3; }
+  .cream-header.has-file.supports-editing:not(.is-read-only) #btnUndoChanges { grid-column: 2; grid-row: 3; }
+  .cream-header.has-file.supports-editing:not(.is-read-only) #btnSaveChanges { grid-column: 3; grid-row: 3; }
+  .cream-header.has-file.supports-editing:not(.is-read-only) #btnToggleViewOnly { grid-column: 5; grid-row: 3; }
+  .cream-header.has-file.supports-editing:not(.is-read-only) #btnCloseFile { grid-column: 6; grid-row: 3; }
+}
