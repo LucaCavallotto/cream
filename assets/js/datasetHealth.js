@@ -61,16 +61,18 @@ export function analyzeDataset(transactions, categories) {
   const counts = Object.fromEntries(Object.keys(HEALTH_CHECKS).map(code => [code, 0]));
   const dirty = [];
   const custom = customClassifications(transactions, categories);
+  const customRows = [];
   const catalog = buildCatalog(categories, transactions);
   transactions.forEach((transaction, index) => {
     const issues = getTransactionIssues(transaction, catalog);
-    const duplicate = custom.find(entry => entry.category === transaction.Category && entry.subcategory === (transaction.Subcategory || '') && entry.suggestion);
-    if (duplicate) issues.push({ code: 'similar_classification', message: `Possible duplicate of “${duplicate.suggestion}”. Review before renaming; your data has not been changed.` });
+    const duplicate = custom.find(entry => entry.category === transaction.Category && entry.subcategory === (transaction.Subcategory || ''));
+    if (duplicate) customRows.push({ transaction, recordNumber: index + 1, issues });
+    if (duplicate?.suggestion) issues.push({ code: 'similar_classification', message: `Possible duplicate of “${duplicate.suggestion}”. Review before renaming; your data has not been changed.` });
     if (issues.length) dirty.push({ transaction, recordNumber: index + 1, issues });
     issues.forEach(issue => counts[issue.code]++);
   });
   return {
-    custom,
+    custom, customRows,
     total: transactions.length,
     clean: transactions.length - dirty.length,
     issueCount: Object.values(counts).reduce((sum, count) => sum + count, 0),

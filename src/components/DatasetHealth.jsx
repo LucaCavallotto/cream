@@ -1,26 +1,37 @@
+import { confirmAction } from './appDialog.js';
 import Money from './Money.jsx';
 import { formatDate } from '../../assets/js/dateTime.js';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
-  analyzeDataset,
+  isValidTransactionDate,
   HEALTH_CHECKS,
 } from '../../assets/js/datasetHealth.js';
 
 export default function DatasetHealth({
-  transactions,
-  categories,
+  report,
+  catalog,
+  onBulk,
   viewOnly,
   onEdit,
 }) {
   const [filter, setFilter] = useState(''),
     [limit, setLimit] = useState(50);
-  const report = useMemo(
-    () => analyzeDataset(transactions, categories),
-    [transactions, categories],
+  const [selected, setSelected] = useState(null);
+  const [field, setField] = useState('Subcategory');
+  const [value, setValue] = useState('');
+  const filtered = filter === 'custom' ? report.customRows : report.dirty.filter(
+    row => !filter || row.issues.some(issue => issue.code === filter),
   );
-  const filtered = report.dirty.filter(
-    (row) => !filter || row.issues.some((issue) => issue.code === filter),
-  );
+  const ids = filtered.filter(row => selected?.includes(row.transaction.id)).map(row => row.transaction.id);
+  const valid = value.trim() && (field !== 'DateTime' || isValidTransactionDate(value))
+    && (field !== 'Amount' || Number.isFinite(Number(value)));
+  async function apply() {
+    if (viewOnly || !valid || !ids.length || !await confirmAction(`Apply this ${field.toLowerCase()} to ${ids.length} selected transactions?`)) return;
+    const replacement = field === 'Subcategory' ? JSON.parse(value) : field === 'Amount' ? Number(value) : value;
+    onBulk({ field, value: replacement, ids });
+    setSelected(null);
+    setValue('');
+  }
   return (
     <>
       <div
@@ -45,7 +56,7 @@ export default function DatasetHealth({
           review, not blocked transactions.
         </p>
         <p>
-          Checks cover the entire open dataset, independently of search and
+          A transaction can have several issues. Transactions to review counts each affected record once. Issues found counts each individual problem. Checks cover the entire open dataset, independently of search and
           analytics filters. Invalid dates and amounts stay outside analytics
           until corrected. Corrections stay in memory until Save Changes; Undo
           Changes restores your last saved data.
@@ -59,6 +70,7 @@ export default function DatasetHealth({
       <div className="health-summary" aria-live="polite">
         {[
           ['cleanupTotal', 'Total transactions', report.total, ''],
+          ['cleanupCustom', 'Transactions with custom classifications', report.customRows.length, ''],
           ['cleanupClean', 'No detected issues', report.clean, 'text-success'],
           [
             'cleanupDirty',
@@ -71,7 +83,7 @@ export default function DatasetHealth({
           <div key={id}>
             <h6 className={id === 'cleanupIssueCount' && value > 0 ? 'text-danger' : 'text-muted'}>{label}</h6>
             <p id={id} className={`h3 mb-0 ${color}`}>
-              {value}
+              {id === 'cleanupCustom' ? <button className="btn btn-link p-0 fs-4" aria-label="Show transactions with custom classifications" onClick={() => { setFilter('custom'); setLimit(50); setSelected(null); }}>{value}</button> : value}
             </p>
           </div>
         ))}
@@ -91,10 +103,12 @@ export default function DatasetHealth({
           value={filter}
           onChange={(e) => {
             setFilter(e.target.value);
+            setSelected(null);
             setLimit(50);
           }}
         >
           <option value="">All issues</option>
+          <option value="custom">Custom classifications ({report.customRows.length})</option>
           {Object.entries(HEALTH_CHECKS)
             .filter(([code]) => report.counts[code] || code === filter)
             .map(([code, label]) => (
@@ -104,6 +118,22 @@ export default function DatasetHealth({
             ))}
         </select>
       </div>
+      {!viewOnly && filtered.length > 0 && <div className="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <button className="btn btn-outline-secondary" onClick={() => { setSelected(selected ? null : []); setValue(''); }}>{selected ? 'Cancel selection' : 'Select transactions'}</button>
+        {selected && <>
+          <button className="btn btn-outline-secondary" onClick={() => setSelected(filtered.map(row => row.transaction.id))}>Select all matching</button>
+          <span>{ids.length} selected</span>
+          <select className="form-select w-auto" aria-label="Field to correct" value={field} onChange={e => { setField(e.target.value); setValue(''); }}>
+            {['Category', 'Subcategory', 'Description', 'Amount', 'DateTime'].map(name => <option key={name}>{name}</option>)}
+          </select>
+          {['Category', 'Subcategory'].includes(field) ? <select className="form-select w-auto" aria-label="Replacement classification" value={value} onChange={e => setValue(e.target.value)}>
+            <option value="">Choose classification…</option>
+            {Object.entries(catalog).map(([category, subs]) => field === 'Category' ? <option key={category}>{category}</option> :
+              <optgroup key={category} label={category}>{subs.map(sub => <option key={sub} value={JSON.stringify([category, sub])}>{sub}</option>)}</optgroup>)}
+          </select> : <input className="form-control w-auto" aria-label="Replacement value" type={field === 'Amount' ? 'number' : 'text'} placeholder={field === 'DateTime' ? 'ISO date or timestamp' : field} value={value} onChange={e => setValue(e.target.value)} />}
+          <button className="btn btn-primary" disabled={!valid || !ids.length} onClick={apply}>Apply correction</button>
+        </>}
+      </div>}
       <div id="cleanupRecords" className="list-group mb-3">
         {filtered
           .slice(0, limit)
@@ -112,6 +142,7 @@ export default function DatasetHealth({
               <div className="health-record-content">
                 <div className="overflow-hidden">
                   <h6 className="fw-bold text-break mb-1">
+                    {!viewOnly && selected && <input type="checkbox" className="form-check-input me-2" aria-label={`Select transaction ${recordNumber}`} checked={selected.includes(t.id)} onChange={e => setSelected(e.target.checked ? [...selected, t.id] : selected.filter(id => id !== t.id))} />}
                     #{recordNumber} ·{' '}
                     {t.Description.trim() || '(Missing description)'}
                   </h6>
@@ -141,7 +172,7 @@ export default function DatasetHealth({
         className={`alert alert-success ${filtered.length ? 'd-none' : ''}`}
         role="status"
       >
-        {report.dirty.length
+        {filter === 'custom' ? 'No transactions with custom classifications.' : report.dirty.length
           ? 'No transactions match this issue filter.'
           : report.total
             ? 'All transactions pass the dataset checks.'
@@ -150,7 +181,7 @@ export default function DatasetHealth({
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <span id="cleanupVisibleCount" className="small text-muted">
           Showing {Math.min(filtered.length, limit)} of {filtered.length}{' '}
-          transactions to review
+          matching transactions
         </span>
         <button
           id="cleanupShowMore"

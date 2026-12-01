@@ -36,3 +36,20 @@ test('possible duplicate names remain unchanged and their review suggestion foll
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.locator('#btnSaveChanges')).toBeDisabled();
 });
+
+test('custom classifications can be inspected and corrected together without counting as issues', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [row('First', -1, 'Local', 'Lunch'), row('Second', -2, 'Local', 'Lunch'), row('Coffee')]);
+  await page.getByRole('tab', { name: 'Dataset Health', exact: true }).click();
+  await expect(page.locator('#cleanupIssueCount')).toHaveText('0');
+  await expect(page.locator('#cleanupCustom')).toHaveText('2');
+  await page.getByRole('button', { name: 'Show transactions with custom classifications' }).click();
+  await page.getByRole('button', { name: 'Select transactions', exact: true }).click();
+  await page.getByRole('button', { name: 'Select all matching' }).click();
+  await page.getByLabel('Replacement classification').selectOption(JSON.stringify(['Food & Dining', 'Restaurant']));
+  await page.getByRole('button', { name: 'Apply correction' }).click();
+  await page.locator('.app-dialog').getByText('Confirm', { exact: true }).click();
+  await expect(page.locator('#cleanupCustom')).toHaveText('0');
+  await expect(page.locator('#cleanupTotal')).toHaveText('3');
+  await expect(page.locator('#cleanupIssueCount')).toHaveText('0');
+});

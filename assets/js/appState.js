@@ -122,7 +122,9 @@ export function appReducer(state, action) {
       return changed(
         state,
         state.transactions.map((t) => {
-          if (!state.selectedIds.includes(t.id)) return t;
+          if (!(action.ids || state.selectedIds).includes(t.id)) return t;
+          if (['Amount', 'DateTime', 'Description'].includes(action.field))
+            return { ...t, [action.field]: action.value };
           if (action.field === 'NeedWant') return { ...t, NeedWant: ['', 'need', 'want'].includes(action.value) ? action.value : (t.NeedWant || '') };
           if (action.field === 'Category')
             return {
