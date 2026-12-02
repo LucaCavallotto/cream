@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isReadOnlyDevice } from '../assets/js/device.js';
+import { isReadOnlyDevice, isSmartphone } from '../assets/js/device.js';
 import { appReducer, createAppState } from '../assets/js/appState.js';
 test('smartphones and iPad are read only while desktop browsers and Android tablets stay editable', () => {
   for (const userAgent of ['Mozilla iPhone Mobile Safari', 'Mozilla Android 14 Mobile Chrome', 'Windows Phone IEMobile']) assert(isReadOnlyDevice({ userAgent }));
@@ -19,4 +19,13 @@ test('device protection cannot be unlocked and survives file sessions', () => {
   state = appReducer(state, { type: 'close' });
   assert.equal(state.deviceReadOnly, true);
   assert.equal(state.viewOnlyMode, true);
+});
+
+test('smartphone detection distinguishes Android and Apple tablets from phones', () => {
+  assert(isSmartphone({ platform: 'iPhone' }));
+  assert(isSmartphone({ userAgent: 'Android 14 Mobile Chrome' }));
+  assert(isSmartphone({ userAgentData: { mobile: true } }));
+  assert(!isSmartphone({ platform: 'iPad', userAgentData: { mobile: true } }));
+  assert(!isSmartphone({ userAgent: 'Android 14 Tablet Chrome', userAgentData: { mobile: true } }));
+  assert(!isSmartphone({ userAgent: 'Macintosh Safari', platform: 'MacIntel' }));
 });

@@ -1,37 +1,20 @@
 import { test, expect, launch, openRows, openRawCSV, row, tab, expectHeaderGaps } from './fixtures.mjs';
 
-test('monthly breakdown keeps the mobile dock and restores horizontal scroll after a tap', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('category breakdown explains the screen limit on phones in either orientation', async ({ page }) => {
   await launch(page);
   await openRows(page, [row('Coffee')]);
   await tab(page, 'Analytics');
-  await page.getByRole('link', { name: 'Monthly breakdown' }).tap();
-  const analyticsTab = page.getByRole('tab', { name: 'Analytics' });
-  await expect(analyticsTab).toBeInViewport();
-  await expect(page.getByRole('tab', { name: 'Dataset Health' })).toBeInViewport();
-  const area = page.getByRole('region', { name: 'Monthly breakdown table' });
-  const matrix = await area.boundingBox();
-  const dock = await page.getByRole('complementary', { name: 'Workspace navigation' }).boundingBox();
-  expect(matrix.x).toBeLessThan(12);
-  expect(390 - matrix.x - matrix.width).toBeLessThan(12);
-  expect(dock.y - matrix.y - matrix.height).toBeGreaterThanOrEqual(0);
-  expect(dock.y - matrix.y - matrix.height).toBeLessThan(84);
-  const category = page.getByRole('button', { name: 'Bar', exact: true });
-  await category.tap();
-  const labelBefore = await category.boundingBox();
-  const left = await area.evaluate(element => {
-    element.scrollLeft = element.scrollWidth;
-    return element.scrollLeft;
-  });
-  expect(left).toBeGreaterThan(0);
-  expect((await category.boundingBox()).x).toBeCloseTo(labelBefore.x, 0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('button', { name: /Bar → Coffee, Period total/ }).tap();
-  await expect(page.locator('#transactionsTbody')).toContainText('Coffee');
-  await expect(page.locator('#btnSaveChanges')).toBeHidden();
-  await page.getByRole('button', { name: 'Back to Monthly breakdown' }).tap();
-  await expect(category).toHaveAttribute('aria-expanded', 'true');
-  await expect.poll(() => area.evaluate(element => element.scrollLeft)).toBe(left);
+  await page.getByRole('link', { name: 'Category breakdown' }).tap();
+  for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(viewport);
+    const breakdown = page.getByRole('region', { name: 'Category breakdown', exact: true });
+    await expect(breakdown.getByRole('alert')).toHaveText('Your screen is too small to display the category breakdown. Please use a desktop computer or tablet.');
+    await expect(breakdown.getByRole('table')).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Analytics' })).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Refresh page' })).toBeInViewport();
+  }
+  await page.getByRole('button', { name: 'Back to Analytics' }).tap();
+  await expect(page.getByRole('link', { name: 'Category breakdown' })).toBeFocused();
 });
 
 test('mobile layout inspects transactions and health records without allowing edits', async ({

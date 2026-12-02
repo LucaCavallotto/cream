@@ -298,10 +298,7 @@ export default function Analytics({
       [
         ...new Set(
           state.transactions
-            .filter(
-              (t) =>
-                Number.isFinite(t.Amount) && isValidTransactionDate(t.DateTime),
-            )
+            .filter(t => isValidTransactionDate(t.DateTime))
             .map(t => analyticsMonthKey(new Date(t.DateTime))),
         ),
       ]
@@ -374,11 +371,11 @@ export default function Analytics({
             </select>
           </div>
         </div>
-        <a ref={matrixLink} href="#monthly-breakdown" className="btn btn-link" onClick={event => {
+        <a ref={matrixLink} href="#category-breakdown" className="btn btn-link" onClick={event => {
           event.preventDefault();
           onView('monthly');
         }}>
-          Monthly breakdown <i className="bi bi-arrow-right" aria-hidden="true" />
+          Category breakdown <i className="bi bi-arrow-right" aria-hidden="true" />
         </a>
       </div>
       <AnalyticsFilters
@@ -482,7 +479,7 @@ export default function Analytics({
   return (
     <>
       {monthly && (
-        <MonthlyBreakdown model={model} selectedMonth={selectedMonth} active={active} onDrilldown={onDrilldown}
+        <MonthlyBreakdown model={model} selectedMonth={selectedMonth} datasetMonths={months} active={active} onDrilldown={onDrilldown}
           hasExclusions={Boolean(categories.size || subcategories.size || transactions.size)}
           onReviewExclusions={onReviewExclusions}
           onBack={() => {

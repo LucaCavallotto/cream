@@ -1,6 +1,6 @@
-import { analyticsCutoff, analyticsMonthKey, analyticsMonths } from './analyticsScope.js';
+import { analyticsCutoff, analyticsMonthKey, analyticsMonthLabel, analyticsMonths } from './analyticsScope.js';
 
-function breakdownMonths(model, selectedMonth) {
+function breakdownMonths(model, selectedMonth, datasetMonths) {
   const now = new Date(model.now);
   if (model.period === 'specific_month') return analyticsMonths(selectedMonth, selectedMonth);
   const currentMonth = analyticsMonthKey(now);
@@ -8,7 +8,7 @@ function breakdownMonths(model, selectedMonth) {
   const cutoff = analyticsCutoff(model.period, now);
   const latest = model.monthly.at(-1)?.key;
   if (cutoff) return analyticsMonths(analyticsMonthKey(cutoff), latest > currentMonth ? latest : currentMonth);
-  return model.monthly;
+  return [...datasetMonths].reverse().map(key => ({ key, label: analyticsMonthLabel(key) }));
 }
 
 function createRow(name, filters) {
@@ -24,8 +24,8 @@ function addAmount(row, month, amount) {
   row.total.count++;
 }
 
-export function monthlyBreakdown(model, selectedMonth, mode) {
-  const months = breakdownMonths(model, selectedMonth);
+export function monthlyBreakdown(model, selectedMonth, mode, datasetMonths) {
+  const months = breakdownMonths(model, selectedMonth, datasetMonths);
   const total = createRow('Total', {});
   const categories = new Map();
   for (const transaction of model.rows) {

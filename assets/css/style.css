@@ -3746,11 +3746,12 @@ body {
 }
 .monthly-breakdown-scroll {
   --monthly-row-label: clamp(7rem, 18vw, 13rem);
+  --monthly-column-width: 6rem;
   flex: 1;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  scroll-padding: 3.25rem 4px 4px var(--monthly-row-label);
+  scroll-padding: 5rem var(--monthly-column-width) 4px var(--monthly-row-label);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--paper);
@@ -3786,7 +3787,15 @@ body {
   overflow-wrap: anywhere;
 }
 .monthly-breakdown-table tbody th { background: var(--paper); }
-.monthly-breakdown-table td { min-width: 6rem; }
+.monthly-breakdown-table td { min-width: var(--monthly-column-width); }
+.monthly-breakdown-table :is(th, td):last-child {
+  position: sticky;
+  z-index: 1;
+  right: 0;
+  min-width: var(--monthly-column-width);
+  border-left: 1px solid var(--line);
+  background: var(--surface-strong);
+}
 .monthly-breakdown-table .monthly-total > * { background: var(--surface); font-weight: 700; }
 .monthly-total th,
 .monthly-subcategory th,

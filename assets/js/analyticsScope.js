@@ -50,16 +50,18 @@ export function analyticsMonthKey(date) {
   return `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
+export function analyticsMonthLabel(key) {
+  return new Date(`${key}-01T12:00:00`).toLocaleString('en-GB', { month: 'short', year: 'numeric' });
+}
+
 export function analyticsMonths(first, last) {
   if (!first || !last) return [];
   const cursor = new Date(`${first}-01T12:00:00`);
   const end = new Date(`${last}-01T12:00:00`);
   const months = [];
   while (cursor <= end) {
-    months.push({
-      key: analyticsMonthKey(cursor),
-      label: cursor.toLocaleString('en-GB', { month: 'short', year: 'numeric' }),
-    });
+    const key = analyticsMonthKey(cursor);
+    months.push({ key, label: analyticsMonthLabel(key) });
     cursor.setMonth(cursor.getMonth() + 1);
   }
   return months;

@@ -17,14 +17,15 @@ const rows = [
   row('literal-uncategorized', '2026-10-01T12:00:00', -19, 'Uncategorized', ''),
   row('invalid', 'bad-date', -200, 'Food & Dining', 'Pizza'),
 ];
+const datasetMonths = ['2026-10', '2026-08'];
 
 test('monthly totals reconcile with Analytics and distinguish no transactions from a zero balance', () => {
   const exclusions = createAnalyticsExclusions();
   exclusions.transactions.add('excluded');
   const model = analyticsModel(rows, exclusions, 'last_3_months', '', now);
-  const expenses = monthlyBreakdown(model, '', 'expenses');
-  const income = monthlyBreakdown(model, '', 'income');
-  const net = monthlyBreakdown(model, '', 'net');
+  const expenses = monthlyBreakdown(model, '', 'expenses', datasetMonths);
+  const income = monthlyBreakdown(model, '', 'income', datasetMonths);
+  const net = monthlyBreakdown(model, '', 'net', datasetMonths);
   assert.deepEqual(expenses.months.map(month => month.key), ['2026-08', '2026-09', '2026-10', '2026-11']);
   assert.equal(expenses.total.total.amount, -model.expenses);
   assert.equal(income.total.total.amount, model.income);
@@ -42,7 +43,7 @@ test('monthly totals reconcile with Analytics and distinguish no transactions fr
 test('blank classifications stay distinct from a literal category and an empty selected month remains visible', () => {
   const exclusions = createAnalyticsExclusions();
   const october = analyticsModel(rows, exclusions, 'specific_month', '2026-10', now);
-  const matrix = monthlyBreakdown(october, '2026-10', 'expenses');
+  const matrix = monthlyBreakdown(october, '2026-10', 'expenses', datasetMonths);
   const blank = matrix.groups.find(group => group.filters.category === '').children[0];
   assert.equal(blank.total.amount, -13);
   assert.deepEqual(drilldownTransactions(rows, exclusions, {
@@ -50,7 +51,18 @@ test('blank classifications stay distinct from a literal category and an empty s
     month: '2026-10', now: october.now,
   }).map(t => t.id), ['blank-classification']);
   const empty = analyticsModel(rows, exclusions, 'specific_month', '2026-09', now);
-  const emptyMatrix = monthlyBreakdown(empty, '2026-09', 'net');
+  const emptyMatrix = monthlyBreakdown(empty, '2026-09', 'net', datasetMonths);
   assert.deepEqual(emptyMatrix.months.map(month => month.key), ['2026-09']);
   assert.deepEqual(emptyMatrix.groups, []);
+});
+
+test('overall uses the dataset month list even when data in one of those months cannot be counted', () => {
+  const exclusions = createAnalyticsExclusions();
+  exclusions.categories.add('Food & Dining');
+  const model = analyticsModel(rows, exclusions, 'overall', '', now);
+  const months = ['2026-10', '2026-08', '2023-01'];
+  const matrix = monthlyBreakdown(model, '', 'net', months);
+  assert.deepEqual(matrix.months.map(month => month.key), ['2023-01', '2026-08', '2026-10']);
+  assert.equal(matrix.total.months.has('2023-01'), false);
+  assert.deepEqual(months, ['2026-10', '2026-08', '2023-01']);
 });

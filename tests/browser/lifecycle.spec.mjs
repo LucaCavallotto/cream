@@ -45,7 +45,7 @@ test('switching files resets local UI and exclusion state and does not retain hi
   await launch(page);
   await openRows(page, [row(), row('ETF', -500, 'Investments', 'ETFs')]);
   await tab(page, 'Analytics');
-  await page.locator('#analyticsTimePeriod').selectOption('overall');
+  await page.locator('#analyticsTimePeriod').selectOption('last_6_months');
   await page.getByText('Exclude categories', { exact: true }).click();
   await page.locator('#analyticsExcludeAll').click();
   await expect(page.locator('#metricExpenses')).toHaveText('€0.00');
@@ -54,7 +54,7 @@ test('switching files resets local UI and exclusion state and does not retain hi
   await openRows(page, [row('New file only', -7, 'Bar', 'Coffee', '2026-10-10')]);
   await tab(page, 'Analytics');
   await expect(page.locator('#analyticsTimePeriod')).toHaveValue(
-    'last_12_months',
+    'overall',
   );
   await expect(page.locator('#analyticsExclusionsPanel')).not.toHaveAttribute(
     'open',

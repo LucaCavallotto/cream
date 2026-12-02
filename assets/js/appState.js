@@ -26,7 +26,7 @@ export function createAppState(viewOnlyMode = false, deviceReadOnly = false) {
     searchText: '',
     transactionFilters: createTransactionFilters(),
     tab: 'Overview',
-    analyticsPeriod: 'last_12_months',
+    analyticsPeriod: 'overall',
     analyticsView: 'summary',
     analyticsExclusions: createAnalyticsExclusions(),
     analyticsReturnContext: null,

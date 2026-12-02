@@ -105,7 +105,7 @@ export default function Transactions({
         onClick={() => onTab(state.analyticsReturnContext?.returnTab, state.analyticsReturnContext?.returnView)}
       >
         <i className="bi bi-arrow-left" aria-hidden="true" /> Back to {state.analyticsReturnContext?.returnView === 'monthly'
-          ? 'Monthly breakdown'
+          ? 'Category breakdown'
           : state.analyticsReturnContext?.returnTab}
       </button>
       <div className="page-heading">
