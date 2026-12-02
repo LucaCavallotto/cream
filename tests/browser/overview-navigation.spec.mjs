@@ -45,3 +45,26 @@ test('Overview callouts route to matching analytics periods and use the shared c
   await expect(page.locator('.cream-footer')).toHaveCount(0);
   await expect(page.locator('.ledger-footer')).not.toContainText('↗');
 });
+
+test('Overview gives cash flow a full row and pairs health and Need & Want when there is space', async ({ page }) => {
+  await launch(page);
+  await openRawCSV(page, text, 'overview.csv', { editable: false });
+  const grid = page.locator('.overview-detail-grid');
+  for (const width of [320, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const area = await grid.boundingBox();
+    const flow = await grid.locator('.flow-panel').boundingBox();
+    const health = await grid.locator('.health-spotlight').boundingBox();
+    const need = await grid.locator('.need-want-summary').boundingBox();
+    expect(flow.width).toBe(area.width);
+    expect(health.y).toBeGreaterThanOrEqual(flow.y + flow.height);
+    if (width < 768) {
+      expect(need.y).toBeGreaterThanOrEqual(health.y + health.height);
+      expect(need.width).toBe(flow.width);
+    } else {
+      expect(need.y).toBe(health.y);
+      expect(need.x + need.width).toBeCloseTo(flow.x + flow.width, 0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});

@@ -63,7 +63,7 @@ test('switching files resets local UI and exclusion state and does not retain hi
     '0 categories, 0 subcategories, 0 individual selections',
   );
   await expect(page.locator('#metricExpenses')).toHaveText('€7.00');
-  await expect(page.getByRole('combobox', { name: 'Cash flow month' }).locator('option')).toHaveText(['Oct 2026']);
+  await expect(page.locator('#cashFlowLineChart')).toHaveAttribute('aria-label', 'Monthly cash flow: Oct 2026');
   await tab(page, 'Transactions');
   await expect(page.locator('#btnBackToAnalytics')).toBeHidden();
   await expect(page.locator('#inputSearchTransaction')).toHaveValue('');

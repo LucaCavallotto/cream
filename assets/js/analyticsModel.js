@@ -136,7 +136,7 @@ export function analyticsModel(
 export function chartConfig(
   type,
   model,
-  { dark = false, reducedMotion = false, compact = false, fullWidth = false } = {},
+  { dark = false, reducedMotion = false, compact = false } = {},
 ) {
   const ink = dark ? '#f3f5f1' : '#161817';
   const muted = dark ? '#a1a69f' : '#717570';
@@ -241,7 +241,7 @@ export function chartConfig(
               x: {
                 grid: { display: false },
                 border: { display: false },
-                ticks: { color: muted, font: { size: 12 }, maxTicksLimit: compact || fullWidth ? 12 : 6, minRotation: compact ? 90 : 0, maxRotation: compact ? 90 : 50 },
+                ticks: { color: muted, font: { size: 12 }, maxTicksLimit: 12, minRotation: compact ? 90 : 0, maxRotation: compact ? 90 : 50 },
               },
             },
           }

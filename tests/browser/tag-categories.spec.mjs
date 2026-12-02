@@ -29,25 +29,32 @@ test('analytics stacks cards in narrow windows and ranks tags by the visible amo
     { ...row('Supplies', -70, 'Shopping', 'Home'), Tags: '#home' },
   ]);
   await tab(page, 'Analytics');
-  const cards = page.locator('.analytics-charts > .analytics-breakdown');
+  const cards = page.locator('.analytics-breakdowns > .analytics-breakdown');
   await expect(cards.locator('.card-title')).toHaveText(['Spending Breakdown', 'Income Breakdown', 'Tags Breakdown']);
-  for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+  for (const width of [320, 390, 768, 1024, 1199, 1200, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const [spending, income, tags] = await Promise.all((await cards.all()).map(card => card.boundingBox()));
     const pie = await page.locator('.chart-card-pie').boundingBox();
+    const need = await page.locator('#analytics-tab-pane .need-want-summary').boundingBox();
     const trend = await page.locator('.chart-card-line').boundingBox();
-    expect(pie.y).toBeGreaterThanOrEqual(trend.y + trend.height);
-    expect(pie.x).toBe(trend.x);
+    expect(need.y).toBeGreaterThanOrEqual(trend.y + trend.height);
+    expect(need.x).toBe(trend.x);
+    expect(spending.y).toBeGreaterThanOrEqual(Math.max(need.y + need.height, pie.y + pie.height));
     if (width < 768) {
-      expect(spending.y).toBeGreaterThanOrEqual(pie.y + pie.height);
+      expect(pie.y).toBeGreaterThanOrEqual(need.y + need.height);
+      expect(pie.width).toBe(trend.width);
+    } else {
+      expect(pie.y).toBe(need.y);
+      expect(pie.x + pie.width).toBeCloseTo(trend.x + trend.width, 0);
+    }
+    if (width < 1200) {
       expect(income.y).toBeGreaterThanOrEqual(spending.y + spending.height);
       expect(tags.y).toBeGreaterThanOrEqual(income.y + income.height);
       expect(tags.width).toBe(trend.width);
     } else {
-      expect(spending.y).toBe(pie.y);
-      expect(spending.x + spending.width).toBeCloseTo(trend.x + trend.width, 0);
-      expect(income.y).toBeGreaterThanOrEqual(Math.max(pie.y + pie.height, spending.y + spending.height));
-      expect(tags.y).toBe(income.y);
+      expect(income.y).toBe(spending.y);
+      expect(tags.y).toBe(spending.y);
+      expect(tags.x + tags.width).toBeCloseTo(trend.x + trend.width, 0);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }

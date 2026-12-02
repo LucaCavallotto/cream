@@ -19,7 +19,7 @@ test('need/want supports editing bulk assignment clearing export and scoped stat
   await page.locator('#selectAllCheckbox').check();
   await page.locator('#bulkNeedWant').selectOption('want');
   await page.locator('#btnBulkApplyNeedWant').click();
-  await page.locator('.app-dialog').getByText('Confirm').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm', exact: true }).click();
   await tab(page,'Overview');
   await expect(overview).toContainText('Want€150.00');
   await tab(page,'Analytics');
@@ -34,7 +34,7 @@ test('need/want supports editing bulk assignment clearing export and scoped stat
   await page.locator('#selectAllCheckbox').check();
   await page.locator('#bulkNeedWant').selectOption('');
   await page.locator('#btnBulkApplyNeedWant').click();
-  await page.locator('.app-dialog').getByText('Confirm').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm', exact: true }).click();
   const saved=await downloadRows(page);
   expect(saved.rows.every(r=>r.NeedWant==='')).toBe(true);
   await tab(page,'Overview');

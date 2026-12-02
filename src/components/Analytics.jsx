@@ -12,21 +12,10 @@ function ChartCard({ type, model, active, theme, reducedMotion, onMonth }) {
   return (
     <div className={`analytics-chart chart-card-${type}`}>
       <div className="card shadow-sm h-100">
-        <div className="card-header bg-transparent border-bottom-0 d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div className="card-header bg-transparent border-bottom-0">
           <h2 className="card-title mb-0">
             {title} <span className="analytics-chart-period">({model.periodLabel})</span>
           </h2>
-          {onMonth && model.monthly.length > 0 && <form className="d-flex align-items-center gap-2" onSubmit={(event) => {
-            event.preventDefault();
-            onMonth(new FormData(event.currentTarget).get('month'));
-          }}>
-            <select className="form-select" name="month" aria-label="Cash flow month">
-              {model.monthly.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
-            </select>
-            <button type="submit" className="btn btn-outline-secondary" title="View Transactions" aria-label="View transactions for selected month">
-              <i className="bi bi-search" aria-hidden="true" />
-            </button>
-          </form>}
         </div>
         <div className="card-body">
           <AnalyticsChart type={type} model={model} active={active} theme={theme} reducedMotion={reducedMotion} onMonth={onMonth} id={type === 'pie' ? 'categoryPieChart' : 'cashFlowLineChart'} />
@@ -443,7 +432,6 @@ export default function Analytics({
         </div>
       </div>
       <PeriodHighlights active={active} model={model} onDrilldown={openDrilldown} />
-      <NeedWantSummary rows={model.rows} />
       <div className="analytics-charts">
         <ChartCard
           type="line"
@@ -453,6 +441,7 @@ export default function Analytics({
           reducedMotion={reducedMotion}
           onMonth={openMonth}
         />
+        <NeedWantSummary rows={model.rows} />
         <ChartCard
           type="pie"
           model={model}
@@ -460,6 +449,8 @@ export default function Analytics({
           theme={theme}
           reducedMotion={reducedMotion}
         />
+      </div>
+      <div className="analytics-breakdowns">
         <Breakdown
           kind="expenses"
           groups={model.spending}

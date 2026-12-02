@@ -157,8 +157,8 @@ export default function Overview({
           </p>
           <CardCallout onClick={() => onTab('Dataset Health')}>Review dataset</CardCallout>
         </section>
+        <NeedWantSummary rows={model.selection.included} />
       </div>
-      <NeedWantSummary rows={model.selection.included} />
       <PeriodHighlights
         compact
         active={active}

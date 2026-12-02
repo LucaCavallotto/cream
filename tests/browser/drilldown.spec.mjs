@@ -20,7 +20,7 @@ test('Other subcategory drilldown matches its parent, sign, month and exclusions
   await expect(page.locator('#analyticsTimePeriod')).toHaveValue('specific_month');
 });
 
-test('hovering over a cash flow month opens the plotted transactions and Back restores Analytics', async ({ page }) => {
+test('scrolling across cash flow stays in Analytics and clicking a month opens its transactions', async ({ page }) => {
   await launch(page);
   await openRows(page, [
     row('Before chart cutoff', -100, 'Bar', 'Coffee', '2026-08-01'),
@@ -33,14 +33,22 @@ test('hovering over a cash flow month opens the plotted transactions and Back re
   await page.getByRole('searchbox').fill('Before chart cutoff');
   await tab(page, 'Analytics');
   await page.locator('#analyticsTimePeriod').selectOption('last_3_months');
+  await expect(page.locator('.chart-card-line select')).toHaveCount(0);
   await page.locator('#analyticsExclusionsPanel summary').click();
   await page.locator('#analyticsExcludeCategory').selectOption(JSON.stringify('Shopping'));
   await page.locator('#analyticsAddExclusion').click();
   const chart = page.locator('#cashFlowLineChart');
   await chart.scrollIntoViewIfNeeded();
-  const scrollY = await page.evaluate(() => window.scrollY);
   const bounds = await chart.boundingBox();
-  await chart.hover({ position: { x: bounds.width * 0.15, y: bounds.height / 2 } });
+  const position = { x: bounds.width * 0.15, y: bounds.height / 2 };
+  await chart.hover({ position });
+  const beforeScroll = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 100);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(beforeScroll);
+  await expect(page.getByRole('tab', { name: 'Analytics' })).toHaveAttribute('aria-selected', 'true');
+  await chart.scrollIntoViewIfNeeded();
+  const scrollY = await page.evaluate(() => window.scrollY);
+  await chart.click({ position });
   await expect(page.locator('#filter-from')).toHaveValue('2026-08-01');
   await expect(page.locator('#filter-to')).toHaveValue('2026-08-31');
   await expect(page.locator('#filterType')).toHaveValue('');
@@ -52,8 +60,10 @@ test('hovering over a cash flow month opens the plotted transactions and Back re
   await expect(page.locator('#analyticsTimePeriod')).toHaveValue('last_3_months');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
 
-  await page.getByRole('combobox', { name: 'Cash flow month' }).selectOption('2026-10');
-  await page.getByRole('button', { name: 'View transactions for selected month' }).press('Enter');
+  await page.locator('#analyticsTimePeriod').selectOption('specific_month');
+  await page.locator('#analyticsSpecificMonth').selectOption('2026-10');
+  await expect(chart).toHaveAttribute('aria-label', 'Monthly cash flow: Oct 2026');
+  await chart.click();
   await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(1);
   await expect(page.locator('#transactionsTbody')).toContainText('October expense');
 });
