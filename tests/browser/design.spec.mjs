@@ -510,7 +510,7 @@ test('welcome and demo guidance show a warning box without an orphan editor divi
   await expect(page.locator('#inlineInput')).toBeVisible();
 });
 
-test('landing uses a wide row, an intermediate welcome row with two choices, and a phone stack', async ({ page }, testInfo) => {
+test('landing centers the hero, aligns the action cards, and keeps the demo close', async ({ page }, testInfo) => {
   await launch(page);
   for (const width of [320, 390, 767, 768, 1024, 1279, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
@@ -518,33 +518,71 @@ test('landing uses a wide row, an intermediate welcome row with two choices, and
     const welcome = await page.locator('.landing-welcome').boundingBox();
     const fresh = await page.locator('.landing-new-file').boundingBox();
     const open = await page.locator('#dropZone').boundingBox();
-    if (width >= 1280) {
-      expect(welcome.x + welcome.width).toBeLessThanOrEqual(fresh.x);
-      expect(welcome.y).toBe(open.y);
-      expect(fresh.x + fresh.width).toBeLessThanOrEqual(open.x);
-      expect(fresh.y).toBe(open.y);
-    } else if (width >= 768) {
-      expect(welcome.y + welcome.height).toBeLessThanOrEqual(open.y);
-      expect(fresh.x + fresh.width).toBeLessThanOrEqual(open.x);
-      expect(fresh.y).toBe(open.y);
-    } else {
-      expect(welcome.y + welcome.height).toBeLessThanOrEqual(fresh.y);
-      expect(fresh.y + fresh.height).toBeLessThanOrEqual(open.y);
-    }
+    expect(welcome.width).toBeLessThanOrEqual(620);
+    expect(Math.abs(welcome.x + welcome.width / 2 - width / 2)).toBeLessThan(1);
+    expect(welcome.y + welcome.height).toBeLessThan(open.y);
     if (width >= 768) {
-      const createLabel = await page.locator('.fresh-heading .eyebrow').boundingBox();
-      const openLabel = await page.locator('.drop-zone-top .eyebrow').boundingBox();
-      expect(Math.abs(createLabel.y + createLabel.height / 2 - openLabel.y - openLabel.height / 2)).toBeLessThan(1);
+      expect(fresh.x - open.x - open.width).toBeCloseTo(24, 0);
+      expect(fresh.y).toBe(open.y);
+      expect(fresh.width).toBeCloseTo(open.width, 0);
+      expect(fresh.height).toBeCloseTo(open.height, 0);
+      expect(fresh.x + fresh.width - open.x).toBeLessThanOrEqual(920);
+      for (const [left, right] of [
+        ['.drop-zone-top .eyebrow', '.fresh-heading .eyebrow'],
+        ['.file-illustration', '.landing-new-file .landing-visual'],
+        ['#existingFileTitle', '#newFileTitle'],
+        ['#btnOpenFile', '#btnCreateNewFile'],
+        ['.drop-zone-note', '.fresh-note'],
+      ]) {
+        expect((await page.locator(left).boundingBox()).y).toBeCloseTo((await page.locator(right).boundingBox()).y, 0);
+      }
+    } else {
+      expect(fresh.y - open.y - open.height).toBeCloseTo(24, 0);
+      expect(fresh.x).toBe(open.x);
+      expect(fresh.width).toBe(open.width);
     }
     await expect(page.locator('.landing-new-file #btnCreateNewFile')).toBeVisible();
     await expect(page.locator('.landing-demo-area .landing-demo')).toBeVisible();
     const demo = await page.locator('.landing-demo-area').boundingBox();
-    expect(demo.y).toBeGreaterThanOrEqual(Math.max(open.y + open.height, fresh.y + fresh.height));
+    expect(demo.y - fresh.y - fresh.height).toBeCloseTo(24, 0);
     if ([390, 1024, 1440].includes(width)) {
       await expect(page.locator('body')).toHaveCSS('background-color', width === 390 ? 'rgb(11, 12, 11)' : 'rgb(255, 255, 255)');
-      await page.screenshot({ path: testInfo.outputPath(`landing-distinct-${width}.png`), fullPage: true });
+      await page.screenshot({ path: testInfo.outputPath(`landing-centered-${width}.png`), fullPage: true, animations: 'disabled', scale: 'css' });
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+test('landing Open card highlights its full drop surface and imports the CSV', async ({ page }) => {
+  await launch(page);
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  const card = page.locator('#dropZone');
+  const surface = card.locator('.file-illustration');
+  await surface.hover();
+  await expect(card).toHaveCSS('border-top-color', 'rgb(21, 128, 61)');
+  await page.locator('.landing-welcome h1').hover();
+  const dataTransfer = await page.evaluateHandle(() => {
+    const data = new DataTransfer();
+    data.items.add(new File([
+      'DateTime,Amount,Description,Category,Subcategory,Tags,Notes\n2026-11-02,-1,Landing drop,Bar,Coffee,,',
+    ], 'landing-drop.csv', { type: 'text/csv' }));
+    return data;
+  });
+  const overlay = page.locator('#globalDropOverlay');
+  try {
+    await surface.dispatchEvent('dragenter', { dataTransfer });
+    await expect(overlay).toBeVisible();
+    await expect(card).toHaveCSS('outline-style', 'solid');
+    await surface.dispatchEvent('dragleave', { dataTransfer });
+    await expect(overlay).toBeHidden();
+    await expect(card).toHaveCSS('outline-style', 'none');
+    await surface.dispatchEvent('dragenter', { dataTransfer });
+    await surface.dispatchEvent('drop', { dataTransfer });
+    await expect(overlay).toBeHidden();
+    await expect(page.locator('#currentFileName')).toHaveText('landing-drop.csv');
+    await expect(page.locator('.recent-transaction')).toContainText('Landing drop');
+  } finally {
+    await dataTransfer.dispose();
   }
 });
 

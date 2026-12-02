@@ -18,6 +18,7 @@ test('create a file, enter a transaction, save and reopen the downloaded CSV', a
   expect(saved.rows[0]).toMatchObject({ Description: 'Caffè ☕', Amount: '-2.5', Category: 'Bar', Subcategory: 'Coffee', Notes: 'First line\nSecond, "quoted"' });
   await expect(page.locator('#btnSaveChanges')).toBeDisabled();
   await page.getByRole('button', { name: 'Close File', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await openRawCSV(page, saved.text, 'reopened.csv');
   await expect(page.locator('#transactionsTbody')).toContainText('Caffè ☕');
 });

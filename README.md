@@ -45,7 +45,7 @@ npm run preview
 
 ## Open your first file
 
-Use **Create a new file** to start from scratch, or **Open an existing file** to continue with a CSV. The demo link below these options lets you explore without a personal file:
+Use **Open an existing file** to continue with a CSV, or **Create a new file** to start from scratch. Choose **Take a look around** directly below the cards to explore with a sample dataset.
 
 | Action | What happens |
 | --- | --- |
