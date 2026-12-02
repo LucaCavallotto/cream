@@ -185,7 +185,7 @@ test('phone labels, all sections and protected navigation remain usable across s
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} ${width}px ${colorScheme}`).toBe(true);
       }
       await tab(page, 'Overview');
-      await expect(page.locator('.net-hero .eyebrow')).toHaveCSS('font-size', width < 768 ? '13px' : '14px');
+      await expect(page.locator('.net-hero-title')).toHaveCSS('font-size', '25px');
       await page.getByRole('button', { name: 'This month.', exact: true }).tap();
       await expect(page.locator('#analyticsTimePeriod')).toHaveValue('current_month');
       await page.getByRole('button', { name: 'cream home', exact: true }).tap();

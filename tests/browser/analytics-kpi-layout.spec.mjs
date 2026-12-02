@@ -3,17 +3,35 @@ import { test, expect, launch, openRows, row, tab } from './fixtures.mjs';
 test('analytics KPI pairs share rows beside a centered balance and stack on narrow screens', async ({ page }) => {
   await launch(page);
   await openRows(page, [
-    row('Salary', 2500, 'Income', 'Salary'),
-    row('Current expense', -200),
+    { ...row('Salary', 2500, 'Income', 'Salary'), Tags: '#salary' },
+    { ...row('Current expense', -200), Tags: '#coffee' },
     row('Previous expense', -100, 'Travel', 'A long accommodation name', '2026-10-01'),
   ]);
-  await tab(page, 'Analytics');
+  for (const section of ['Overview', 'Analytics']) {
+    await tab(page, section);
+    const panel = page.getByRole('region', { name: 'Period highlights' });
+    for (const [heading, size] of [
+      ['Top spending', '21px'], ['Top income', '21px'],
+      ['Top spending tag', '19px'], ['Top income tag', '19px'],
+    ]) {
+      const title = panel.getByRole('heading', { name: heading, exact: true });
+      await expect(title).toHaveCSS('font-weight', '700');
+      await expect(title).toHaveCSS('font-size', size);
+    }
+    for (const name of ['Bar → Coffee', 'Income → Salary', '#coffee', '#salary']) {
+      await expect(panel.getByText(name, { exact: true })).toHaveCSS('font-weight', '400');
+    }
+  }
   const box = selector => page.locator(selector).boundingBox();
   const center = rect => rect.y + rect.height / 2;
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
+      const headingSizes = await page.locator('.analytics-net > .eyebrow, .analytics-comparison > .eyebrow')
+        .evaluateAll(titles => titles.map(title => parseFloat(getComputedStyle(title).fontSize)));
+      expect(headingSizes[0]).toBe(headingSizes[1]);
+      expect(headingSizes[0]).toBeGreaterThanOrEqual(19);
       const balance = await box('#metricDelta');
       const flows = await box('.analytics-in-out');
       const comparison = await box('.analytics-comparison');

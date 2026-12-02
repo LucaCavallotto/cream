@@ -60,7 +60,7 @@ export default function Overview({
       <div className="overview-hero-grid">
         <section className="net-hero" aria-label="All-time cash flow">
           <div className="net-hero-top">
-            <span className="eyebrow">ALL-TIME NET FLOW</span>
+            <h2 className="net-hero-title">All-time net flow</h2>
             <span className="hero-mark" aria-hidden="true">
               <Star />
             </span>

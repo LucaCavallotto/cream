@@ -36,7 +36,7 @@ export default function PeriodHighlights({ model, onDrilldown, active, compact =
                 const label = category + ' → ' + subcategory;
                 return <li key={JSON.stringify([category, subcategory])}>
                   <div className="highlight-row">
-                    <strong>{label}</strong>
+                    <span className="highlight-label">{label}</span>
                     <div className="highlight-amount">
                       <Money value={spending ? -amount : amount} signed fit={active} />
                       <small>{(100 * amount / total).toFixed(1)}%</small>
@@ -49,7 +49,7 @@ export default function PeriodHighlights({ model, onDrilldown, active, compact =
             <div className="highlight-tag">
               <h4>{spending ? 'Top spending tag' : 'Top income tag'}</h4>
               {topTags.length ? topTags.map(tag => <div key={tag.name} className="highlight-row">
-                <strong>{tag.name}</strong>
+                <span className="highlight-label">{tag.name}</span>
                 <div className="highlight-amount">
                   <Money value={tag.income - tag.expenses} signed fit={active} />
                 </div>

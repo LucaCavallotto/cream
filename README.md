@@ -80,9 +80,11 @@ In Analytics, select **Time Period** above the two exclusion panels. Each panel 
 
 **Period highlights** shows the three largest category/subcategory pairs for spending and income, with their shares of the selected period. It also shows the tag with the largest net deficit and the tag with the largest net surplus. Analytics exclusions apply. Use the magnifying glass to inspect the matching records.
 
-In **Detailed Tags Breakdown**, tags are ordered by signed net balance, from the largest deficit to the highest surplus. The displayed balance keeps its sign and uses green for positive, red for negative and neutral text for zero. Expand a tag to see its balance, income and expenses, with subcategories listed directly under each spending category. The breakdown follows the selected period and exclusions. A transaction with multiple tags contributes its full amount to each tag.
+In **Tags Breakdown**, tags are ordered by signed net balance, from the largest deficit to the highest surplus. The displayed balance keeps its sign and uses green for positive, red for negative and neutral text for zero. Expand a tag to see its balance, income and expenses, with subcategories listed directly under each spending category. The breakdown follows the selected period and exclusions. A transaction with multiple tags contributes its full amount to each tag.
 
 The magnifying glasses in breakdowns open the exact category/subcategory or tag, matching the source period, amount sign and exclusions. **Back to Analytics** restores the analysis and the previous ledger search, sorting and filters. The selected category, subcategory, tag, type and date range appear in **Transaction filters**, where you can adjust them. **Clear** also removes the analytics exclusions from this ledger view.
+
+Each breakdown shows up to eight rows initially. Use **Show More** to see the rest of that list.
 
 A yellow notice in Overview and Analytics counts active category, subcategory and individual transaction exclusions. Expand **Show details** to inspect classification rules, or choose **Review exclusions** to open the relevant controls without resetting your selections.
 

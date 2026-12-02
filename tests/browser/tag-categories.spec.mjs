@@ -30,7 +30,8 @@ test('analytics stacks breakdowns in narrow windows and ranks tags by the visibl
   ]);
   await tab(page, 'Analytics');
   const cards = page.locator('.analytics-breakdowns > .analytics-breakdown');
-  for (const width of [320, 390, 1024, 1199, 1440]) {
+  await expect(cards.locator('.card-title')).toHaveText(['Spending Breakdown', 'Income Breakdown', 'Tags Breakdown']);
+  for (const width of [320, 390, 1024, 1199, 1200, 1280, 1366, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const [spending, income, tags] = await Promise.all((await cards.all()).map(card => card.boundingBox()));
     if (width < 1200) {
@@ -40,6 +41,13 @@ test('analytics stacks breakdowns in narrow windows and ranks tags by the visibl
     } else {
       expect(income.y).toBe(spending.y);
       expect(tags.y).toBe(spending.y);
+      expect(income.height).toBeLessThan(spending.height);
+      const firstRows = page.locator('.analytics-breakdown .category-item:first-child .category-header');
+      const bounds = await Promise.all((await firstRows.all()).map(row => row.boundingBox()));
+      for (const row of bounds) {
+        expect(row.y).toBeCloseTo(bounds[0].y, 0);
+        expect(row.height).toBeCloseTo(bounds[0].height, 0);
+      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
@@ -131,7 +139,7 @@ test('period highlights follow the selected month, exclusions and income source'
   await tab(page, 'Analytics');
   const panel = page.getByRole('region', { name: 'Period highlights' });
   await page.locator('#analyticsTimePeriod').selectOption('overall');
-  await expect(panel.locator('.highlight-spending li strong')).toHaveText(['Travel → Tours', 'Other → One-off', 'Bar → Coffee']);
+  await expect(panel.locator('.highlight-spending li .highlight-label')).toHaveText(['Travel → Tours', 'Other → One-off', 'Bar → Coffee']);
   await expect(panel.locator('.highlight-spending')).toContainText('#out');
   await expect(panel.locator('.highlight-income')).toContainText('#profitable');
   await expect(panel.locator('.highlight-income')).not.toContainText('#pay');

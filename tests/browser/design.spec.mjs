@@ -386,13 +386,21 @@ test('working text is comfortably sized and the overview balance separates sign 
 });
 
 test('section and metric labels stay readable on desktop', async ({ page }) => {
-  await launch(page); await openRows(page, [row()]);
+  await launch(page);
+  await expect(page.locator('.landing-choice h2').first()).toHaveCSS('font-size', '30px');
+  await openRows(page, [row()]);
   await tab(page, 'Overview');
-  for (const selector of ['.net-hero .eyebrow', '.month-spotlight .eyebrow', '.flow-panel .eyebrow', '.net-details > div > span']) {
+  for (const selector of ['.month-spotlight .eyebrow', '.flow-panel .eyebrow', '.net-details > div > span']) {
     await expect(page.locator(selector).first()).toHaveCSS('font-size', '14px');
   }
+  const headings = await page.locator('.overview section h2').evaluateAll(elements => elements.map(el => parseFloat(getComputedStyle(el).fontSize)));
+  expect(headings).toHaveLength(7);
+  expect(Math.min(...headings)).toBeGreaterThanOrEqual(25);
+  expect(Math.max(...headings)).toBeLessThanOrEqual(28);
   await tab(page, 'Analytics');
-  await expect(page.locator('.analytics-net .eyebrow')).toHaveCSS('font-size', '15px');
+  const netHeading = await page.locator('.analytics-net .eyebrow').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  expect(netHeading).toBeGreaterThanOrEqual(19);
+  expect(netHeading).toBeLessThanOrEqual(21);
 });
 
 test('Dataset Health count stays inside narrow desktop navigation without clipping the label', async ({ page }) => {
@@ -618,7 +626,10 @@ test('analytics uses consistent headings and section colors with readable monthl
       await page.emulateMedia({ colorScheme: theme });
       await expect(page.locator('html')).toHaveAttribute('data-bs-theme', theme);
       const titles = page.locator('.analytics-chart .card-title, .analytics-breakdown .card-title');
-      for (const title of await titles.all()) await expect(title).toHaveCSS('font-size', '22px');
+      const sizes = await titles.evaluateAll(elements => elements.map(el => parseFloat(getComputedStyle(el).fontSize)));
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(25);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(28);
+      await expect(page.locator('.analytics-chart-period').first()).toHaveCSS('font-size', '14px');
       for (const kind of ['expenses', 'income']) {
         const section = page.locator(`.breakdown-${kind}`);
         const color = await section.locator('.card-title').evaluate(el => getComputedStyle(el).color);
@@ -634,7 +645,10 @@ test('analytics uses consistent headings and section colors with readable monthl
 
 test('sort stays visible and readable while breakdown bars and expansion controls follow their sections', async ({ page }) => {
   await launch(page);
-  await openRows(page, Array.from({ length: 7 }, (_, i) => [row(`Expense ${i}`, -10, `Expense category ${i}`), row(`Income ${i}`, 20, `Income category ${i}`)]).flat());
+  await openRows(page, Array.from({ length: 10 }, (_, i) => [
+    { ...row(`Expense ${i}`, -10, `Expense category ${i}`), Tags: `#tag-${i}` },
+    row(`Income ${i}`, 20, `Income category ${i}`),
+  ]).flat());
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await tab(page, 'Transactions');
@@ -646,18 +660,19 @@ test('sort stays visible and readable while breakdown bars and expansion control
     await expect(sort).toHaveValue('Amount:desc');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await tab(page, 'Analytics');
-    for (const kind of ['expenses', 'income']) {
+    for (const kind of ['expenses', 'income', 'tags']) {
       const section = page.locator(`.breakdown-${kind}`);
       const titleColor = await section.locator('.card-title').evaluate(el => getComputedStyle(el).color);
-      await expect(section.locator('.category-progress-bar').first()).toHaveCSS('background-color', titleColor);
+      if (kind !== 'tags') await expect(section.locator('.category-progress-bar').first()).toHaveCSS('background-color', titleColor);
+      await expect(section.locator('.category-item')).toHaveCount(8);
       const more = section.getByRole('button', { name: /Show More/ });
       await expect(more).toHaveCSS('font-size', '16px');
       await more.click();
-      await expect(section.locator('.category-item')).toHaveCount(7);
+      await expect(section.locator('.category-item')).toHaveCount(10);
       const less = section.getByRole('button', { name: /Show Less/ });
       await expect(less).toHaveCSS('font-size', '16px');
       await less.click();
-      await expect(section.locator('.category-item')).toHaveCount(5);
+      await expect(section.locator('.category-item')).toHaveCount(8);
     }
   }
 });

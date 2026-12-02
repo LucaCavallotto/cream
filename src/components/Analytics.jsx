@@ -8,12 +8,14 @@ import AnalyticsFilters from './AnalyticsFilters.jsx';
 import Money from './Money.jsx';
 
 function ChartCard({ type, model, active, theme, reducedMotion }) {
-  const title = `${type === 'pie' ? 'Expenses by Category' : 'Monthly Cash Flow Trend'} (${model.periodLabel})`;
+  const title = type === 'pie' ? 'Expenses by Category' : 'Monthly Cash Flow Trend';
   return (
     <div className={`analytics-chart chart-card-${type}`}>
       <div className="card shadow-sm h-100">
         <div className="card-header bg-transparent border-bottom-0">
-          <h5 className="card-title mb-0">{title}</h5>
+          <h2 className="card-title mb-0">
+            {title} <span className="analytics-chart-period">({model.periodLabel})</span>
+          </h2>
         </div>
         <div className="card-body">
           <AnalyticsChart type={type} model={model} active={active} theme={theme} reducedMotion={reducedMotion} id={type === 'pie' ? 'categoryPieChart' : 'cashFlowLineChart'} />
@@ -41,16 +43,18 @@ function ViewTransactions({ name, scope, onDrilldown, small = false }) {
   );
 }
 
+const BREAKDOWN_PREVIEW_ROWS = 8;
+
 function Breakdown({ kind, groups, onDrilldown }) {
   const [showAll, setShowAll] = useState(false),
     [expanded, setExpanded] = useState(new Set());
   const tag = kind === 'tags',
     income = kind === 'income';
   const title = tag
-    ? 'Detailed Tags Breakdown'
+    ? 'Tags Breakdown'
     : income
-      ? 'Detailed Income Breakdown'
-      : 'Detailed Spending Breakdown';
+      ? 'Income Breakdown'
+      : 'Spending Breakdown';
   const listId = tag
     ? 'detailedTagsList'
     : income
@@ -64,6 +68,7 @@ function Breakdown({ kind, groups, onDrilldown }) {
   const orderedGroups = tag
     ? [...groups].sort((a, b) => a.total - b.total || a.name.localeCompare(b.name))
     : groups;
+  const remaining = groups.length - BREAKDOWN_PREVIEW_ROWS;
   const total = groups.reduce(
     (sum, group) => sum + (tag ? group.volume : group.total),
     0,
@@ -76,16 +81,16 @@ function Breakdown({ kind, groups, onDrilldown }) {
     });
   return (
     <div className={`analytics-breakdown breakdown-${kind}`}>
-      <div className="card shadow-sm h-100">
-        <div className="card-header bg-transparent border-bottom-0 d-flex justify-content-between align-items-center">
-          <h5 className="card-title mb-0">
+      <div className="card shadow-sm">
+        <div className="card-header bg-transparent border-bottom-0">
+          <h2 className="card-title mb-0">
             {title}
-          </h5>
+          </h2>
         </div>
         <div className="card-body p-0">
           <div id={listId} className="list-group list-group-flush">
             {groups.length ? (
-              orderedGroups.slice(0, showAll ? groups.length : 5).map((group) => {
+              orderedGroups.slice(0, showAll ? groups.length : BREAKDOWN_PREVIEW_ROWS).map((group) => {
                 const amount = group.total;
                 const netTone = amount > 0 ? 'text-success' : amount < 0 ? 'text-danger' : 'text-body';
                 const percent =
@@ -234,14 +239,14 @@ function Breakdown({ kind, groups, onDrilldown }) {
           </div>
         </div>
         <div
-          className={`card-footer bg-transparent border-top-0 text-center pb-3 ${groups.length > 5 ? '' : 'd-none'}`}
+          className={`card-footer bg-transparent border-top-0 text-center pb-3 ${remaining > 0 ? '' : 'd-none'}`}
         >
           <button
             id={showId}
             className="btn btn-link text-decoration-none fw-semibold"
             onClick={() => setShowAll((value) => !value)}
           >
-            {showAll ? 'Show Less' : `Show More (${groups.length - 5} others)`}{' '}
+            {showAll ? 'Show Less' : `Show More (${remaining} others)`}{' '}
             <i className={`bi bi-chevron-${showAll ? 'up' : 'down'}`} />
           </button>
         </div>
