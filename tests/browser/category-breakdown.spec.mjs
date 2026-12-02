@@ -1,5 +1,47 @@
 import { test, expect, launch, openRows, row, tab } from './fixtures.mjs';
 
+test('category breakdown expands and collapses all categories and distinguishes child rows', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [
+    row('Dinner', -20, 'Food & Dining', 'Restaurant'),
+    row('Pizza dinner', -10, 'Food & Dining', 'Pizza'),
+    row('Ticket', -5, 'Travel', 'Train'),
+  ]);
+  await tab(page, 'Analytics');
+  await page.getByRole('link', { name: 'Category breakdown' }).click();
+  const expand = page.getByRole('button', { name: 'Expand all' });
+  const collapse = page.getByRole('button', { name: 'Collapse all' });
+  const food = page.getByRole('button', { name: 'Food & Dining', exact: true });
+  const travel = page.getByRole('button', { name: 'Travel', exact: true });
+  const restaurant = page.getByRole('rowheader', { name: 'Restaurant', exact: true });
+  const train = page.getByRole('rowheader', { name: 'Train', exact: true });
+
+  await expect(collapse).toBeDisabled();
+  await expand.click();
+  await expect(expand).toBeDisabled();
+  await expect(food).toHaveAttribute('aria-expanded', 'true');
+  await expect(travel).toHaveAttribute('aria-expanded', 'true');
+  await expect(restaurant).toBeVisible();
+  await expect(train).toBeVisible();
+
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator('html')).toHaveAttribute('data-bs-theme', colorScheme);
+    const backgrounds = await page.locator('.monthly-breakdown-table tbody').first().evaluate(group =>
+      Array.from(group.rows, row => getComputedStyle(row.cells[0]).backgroundColor));
+    expect(new Set(backgrounds).size).toBe(3);
+  }
+  await food.click();
+  await expect(restaurant).toHaveCount(0);
+  await expect(train).toBeVisible();
+  await expect(expand).toBeEnabled();
+  await collapse.click();
+  await expect(collapse).toBeDisabled();
+  await expect(food).toHaveAttribute('aria-expanded', 'false');
+  await expect(travel).toHaveAttribute('aria-expanded', 'false');
+  await expect(train).toHaveCount(0);
+});
+
 test('category breakdown follows Analytics and restores the expanded matrix after cell drilldowns', async ({ page }) => {
   await launch(page);
   await openRows(page, [

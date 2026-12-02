@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { breakdownBands, monthlyBreakdown } from '../../assets/js/monthlyBreakdown.js';
 import { formatMoney } from '../../assets/js/money.js';
 import { isSmartphone } from '../../assets/js/device.js';
@@ -49,6 +49,8 @@ export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, 
     [model, selectedMonth, mode, datasetMonths, screenTooSmall],
   );
   const { months, total, groups } = matrix ?? {};
+  const allExpanded = groups?.every(group => expanded.has(group.filters.category));
+  const anyExpanded = groups?.some(group => expanded.has(group.filters.category));
   useLayoutEffect(() => {
     if (!active) return;
     const area = scrollArea.current;
@@ -95,11 +97,23 @@ export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, 
             </p>
           </div>
         </div>
-        {matrix && <div className="monthly-modes" role="group" aria-label="Amounts to display">
-          {modes.map(([value, name]) => (
-            <button type="button" key={value} className="btn btn-outline-secondary" aria-pressed={mode === value}
-              onClick={() => setMode(value)}>{name}</button>
-          ))}
+        {matrix && <div className="monthly-actions">
+          <div className="monthly-controls" role="group" aria-label="Category rows">
+            <button type="button" className="btn btn-outline-secondary" disabled={allExpanded}
+              onClick={() => setExpanded(previous => new Set([...previous, ...groups.map(group => group.filters.category)]))}>
+              Expand all
+            </button>
+            <button type="button" className="btn btn-outline-secondary" disabled={!anyExpanded}
+              onClick={() => setExpanded(new Set())}>
+              Collapse all
+            </button>
+          </div>
+          <div className="monthly-controls monthly-modes" role="group" aria-label="Amounts to display">
+            {modes.map(([value, name]) => (
+              <button type="button" key={value} className="btn btn-outline-secondary" aria-pressed={mode === value}
+                onClick={() => setMode(value)}>{name}</button>
+            ))}
+          </div>
         </div>}
       </div>
       {screenTooSmall && <p className="alert alert-warning mb-0" role="alert">
@@ -119,31 +133,29 @@ export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, 
                 <BreakdownAmounts row={total} months={months} mode={mode} onOpen={openTransactions} />
               </tr>
             </thead>
-            <tbody>
-              {groups.map(group => {
-                const category = group.filters.category;
-                const isExpanded = expanded.has(category);
-                return (
-                  <Fragment key={category}>
-                    <tr className="monthly-category">
-                      <th scope="row">
-                        <button type="button" className="monthly-toggle" aria-expanded={isExpanded} onClick={() => toggle(category)}>
-                          <i className={`bi bi-chevron-${isExpanded ? 'down' : 'right'}`} aria-hidden="true" />
-                          {group.name}
-                        </button>
-                      </th>
-                      <BreakdownAmounts row={group} months={months} mode={mode} onOpen={openTransactions} />
+            {groups.map(group => {
+              const category = group.filters.category;
+              const isExpanded = expanded.has(category);
+              return (
+                <tbody key={category}>
+                  <tr className="monthly-category">
+                    <th scope="row">
+                      <button type="button" className="monthly-toggle" aria-expanded={isExpanded} onClick={() => toggle(category)}>
+                        <i className={`bi bi-chevron-${isExpanded ? 'down' : 'right'}`} aria-hidden="true" />
+                        {group.name}
+                      </button>
+                    </th>
+                    <BreakdownAmounts row={group} months={months} mode={mode} onOpen={openTransactions} />
+                  </tr>
+                  {isExpanded && group.children.map(row => (
+                    <tr className="monthly-subcategory" key={row.filters.subcategory}>
+                      <th scope="row">{row.name}</th>
+                      <BreakdownAmounts row={row} months={months} mode={mode} parent={group.name} onOpen={openTransactions} />
                     </tr>
-                    {isExpanded && group.children.map(row => (
-                      <tr className="monthly-subcategory" key={row.filters.subcategory}>
-                        <th scope="row">{row.name}</th>
-                        <BreakdownAmounts row={row} months={months} mode={mode} parent={group.name} onOpen={openTransactions} />
-                      </tr>
-                    ))}
-                  </Fragment>
-                );
-              })}
-            </tbody>
+                  ))}
+                </tbody>
+              );
+            })}
           </table>
         </div>
       )}

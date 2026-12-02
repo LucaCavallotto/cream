@@ -3737,8 +3737,9 @@ body {
 .monthly-title .page-description { font-size: 13px; }
 .monthly-back { width: 36px; height: 36px; flex: 0 0 auto; }
 .monthly-review { padding: 0; border: 0; font-size: inherit; vertical-align: baseline; }
-.monthly-modes { display: flex; flex-wrap: wrap; gap: 4px; }
-.monthly-modes .btn { padding: 5px 10px; font-size: 14px; }
+.monthly-actions, .monthly-controls { display: flex; flex-wrap: wrap; gap: 4px; }
+.monthly-actions { gap: 6px 12px; }
+.monthly-controls .btn { padding: 5px 10px; font-size: 14px; }
 .monthly-modes [aria-pressed='true'] {
   background: var(--ink);
   color: var(--paper);
@@ -3786,7 +3787,6 @@ body {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.monthly-breakdown-table tbody th { background: var(--paper); }
 .monthly-breakdown-table td { min-width: var(--monthly-column-width); }
 .monthly-breakdown-table :is(th, td):last-child {
   position: sticky;
@@ -3797,6 +3797,12 @@ body {
   background: var(--surface-strong);
 }
 .monthly-breakdown-table .monthly-total > * { background: var(--surface); font-weight: 700; }
+.monthly-category { --monthly-row-surface: var(--surface-strong); font-weight: 650; }
+.monthly-subcategory { --monthly-row-surface: var(--paper); }
+.monthly-subcategory:nth-child(odd) { --monthly-row-surface: var(--surface); }
+.monthly-breakdown-table tbody :is(th, td):not(.monthly-outflow, .monthly-inflow) {
+  background: var(--monthly-row-surface);
+}
 .monthly-total th,
 .monthly-subcategory th,
 .monthly-breakdown-table .monthly-empty { padding: 6px 8px; }
@@ -3818,7 +3824,7 @@ body {
 .monthly-outflow { --monthly-tone: var(--red); }
 .monthly-inflow { --monthly-tone: var(--green); }
 .monthly-outflow, .monthly-inflow {
-  background: color-mix(in srgb, var(--monthly-tone) var(--monthly-heat), var(--paper));
+  background: color-mix(in srgb, var(--monthly-tone) var(--monthly-heat), var(--monthly-row-surface, var(--paper)));
 }
 .monthly-legend {
   display: flex;
@@ -3830,6 +3836,6 @@ body {
 .monthly-band { display: inline-flex; align-items: center; gap: 6px; }
 .monthly-band i { width: 12px; height: 12px; border-radius: 3px; }
 @media (pointer: coarse), (max-width: 767.98px) {
-  .monthly-back, .monthly-modes .btn, .monthly-breakdown-table button { min-height: 44px; }
+  .monthly-back, .monthly-controls .btn, .monthly-breakdown-table button { min-height: 44px; }
   .monthly-back { width: 44px; }
 }
