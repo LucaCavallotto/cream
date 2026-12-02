@@ -41,6 +41,46 @@ export function datasetTicker(model) {
         tone: 'neutral',
       }),
     );
+  for (const group of model.incomeGroups.slice(0, 2)) {
+    items.push({
+      key: `income-category:${group.name}`,
+      label: `INCOME · ${group.name.toUpperCase()}`,
+      value: formatMoney(group.total, true),
+      tone: 'positive',
+    });
+  }
+  const spendingMonths = model.monthly.filter(month => month.expenses > 0)
+    .sort((a, b) => a.expenses - b.expenses);
+  const mostSpent = spendingMonths.at(-1);
+  const leastSpent = spendingMonths[0];
+  if (mostSpent) {
+    items.push({
+      key: 'most-spent',
+      label: `HIGHEST SPEND · ${mostSpent.label.toUpperCase()}`,
+      value: formatMoney(mostSpent.expenses),
+      tone: 'neutral',
+    });
+    if (leastSpent.expenses < mostSpent.expenses) {
+      items.push({
+        key: 'least-spent',
+        label: `LOWEST SPEND · ${leastSpent.label.toUpperCase()}`,
+        value: formatMoney(leastSpent.expenses),
+        tone: 'neutral',
+      });
+    }
+  }
+  const bestNetMonth = model.monthly.reduce((best, month) => {
+    const bestNet = best ? best.income - best.expenses : 0;
+    return month.income - month.expenses > bestNet ? month : best;
+  }, null);
+  if (bestNetMonth) {
+    items.push({
+      key: 'best-net',
+      label: `BEST NET · ${bestNetMonth.label.toUpperCase()}`,
+      value: formatMoney(bestNetMonth.income - bestNetMonth.expenses, true),
+      tone: 'positive',
+    });
+  }
   if (model.selection.excluded.length)
     items.push({
       key: 'excluded',

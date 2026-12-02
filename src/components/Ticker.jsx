@@ -9,6 +9,12 @@ const welcome = [
   { key: 'local', label: 'LOCAL CSV', value: 'No uploads', tone: 'neutral' },
   { key: 'desktop', label: 'EDIT & SAVE', value: 'On a computer', tone: 'neutral' },
   { key: 'phone', label: 'SMARTPHONES', value: 'Read only', tone: 'neutral' },
+  { key: 'ledger', label: 'TRANSACTIONS', value: 'Search, sort & filter', tone: 'neutral' },
+  { key: 'quick-input', label: 'QUICK INPUT', value: 'Paste transactions in batches', tone: 'neutral' },
+  { key: 'analytics', label: 'ANALYTICS', value: 'Cash flow & breakdowns', tone: 'neutral' },
+  { key: 'need-want', label: 'NEED / WANT', value: 'Classify expenses', tone: 'neutral' },
+  { key: 'dataset-health', label: 'DATASET HEALTH', value: 'Review CSV issues', tone: 'neutral' },
+  { key: 'demo', label: 'DEMO', value: 'Explore a sample dataset', tone: 'neutral' },
 ];
 
 export default function Ticker({ model, loaded }) {

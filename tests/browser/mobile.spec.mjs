@@ -306,10 +306,11 @@ test('touch pauses resume at the same ticker position and speed without sticky h
   const { expectTickerSpeed, expectTickerPaused, expectTickerResumesAt } = await import('./ticker-motion.mjs');
   await launch(page);
   await expectTickerSpeed(page);
+  const ticker = page.locator('.money-ticker');
   for (let cycle = 0; cycle < 3; cycle++) {
-    await page.locator('.ticker-viewport').tap();
+    await ticker.tap({ position: { x: 1, y: 1 } });
     const paused = await expectTickerPaused(page);
-    await page.locator('.ticker-viewport').tap();
+    await ticker.tap({ position: { x: 1, y: 1 } });
     await expectTickerResumesAt(page, paused);
   }
 });

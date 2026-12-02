@@ -472,7 +472,7 @@ button:disabled {
 }
 [data-bs-theme='dark'] .money-ticker {
   background: #1c211d;
-  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 -1px var(--line);
 }
 .ticker-caption {
   position: relative;
@@ -495,11 +495,15 @@ button:disabled {
 }
 .ticker-viewport {
   flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
   min-width: 0;
   overflow: hidden;
 }
 .ticker-track {
   display: flex;
+  flex: none;
   width: max-content;
   animation: ticker-scroll var(--ticker-duration, 60s) linear infinite;
   animation-delay: var(--ticker-delay, 0s);

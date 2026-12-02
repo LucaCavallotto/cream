@@ -98,7 +98,9 @@ Old seven-column CSVs remain supported. Saving exports an eighth column, `NeedWa
 
 ### Appearance and dates
 
-Appearance follows the system's light/dark setting. The ticker stays visible at the top of the landing page and below the file header in the workspace as you scroll. It fills the strip continuously, starts at a random position on each page reload and scrolls at the same speed as its contents change. It resumes from the same position at the same speed. Click or tap it to pause or resume it, or use Enter/Space when it has keyboard focus. Hovering with a mouse pauses it temporarily; reduced-motion preferences make it static and horizontally scrollable.
+Appearance follows the system's light/dark setting. The ticker stays visible at the top of the landing page and below the file header in the workspace as you scroll. It fills the strip continuously, starts at a random position on each page reload and scrolls at the same speed as its contents change. Click or tap anywhere on the strip to pause or resume from the same position, or use Enter/Space when it has keyboard focus. Hovering anywhere on the strip with a mouse pauses it temporarily. Reduced-motion preferences make it static and horizontally scrollable.
+
+With a file open, the ticker shows all-time totals, leading spending and income categories, and monthly highlights. Highest and lowest spending compare months with included expenses. Best net shows the month with the largest positive difference between income and expenses.
 
 Currency amounts use consistent spacing between the sign, euro symbol and value, including chart tooltips. Large headline totals adapt to the available width. On smaller screens, figures may move onto a separate line to remain readable.
 

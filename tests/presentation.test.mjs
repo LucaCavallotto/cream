@@ -78,6 +78,33 @@ test('ticker distinguishes negative and zero flow and limits the category strip 
   assert.equal(empty.find((item) => item.key === 'net').tone, 'neutral');
   assert.equal(empty.find((item) => item.key === 'income').tone, 'neutral');
   assert.equal(empty.find((item) => item.key === 'expenses').value, '€0.00');
+  assert(!empty.some((item) => ['most-spent', 'least-spent', 'best-net'].includes(item.key)));
+});
+
+test('ticker ranks income and monthly highlights within the included dataset', () => {
+  const datedRow = (id, amount, category, month) => ({
+    ...row(id, amount, category),
+    DateTime: `2026-${month}-02T12:00:00+01:00`,
+  });
+  const rows = [
+    datedRow('groceries', -60, 'Groceries', '09'),
+    datedRow('salary', 400, 'Salary', '09'),
+    datedRow('rent', -200, 'Housing', '11'),
+    datedRow('contract', 100, 'Contract', '11'),
+    datedRow('interest', 120, 'Interest', '12'),
+    datedRow('excluded purchase', -900, 'Hidden', '11'),
+  ];
+  const exclusions = createAnalyticsExclusions();
+  exclusions.categories.add('Hidden');
+  const items = datasetTicker(overviewModel(rows, exclusions, now));
+  assert.deepEqual(items.filter(item => item.key.startsWith('income-category:')).map(item => item.value), ['+€400.00', '+€120.00']);
+  const find = key => items.find(item => item.key === key);
+  assert.equal(find('most-spent').label, 'HIGHEST SPEND · NOV 2026');
+  assert.equal(find('most-spent').value, '€200.00');
+  assert.equal(find('least-spent').label, 'LOWEST SPEND · SEPT 2026');
+  assert.equal(find('least-spent').value, '€60.00');
+  assert.equal(find('best-net').label, 'BEST NET · SEPT 2026');
+  assert.equal(find('best-net').value, '+€340.00');
 });
 
 test('charts follow the system palette and reduced-motion setting without changing the financial series', () => {
