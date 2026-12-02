@@ -3703,3 +3703,100 @@ body {
   line-height: 1.25;
   letter-spacing: .045em;
 }
+
+.workspace-content:has(#analytics-tab-pane.active .monthly-breakdown) {
+  max-width: none;
+}
+.monthly-breakdown-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.monthly-breakdown-heading h1 { margin-bottom: 4px; }
+.monthly-modes { display: flex; flex-wrap: wrap; gap: 4px; }
+.monthly-modes [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.monthly-breakdown-scroll {
+  --monthly-row-label: clamp(9rem, 24vw, 15rem);
+  max-height: max(14rem, calc(100dvh - var(--chrome-height) - var(--dock-height, 0px) - 12rem));
+  overflow: auto;
+  scroll-padding: 3.25rem 4px 4px var(--monthly-row-label);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.monthly-breakdown-table {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.monthly-breakdown-table th,
+.monthly-breakdown-table td {
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.monthly-breakdown-table thead {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+}
+.monthly-breakdown-table thead th { padding: 10px 12px; background: var(--surface-strong); }
+.monthly-breakdown-table th:first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  min-width: var(--monthly-row-label);
+  width: var(--monthly-row-label);
+  max-width: var(--monthly-row-label);
+  border-right: 1px solid var(--line);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.monthly-breakdown-table tbody th { background: var(--paper); }
+.monthly-breakdown-table td { min-width: 7rem; }
+.monthly-breakdown-table .monthly-total > * { background: var(--surface); font-weight: 700; }
+.monthly-total th,
+.monthly-subcategory th,
+.monthly-breakdown-table .monthly-empty { padding: 8px 12px; }
+.monthly-subcategory th { padding-inline-start: 2rem; font-weight: 500; }
+.monthly-empty { color: var(--muted); }
+.monthly-amount,
+.monthly-toggle {
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+.monthly-amount:hover, .monthly-toggle:hover { text-decoration: underline; }
+.monthly-amount:focus-visible, .monthly-toggle:focus-visible { outline-offset: -2px; }
+.monthly-toggle { display: flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
+.monthly-outflow { --monthly-tone: var(--amber); }
+.monthly-inflow { --monthly-tone: var(--green); }
+.monthly-outflow, .monthly-inflow {
+  background: color-mix(in srgb, var(--monthly-tone) var(--monthly-heat), var(--paper));
+}
+.monthly-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.monthly-band { display: inline-flex; align-items: center; gap: 6px; }
+.monthly-band i { width: 12px; height: 12px; border-radius: 3px; }
+@media (pointer: coarse), (max-width: 767.98px) {
+  .monthly-breakdown button { min-height: 44px; }
+}

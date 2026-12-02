@@ -27,6 +27,7 @@ export function createAppState(viewOnlyMode = false, deviceReadOnly = false) {
     transactionFilters: createTransactionFilters(),
     tab: 'Overview',
     analyticsPeriod: 'last_12_months',
+    analyticsView: 'summary',
     analyticsExclusions: createAnalyticsExclusions(),
     analyticsReturnContext: null,
     analyticsDrilldown: null,
@@ -197,6 +198,7 @@ export function appReducer(state, action) {
         state.searchText,
         action.scrollY,
         action.returnTab,
+        action.returnView,
       );
       return {
         ...next,
@@ -208,6 +210,7 @@ export function appReducer(state, action) {
     }
     case 'tab': {
       const next = { ...state, tab: action.tab };
+      if (action.tab === 'Analytics') next.analyticsView = action.analyticsView ?? 'summary';
       if (action.tab === state.analyticsReturnContext?.returnTab) {
         const context = finishAnalyticsDrilldown(next);
         if (context) next.searchText = context.searchText;

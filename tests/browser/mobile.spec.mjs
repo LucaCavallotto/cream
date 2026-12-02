@@ -1,5 +1,32 @@
 import { test, expect, launch, openRows, openRawCSV, row, tab, expectHeaderGaps } from './fixtures.mjs';
 
+test('monthly breakdown keeps the mobile dock and restores horizontal scroll after a tap', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await launch(page);
+  await openRows(page, [row('Coffee')]);
+  await tab(page, 'Analytics');
+  await page.getByRole('link', { name: 'Monthly breakdown' }).tap();
+  await expect(page.getByRole('tab', { name: 'Analytics' })).toBeInViewport();
+  await expect(page.getByRole('tab', { name: 'Dataset Health' })).toBeInViewport();
+  const area = page.getByRole('region', { name: 'Monthly breakdown table' });
+  const category = page.getByRole('button', { name: 'Bar', exact: true });
+  await category.tap();
+  const labelBefore = await category.boundingBox();
+  const left = await area.evaluate(element => {
+    element.scrollLeft = element.scrollWidth;
+    return element.scrollLeft;
+  });
+  expect(left).toBeGreaterThan(0);
+  expect((await category.boundingBox()).x).toBeCloseTo(labelBefore.x, 0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('button', { name: /Bar → Coffee, Period total/ }).tap();
+  await expect(page.locator('#transactionsTbody')).toContainText('Coffee');
+  await expect(page.locator('#btnSaveChanges')).toBeHidden();
+  await page.getByRole('button', { name: 'Back to Monthly breakdown' }).tap();
+  await expect(category).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(() => area.evaluate(element => element.scrollLeft)).toBe(left);
+});
+
 test('mobile layout inspects transactions and health records without allowing edits', async ({
   page,
 }) => {

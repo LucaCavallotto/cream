@@ -1,4 +1,4 @@
-import { filterAnalyticsPeriod, selectAnalyticsTransactions } from './analyticsScope.js';
+import { analyticsCutoff, filterAnalyticsPeriod, selectAnalyticsTransactions } from './analyticsScope.js';
 import { createTransactionFilters, matchesTransactionFilters } from './transactionFilters.js';
 function localDay(date) {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
@@ -18,23 +18,25 @@ function drilldownFilters(scope) {
     filters.from = localDay(new Date(month.getFullYear(), month.getMonth(), 1));
     filters.to = localDay(new Date(month.getFullYear(), month.getMonth() + 1, 0));
   }
-  const months = { last_3_months: 3, last_6_months: 6, last_12_months: 12 }[scope.period];
-  if (months) {
-    now.setMonth(now.getMonth() - months);
-    filters.from = localDay(now);
-  }
+  const cutoff = analyticsCutoff(scope.period, now);
+  if (cutoff) filters.from = localDay(cutoff);
   return filters;
 }
 
-export function beginAnalyticsDrilldown(state, filter, searchText, scrollY, returnTab = 'Analytics') {
-  // Keep the original list context even if a second drilldown is requested.
+export function beginAnalyticsDrilldown(state, filter, searchText, scrollY, returnTab = 'Analytics', returnView) {
+  // Keep the original ledger context while returning to the view that opened the drilldown.
   state.analyticsReturnContext ??= {
     searchQuery: state.searchQuery,
     searchText,
     sort: { ...state.sort },
     scrollY,
     returnTab,
+    returnView,
   };
+  const context = state.analyticsReturnContext;
+  if (context.returnTab !== returnTab || context.returnView !== returnView) {
+    state.analyticsReturnContext = { ...context, scrollY, returnTab, returnView };
+  }
   if (state.transactionFilters) {
     state.analyticsReturnContext.transactionFilters ??= {
       ...state.transactionFilters,
@@ -68,6 +70,7 @@ export function drilldownTransactions(transactions, exclusions, scope, filters) 
     if (scope.sourcePeriod) rows = filterAnalyticsPeriod(rows, scope.sourcePeriod, scope.month, now);
     rows = filterAnalyticsPeriod(rows, scope.period, scope.month, now);
   }
+  if (scope.exactClassification) return rows.filter(t => matchesTransactionFilters(t, selected));
   return rows.filter(t => matchesTransactionFilters({
     ...t,
     Category: selected.category === JSON.stringify('Uncategorized') ? t.Category || 'Uncategorized' : t.Category,

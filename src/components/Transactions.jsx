@@ -102,9 +102,11 @@ export default function Transactions({
       <button
         id="btnBackToAnalytics"
         className={`btn btn-outline-secondary mb-3 ${state.analyticsReturnContext ? '' : 'd-none'}`}
-        onClick={() => onTab(state.analyticsReturnContext?.returnTab)}
+        onClick={() => onTab(state.analyticsReturnContext?.returnTab, state.analyticsReturnContext?.returnView)}
       >
-        <i className="bi bi-arrow-left" aria-hidden="true" /> Back to {state.analyticsReturnContext?.returnTab}
+        <i className="bi bi-arrow-left" aria-hidden="true" /> Back to {state.analyticsReturnContext?.returnView === 'monthly'
+          ? 'Monthly breakdown'
+          : state.analyticsReturnContext?.returnTab}
       </button>
       <div className="page-heading">
         <div>

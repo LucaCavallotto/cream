@@ -53,3 +53,14 @@ test('structured drilldown distinguishes Other parents, signs, tags, period and 
   exclusions.transactions.add('one');
   assert.deepEqual(drilldownTransactions(rows, exclusions, scope), []);
 });
+
+test('opening a drilldown from another view updates the return location and retains the original ledger search', () => {
+  const state = { searchQuery: 'coffee', sort: { column: 'Date', direction: 'desc' } };
+  beginAnalyticsDrilldown(state, 'Bar', 'Coffee', 50, 'Overview');
+  beginAnalyticsDrilldown(state, 'Rent', 'Bar', 200, 'Analytics', 'monthly');
+  const context = finishAnalyticsDrilldown(state);
+  assert.equal(context.returnTab, 'Analytics');
+  assert.equal(context.returnView, 'monthly');
+  assert.equal(context.scrollY, 200);
+  assert.equal(state.searchQuery, 'coffee');
+});

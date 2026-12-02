@@ -84,6 +84,8 @@ In **Tags Breakdown**, tags are ordered by signed net balance, from the largest 
 
 The magnifying glasses in breakdowns open the exact category/subcategory or tag, matching the source period, amount sign and exclusions. **Monthly Cash Flow Trend** follows **Time Period** at the top of Analytics. Click or tap a month in the plot to open its transactions within the chart's period and exclusions. **Back to Analytics** restores the analysis and the previous ledger search, sorting and filters. The selected category, subcategory, tag, type and date range appear in **Transaction filters**, where you can adjust them. **Clear** also removes the analytics exclusions from this ledger view.
 
+Open **Monthly breakdown** beside **Time Period** to see monthly totals by category. Expand a category to see its subcategories. The view uses the period and exclusions from Analytics. **Spending**, **Income**, and **Net** show outflows, inflows, and signed balances. Fixed euro bands make heatmap colors comparable across months. A dash means no matching transactions, while a zero balance can contain offsetting entries. Click or tap a month or period total to inspect its transactions. **Back to Monthly breakdown** restores the expanded rows and table position.
+
 Each breakdown shows up to eight rows initially. Use **Show More** to see the rest of that list.
 
 A yellow notice in Overview and Analytics counts active category, subcategory and individual transaction exclusions. Expand **Show details** to inspect classification rules, or choose **Review exclusions** to open the relevant controls without resetting your selections.

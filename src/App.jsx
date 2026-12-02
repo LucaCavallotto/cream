@@ -269,14 +269,18 @@ export default function App() {
     dispatch({ type: 'delete', ids });
     closeModal();
   }
-  function changeTab(tab) {
+  function changeTab(tab, analyticsView = 'summary') {
     const context = state.analyticsReturnContext;
-    pendingScroll.current = tab === context?.returnTab ? context.scrollY : 0;
-    dispatch({ type: 'tab', tab });
+    const returning = tab === context?.returnTab && (tab !== 'Analytics' || analyticsView === (context.returnView ?? 'summary'));
+    pendingScroll.current = returning ? context.scrollY : 0;
+    dispatch({ type: 'tab', tab, analyticsView });
   }
   function openDrilldown(filter) {
     pendingScroll.current = 0;
-    dispatch({ type: 'drilldown', filter, scrollY: window.scrollY, returnTab: state.tab });
+    dispatch({
+      type: 'drilldown', filter, scrollY: window.scrollY, returnTab: state.tab,
+      returnView: state.tab === 'Analytics' ? state.analyticsView : undefined,
+    });
   }
   function commit(rows, id, warnings) {
     if (viewOnly) return;
@@ -659,6 +663,7 @@ export default function App() {
                         theme={theme}
                         reducedMotion={reducedMotion}
                         onDrilldown={openDrilldown}
+                        onView={view => changeTab('Analytics', view)}
                       />
                     </Suspense>
                   ) : (

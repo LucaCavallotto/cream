@@ -46,43 +46,55 @@ export function selectAnalyticsTransactions(transactions, exclusions) {
   };
 }
 
+export function analyticsMonthKey(date) {
+  return `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export function analyticsMonths(first, last) {
+  if (!first || !last) return [];
+  const cursor = new Date(`${first}-01T12:00:00`);
+  const end = new Date(`${last}-01T12:00:00`);
+  const months = [];
+  while (cursor <= end) {
+    months.push({
+      key: analyticsMonthKey(cursor),
+      label: cursor.toLocaleString('en-GB', { month: 'short', year: 'numeric' }),
+    });
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return months;
+}
+
+export function analyticsCutoff(period, now) {
+  const months = { last_3_months: 3, last_6_months: 6, last_12_months: 12 }[period];
+  if (!months) return null;
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - months);
+  return cutoff;
+}
+
 export function filterAnalyticsPeriod(transactions, period, specificMonth, now = new Date()) {
   if (period === 'overall') return transactions;
+  const cutoff = analyticsCutoff(period, now);
   return transactions.filter(t => {
     const date = new Date(t.DateTime);
     if (period === 'current_month') return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
-    if (period === 'specific_month') {
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-      return key === specificMonth;
-    }
-    const months = { last_3_months: 3, last_6_months: 6, last_12_months: 12 }[period];
-    if (!months) return true;
-    const cutoff = new Date(now);
-    cutoff.setMonth(cutoff.getMonth() - months);
-    return date >= cutoff;
+    if (period === 'specific_month') return analyticsMonthKey(date) === specificMonth;
+    return !cutoff || date >= cutoff;
   });
 }
 
 export function buildMonthlyCashFlow(transactions) {
   const months = new Map();
   transactions.forEach(t => {
-    const date = new Date(t.DateTime);
-    const key = `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const key = analyticsMonthKey(new Date(t.DateTime));
     if (!months.has(key)) months.set(key, { key, income: 0, expenses: 0 });
     const month = months.get(key);
     if (t.Amount >= 0) month.income += t.Amount;
     else month.expenses += Math.abs(t.Amount);
   });
   const keys = [...months.keys()].sort();
-  if (!keys.length) return [];
-  const cursor = new Date(`${keys[0]}-01T12:00:00`);
-  const end = new Date(`${keys.at(-1)}-01T12:00:00`);
-  const result = [];
-  while (cursor <= end) {
-    const key = `${String(cursor.getFullYear()).padStart(4, '0')}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
-    result.push({ ...(months.get(key) || { key, income: 0, expenses: 0 }),
-      label: cursor.toLocaleString('en-GB', { month: 'short', year: 'numeric' }) });
-    cursor.setMonth(cursor.getMonth() + 1);
-  }
-  return result;
+  return analyticsMonths(keys[0], keys.at(-1)).map(month => ({
+    income: 0, expenses: 0, ...months.get(month.key), ...month,
+  }));
 }
