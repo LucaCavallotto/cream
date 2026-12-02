@@ -1962,29 +1962,52 @@ button.cream-wordmark:hover { color: var(--green); }
 .health-summary {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   border-block: 1px solid var(--line);
   margin-bottom: 20px;
 }
 .health-summary > div {
-  padding: 24px 20px;
-  border-right: 1px solid var(--line);
-}
-.health-summary > div:first-child {
-  padding-left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: clamp(12px, 1.5vw, 20px);
+  border-inline-end: 1px solid var(--line);
 }
 .health-summary > div:last-child {
-  border-right: 0;
+  border-inline-end: 0;
 }
 .health-summary h6 {
-  font-size: 10px;
   font-weight: 400;
-  margin-bottom: 11px;
+  line-height: 1.4;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 .health-summary .h3 {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 32px;
   font-weight: 500;
   letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
+.health-summary-link {
+  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .15em;
+}
+.health-summary-link:hover { color: var(--green); }
 .health-explainer {
   margin: 18px 0 22px;
   max-width: 780px;
@@ -2704,24 +2727,10 @@ button.cream-wordmark:hover { color: var(--green); }
   .health-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .health-summary > div {
-    padding: 20px 15px;
-    border-bottom: 1px solid var(--line);
-  }
-  .health-summary > div:nth-child(even) {
-    border-right: 0;
-  }
-  .health-summary > div:nth-child(3) {
-    padding-left: 0;
-  }
-  .health-summary > div:nth-child(n + 3) {
-    border-bottom: 0;
-  }
+  .health-summary > div:not(:last-child) { border-block-end: 1px solid var(--line); }
+  .health-summary > div:nth-child(even) { border-inline-end: 0; }
   .health-summary .h3 {
     font-size: 29px;
-  }
-  .health-summary h6 {
-    font-size: 9px;
   }
   #cleanupRecords article {
     padding: 17px !important;

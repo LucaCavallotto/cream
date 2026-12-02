@@ -83,7 +83,7 @@ export default function DatasetHealth({
           <div key={id}>
             <h6 className={id === 'cleanupIssueCount' && value > 0 ? 'text-danger' : 'text-muted'}>{label}</h6>
             <p id={id} className={`h3 mb-0 ${color}`}>
-              {id === 'cleanupCustom' ? <button className="btn btn-link p-0 fs-4" aria-label="Show transactions with custom classifications" onClick={() => { setFilter('custom'); setLimit(50); setSelected(null); }}>{value}</button> : value}
+              {id === 'cleanupCustom' ? <button type="button" className="health-summary-link" aria-label="Show transactions with custom classifications" onClick={() => { setFilter('custom'); setLimit(50); setSelected(null); }}>{value}</button> : value}
             </p>
           </div>
         ))}

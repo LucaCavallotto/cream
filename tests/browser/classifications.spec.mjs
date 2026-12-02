@@ -43,6 +43,31 @@ test('custom classifications can be inspected and corrected together without cou
   await page.getByRole('tab', { name: 'Dataset Health', exact: true }).click();
   await expect(page.locator('#cleanupIssueCount')).toHaveText('0');
   await expect(page.locator('#cleanupCustom')).toHaveText('2');
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await page.locator('.health-summary > div').evaluateAll(cells => cells.map(cell => {
+      const bounds = cell.getBoundingClientRect();
+      const label = cell.querySelector('h6').getBoundingClientRect();
+      const count = cell.querySelector('.h3').getBoundingClientRect();
+      return {
+        width: bounds.width,
+        height: bounds.height,
+        labelTop: label.top - bounds.top,
+        countGap: bounds.bottom - count.bottom,
+        labelLeft: label.left,
+        countLeft: count.left,
+      };
+    }));
+    for (const size of sizes) {
+      expect(size.width).toBeCloseTo(sizes[0].width, 0);
+      expect(size.height).toBeCloseTo(sizes[0].height, 0);
+      expect(size.labelTop).toBeCloseTo(sizes[0].labelTop, 0);
+      expect(Math.abs(size.countGap - sizes[0].countGap)).toBeLessThanOrEqual(1);
+      expect(size.countLeft).toBeCloseTo(size.labelLeft, 0);
+    }
+    const fontSize = await page.locator('#cleanupTotal').evaluate(el => getComputedStyle(el).fontSize);
+    await expect(page.locator('#cleanupCustom button')).toHaveCSS('font-size', fontSize);
+  }
   await page.getByRole('button', { name: 'Show transactions with custom classifications' }).click();
   await page.getByRole('button', { name: 'Select transactions', exact: true }).click();
   await page.getByRole('button', { name: 'Select all matching' }).click();
