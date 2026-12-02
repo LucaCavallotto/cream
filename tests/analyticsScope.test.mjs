@@ -174,14 +174,18 @@ test('tag expense categories use gross spending, selected period and all exclusi
   const exclusions = createAnalyticsExclusions();
   const model = () => analyticsModel(rows, exclusions, 'current_month', '', now);
   const find = name => model().tags.find(tag => tag.name === name);
-  assert.deepEqual(find('#example').spending, [['Food & Dining', 20], ['Bar', 12], ['Uncategorized', 3]]);
+  assert.deepEqual(find('#example').spending, [
+    { name: 'Food & Dining', total: 20, subcategories: [['Restaurant', 20]] },
+    { name: 'Bar', total: 12, subcategories: [['Coffee', 12]] },
+    { name: 'Uncategorized', total: 3, subcategories: [['(No Subcategory)', 3]] },
+  ]);
   assert.equal(find('#example').expenses, 35);
   assert.equal(find('#example').total, -30);
-  assert.deepEqual(find('#shared').spending, [['Bar', 2]]);
+  assert.deepEqual(find('#shared').spending, [{ name: 'Bar', total: 2, subcategories: [['Coffee', 2]] }]);
   assert.deepEqual(find('#income').spending, []);
   exclusions.categories.add('Food & Dining');
   exclusions.transactions.add('missing');
-  assert.deepEqual(find('#example').spending, [['Bar', 12]]);
+  assert.deepEqual(find('#example').spending, [{ name: 'Bar', total: 12, subcategories: [['Coffee', 12]] }]);
   exclusions.subcategories.add(JSON.stringify(['Bar', 'Coffee']));
   assert.equal(find('#example').expenses, 0);
   assert.deepEqual(find('#example').spending, []);

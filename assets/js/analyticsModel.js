@@ -5,6 +5,25 @@ import {
   selectAnalyticsTransactions,
 } from './analyticsScope.js';
 
+function addToCategory(groups, transaction) {
+  const name = transaction.Category || 'Uncategorized';
+  const subcategory = transaction.Subcategory || '(No Subcategory)';
+  const amount = Math.abs(transaction.Amount);
+  if (!groups.has(name)) groups.set(name, { name, total: 0, subcategories: new Map() });
+  const group = groups.get(name);
+  group.total += amount;
+  group.subcategories.set(subcategory, (group.subcategories.get(subcategory) || 0) + amount);
+}
+
+function rankedCategories(groups) {
+  return [...groups.values()]
+    .sort((a, b) => b.total - a.total)
+    .map(group => ({
+      ...group,
+      subcategories: [...group.subcategories].sort((a, b) => b[1] - a[1]),
+    }));
+}
+
 export function analyticsModel(
   transactions,
   exclusions,
@@ -31,24 +50,8 @@ export function analyticsModel(
     const groups = new Map();
     rows
       .filter((t) => (kind === 'income' ? t.Amount > 0 : t.Amount < 0))
-      .forEach((t) => {
-        const name = t.Category || 'Uncategorized';
-        if (!groups.has(name))
-          groups.set(name, { name, total: 0, subcategories: new Map() });
-        const group = groups.get(name),
-          sub = t.Subcategory || '(No Subcategory)';
-        group.total += Math.abs(t.Amount);
-        group.subcategories.set(
-          sub,
-          (group.subcategories.get(sub) || 0) + Math.abs(t.Amount),
-        );
-      });
-    return [...groups.values()]
-      .sort((a, b) => b.total - a.total)
-      .map((g) => ({
-        ...g,
-        subcategories: [...g.subcategories].sort((a, b) => b[1] - a[1]),
-      }));
+      .forEach(t => addToCategory(groups, t));
+    return rankedCategories(groups);
   };
   const tags = new Map();
   rows.forEach((t) =>
@@ -64,8 +67,7 @@ export function analyticsModel(
         if (t.Amount > 0) tag.income += t.Amount;
         else if (t.Amount < 0) {
           tag.expenses += -t.Amount;
-          const category = t.Category || 'Uncategorized';
-          tag.spending.set(category, (tag.spending.get(category) || 0) - t.Amount);
+          addToCategory(tag.spending, t);
         }
       }),
   );
@@ -116,7 +118,7 @@ export function analyticsModel(
     incomeGroups: grouped('income'),
     pie: [...pie].sort((a, b) => b[1] - a[1]).slice(0, 5),
     tags: [...tags.values()].sort((a, b) => b.volume - a.volume).map(tag => ({
-      ...tag, spending: [...tag.spending].sort((a, b) => b[1] - a[1]),
+      ...tag, spending: rankedCategories(tag.spending),
     })),
     monthly: buildMonthlyCashFlow(rows),
     current,

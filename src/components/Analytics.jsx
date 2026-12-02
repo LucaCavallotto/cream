@@ -61,7 +61,6 @@ function Breakdown({ kind, groups, onDrilldown }) {
     : income
       ? 'btnShowMoreIncome'
       : 'btnShowMoreCategories';
-  const color = tag ? 'info' : income ? 'success' : 'primary';
   const orderedGroups = tag
     ? [...groups].sort((a, b) => a.total - b.total || a.name.localeCompare(b.name))
     : groups;
@@ -133,7 +132,7 @@ function Breakdown({ kind, groups, onDrilldown }) {
                           </div>
                           <div className="text-end">
                             <span
-                              className={`category-amount-badge ${tag ? netTone : 'text-success'}`}
+                              className={`category-amount-badge ${tag ? netTone : ''}`}
                               style={{ fontSize: '1.1rem', fontWeight: 700 }}
                             >
                               <Money value={kind === 'expenses' ? -amount : amount} signed={income || (tag && amount > 0)} />
@@ -143,7 +142,7 @@ function Breakdown({ kind, groups, onDrilldown }) {
                         </div>
                         {!tag && <div className="category-progress">
                           <div
-                            className={`category-progress-bar ${tag ? 'bg-info' : income ? 'bg-success' : ''}`}
+                            className="category-progress-bar"
                             style={{ width: `${percent}%` }}
                           />
                         </div>}
@@ -158,31 +157,47 @@ function Breakdown({ kind, groups, onDrilldown }) {
                       {tag ? (
                         <>
                           <div className="subcategory-item d-flex justify-content-between align-items-center">
-                            <span className="text-muted">Net <ViewTransactions small name="Net" scope={{ kind, tag: group.name, label: group.name + " · Net" }} onDrilldown={onDrilldown} /></span>
+                            <span className="breakdown-label">Net <ViewTransactions small name="Net" scope={{ kind, tag: group.name, label: group.name + " · Net" }} onDrilldown={onDrilldown} /></span>
                             <span className={`fw-semibold ${netTone}`}>
                               <Money value={group.total} signed={group.total > 0} />
                             </span>
                           </div>
-                          <div className="subcategory-item d-flex justify-content-between align-items-center">
-                            <span className="text-muted">Income <ViewTransactions small name="Income" scope={{ kind, tag: group.name, side: 'income', label: group.name + " · Income" }} onDrilldown={onDrilldown} /></span>
+                          <div className="subcategory-item tag-income d-flex justify-content-between align-items-center">
+                            <span className="breakdown-label">Income <ViewTransactions small name="Income" scope={{ kind, tag: group.name, side: 'income', label: group.name + " · Income" }} onDrilldown={onDrilldown} /></span>
                             <span className="fw-semibold text-success">
                               <Money value={group.income} signed />
                             </span>
                           </div>
-                          <div className="subcategory-item d-flex justify-content-between align-items-center">
-                            <span className="text-muted">Expenses <ViewTransactions small name="Expenses" scope={{ kind, tag: group.name, side: 'expenses', label: group.name + " · Expenses" }} onDrilldown={onDrilldown} /></span>
+                          <div className="subcategory-item tag-expenses d-flex justify-content-between align-items-center">
+                            <span className="breakdown-label">Expenses <ViewTransactions small name="Expenses" scope={{ kind, tag: group.name, side: 'expenses', label: group.name + " · Expenses" }} onDrilldown={onDrilldown} /></span>
                             <span className="fw-semibold text-danger">
                               <Money value={-group.expenses} />
                             </span>
                           </div>
                           <div className="tag-spending-categories" role="group" aria-label={`Spending categories for ${group.name}`}>
                             <p className="tag-spending-title">Spending by category</p>
-                            {group.spending.length ? group.spending.map(([category, amount]) => (
-                              <div key={category} className="subcategory-item d-flex justify-content-between align-items-center gap-3">
-                                <span className="text-muted">{category}<ViewTransactions small name={category} scope={{ kind, tag: group.name, side: "expenses", category, label: group.name + " · " + category }} onDrilldown={onDrilldown} /></span>
-                                <span className="fw-semibold text-danger"><Money value={-amount} /></span>
-                              </div>
-                            )) : <p className="tag-spending-empty">No expenses for this tag in the selected period.</p>}
+                            {group.spending.length ? group.spending.map(({ name: category, total, subcategories }) => {
+                              const label = `${group.name} · ${category}`;
+                              const scope = { kind, tag: group.name, side: 'expenses', category, label };
+                              return (
+                                <div key={category} className="tag-spending-category">
+                                  <div className="subcategory-item tag-category-row">
+                                    <span className="breakdown-label">{category}</span>
+                                    <span className="text-danger"><Money value={-total} /></span>
+                                    <ViewTransactions small name={category} scope={scope} onDrilldown={onDrilldown} />
+                                  </div>
+                                  <ul className="tag-subcategories" role="list" aria-label={`Subcategories for ${category}`}>
+                                    {subcategories.map(([subcategory, amount]) => (
+                                      <li key={subcategory} className="tag-category-row">
+                                        <span className="breakdown-label">{subcategory}</span>
+                                        <span className="text-danger"><Money value={-amount} /></span>
+                                        <ViewTransactions small name={subcategory} scope={{ ...scope, subcategory, label: `${label} → ${subcategory}` }} onDrilldown={onDrilldown} />
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              );
+                            }) : <p className="tag-spending-empty">No expenses for this tag in the selected period.</p>}
                           </div>
                         </>
                       ) : (
@@ -191,7 +206,7 @@ function Breakdown({ kind, groups, onDrilldown }) {
                             key={sub}
                             className="subcategory-item d-flex justify-content-between align-items-center"
                           >
-                            <span className="text-muted">{sub}</span>
+                            <span className="breakdown-label">{sub}</span>
                             <div className="d-flex align-items-center gap-2">
                               <span className="fw-semibold">
                                 <Money value={kind === 'expenses' ? -amount : amount} signed={income} />
@@ -223,7 +238,7 @@ function Breakdown({ kind, groups, onDrilldown }) {
         >
           <button
             id={showId}
-            className={`btn btn-link text-decoration-none fw-semibold ${kind === 'expenses' ? '' : `text-${color}`}`}
+            className="btn btn-link text-decoration-none fw-semibold"
             onClick={() => setShowAll((value) => !value)}
           >
             {showAll ? 'Show Less' : `Show More (${groups.length - 5} others)`}{' '}

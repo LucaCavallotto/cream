@@ -3585,9 +3585,19 @@ body {
 .chart-category-legend li { display: flex; align-items: baseline; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
 .chart-category-legend li > span { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; }
 .analytics-breakdown .card-title { font-size: 22px; font-weight: 650; line-height: 1.4; }
-.breakdown-expenses .card-title { color: var(--red); }
-.breakdown-income .card-title { color: var(--green); }
-.breakdown-tags .card-title, .analytics-breakdown .category-header .fw-bold { color: var(--blue); }
+.breakdown-expenses { --breakdown-accent: var(--red); }
+.breakdown-income { --breakdown-accent: var(--green); }
+.breakdown-tags { --breakdown-accent: var(--blue); }
+.analytics-breakdown :is(.card-title, .category-header .fw-bold, .breakdown-label, .card-footer .btn) {
+  color: var(--breakdown-accent);
+}
+.analytics-breakdown:not(.breakdown-tags) :is(.category-amount-badge, .subcategory-item .fw-semibold) {
+  color: var(--breakdown-accent);
+}
+.analytics-breakdown .category-progress-bar { background: var(--breakdown-accent); }
+.analytics-breakdown .breakdown-label { min-width: 0; overflow-wrap: anywhere; }
+.analytics-breakdown .tag-income .breakdown-label { color: var(--green); }
+.analytics-breakdown .tag-expenses .breakdown-label { color: var(--red); }
 #filter-from, #filter-to { min-width: 0; width: 100%; }
 .analytics-controls .form-label, label[for="analyticsTimePeriod"], .form-label.small { font-size: 16px; }
 #cleanupStatus { font-size: 17px; line-height: 1.6; }
@@ -3610,7 +3620,6 @@ body {
 .chart-category-legend button > span { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; }
 .chart-category-legend button[aria-pressed="false"] { text-decoration: line-through; opacity: .6; }
 
-.analytics-breakdown .subcategory-item > .text-muted { color: var(--blue) !important; }
 .analytics-period-controls .form-select { font-size: 16px; }
 @media (max-width: 767.98px) { #cleanupRecords .btn { font-size: 14px; } }
 
@@ -3619,10 +3628,6 @@ body {
 .landing-story { text-align: left; }
 .landing-story .landing-secondary-actions { justify-content: flex-start; align-items: flex-start; flex-direction: column; gap: 22px; margin-top: 28px; }
 .analytics-chart .card-title { font-size: 22px; font-weight: 650; line-height: 1.4; }
-.breakdown-expenses .category-header .fw-bold,
-.breakdown-expenses .category-amount-badge { color: var(--red) !important; }
-.breakdown-income .category-header .fw-bold,
-.breakdown-income .category-amount-badge { color: var(--green) !important; }
 .analytics-comparison > div { font-size: 17px; gap: 14px; }
 .analytics-comparison strong { font-size: 19px; line-height: 1.5; }
 .analytics-comparison #metricComparisonPercent { font-size: 16px; }
@@ -3631,12 +3636,6 @@ body {
   .landing-story .landing-secondary-actions { margin-top: 24px; gap: 18px; }
 }
 
-.breakdown-expenses .subcategory-item .fw-semibold { color: var(--red); }
-.breakdown-income .subcategory-item .fw-semibold { color: var(--green); }
-
-/* The section palette also applies to each category's contribution bar. */
-.breakdown-expenses .category-progress-bar { background: var(--red) !important; }
-.breakdown-income .category-progress-bar { background: var(--green) !important; }
 .analytics-breakdown .card-footer .btn { font-size: 16px; min-height: 44px; }
 .ledger-sort { display: flex; align-items: center; gap: 10px; margin-left: auto; min-width: 0; }
 .ledger-sort > label { font-size: 16px; font-weight: 600; color: var(--muted); }
@@ -3650,7 +3649,6 @@ body {
 .ledger-toolbar { flex-wrap: wrap; }
 
 /* Supporting text must remain readable in both themes and at phone widths. */
-.breakdown-tags .category-progress-bar { background: var(--blue) !important; }
 #inlineInput { font-size: 16px; }
 #inlineInputFeedback, .modal-body .form-text { font-size: 15px; line-height: 1.65; }
 #analyticsExclusionsPanel > summary { font-size: 16px; }
@@ -3920,10 +3918,33 @@ body {
   .landing-read-only { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'welcome' 'open'; }
 }
 
-.tag-spending-title { margin: 0; padding: 12px 16px 4px; font-size: 15px; font-weight: 600; color: var(--blue); }
+.tag-spending-title { margin: 0; padding: 12px 16px 4px; font-size: 15px; font-weight: 600; color: var(--breakdown-accent); }
 .tag-spending-empty { margin: 0; padding: 12px 16px; font-size: 15px; color: var(--muted); }
-.tag-spending-categories .money-amount { flex-shrink: 0; }
-.tag-spending-categories .fw-semibold { flex-shrink: 0; }
+.tag-spending-category { border-bottom: 1px solid var(--line); }
+.tag-spending-category > .subcategory-item {
+  border: 0;
+  padding-block: 8px 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.tag-category-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 32px;
+  gap: 8px;
+  align-items: center;
+}
+.tag-subcategories {
+  list-style: none;
+  margin: 0 18px 8px;
+  padding: 0 0 0 10px;
+  border-left: 2px solid var(--line);
+  font-size: 14px;
+  font-weight: 400;
+}
+@media (max-width: 767.98px) {
+  .tag-category-row { grid-template-columns: minmax(0, 1fr) auto 44px; }
+  .tag-category-row .btn-filter-tx { min-height: 44px; }
+}
 
 .need-want-summary { margin-bottom: 24px; padding: 24px; }
 .need-want-summary h2 { font-size: 24px; }

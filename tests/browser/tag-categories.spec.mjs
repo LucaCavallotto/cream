@@ -56,21 +56,49 @@ for (const width of [390, 1280]) test(`expanded tags show expense categories and
   await page.setViewportSize({ width, height: 900 });
   await launch(page);
   const tagged = (...args) => ({ ...row(...args), Tags: '#trip' });
-  await openRows(page, [tagged('Lunch', -20, 'Food & Dining', 'Restaurant'),
+  await openRows(page, [tagged('Lunch', -15, 'Food & Dining', 'Restaurant'),
+    tagged('Snack', -5, 'Food & Dining', 'Fast Food'),
     tagged('Coffee', -10), tagged('Refund', 100, 'Income', 'Salary'),
     tagged('Missing classification', -3, '', ''),
     tagged('Earlier', -90, 'Travel', 'Transport', '2026-10-01'),
+    row('Unrelated lunch', -7, 'Food & Dining', 'Restaurant'),
     { ...row('Salary', 200, 'Income', 'Salary'), Tags: '#income' }]);
   await tab(page, 'Analytics');
   await page.locator('#analyticsTimePeriod').selectOption('current_month');
-  await page.getByRole('button', { name: 'Toggle #trip breakdown', exact: true }).click();
+  const toggle = page.getByRole('button', { name: 'Toggle #trip breakdown', exact: true });
+  const categoryList = page.locator('.tag-subcategories[aria-label="Subcategories for Food & Dining"]');
+  await expect(categoryList).toBeHidden();
+  await toggle.press('Enter');
   const detail = page.getByRole('group', { name: 'Spending categories for #trip', exact: true });
+  const subcategories = detail.getByRole('list', { name: 'Subcategories for Food & Dining', exact: true });
+  await expect(subcategories).toBeVisible();
+  await expect(subcategories.locator('li')).toHaveText(['Restaurant−€15.00', 'Fast Food−€5.00']);
+  const categoryName = detail.locator('.subcategory-item .breakdown-label').first();
+  const subcategoryName = subcategories.locator('.breakdown-label').first();
+  await expect(categoryName).toHaveCSS('font-weight', '700');
+  await expect(categoryName).toHaveCSS('font-size', '16px');
+  await expect(subcategoryName).toHaveCSS('font-weight', '400');
+  await expect(subcategoryName).toHaveCSS('font-size', '14px');
+  await page.getByRole('button', { name: 'Toggle Food & Dining breakdown', exact: true }).press('Enter');
+  await page.getByRole('button', { name: 'Toggle Income breakdown', exact: true }).press('Enter');
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await expect(detail.locator('.subcategory-item')).toHaveText(['Food & Dining−€20.00', 'Bar−€10.00', 'Uncategorized−€3.00']);
     await expect(detail).not.toContainText('Income');
+    for (const kind of ['expenses', 'income', 'tags']) {
+      const card = page.locator(`.breakdown-${kind}`);
+      const accent = await card.locator('.card-title').evaluate(el => getComputedStyle(el).color);
+      const detailLabel = kind === 'tags' ? subcategories.locator('li .breakdown-label').first()
+        : card.locator('.subcategory-list.show .breakdown-label').first();
+      await expect(detailLabel).toHaveCSS('color', accent);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
+  await subcategories.locator('[data-filter="Restaurant"]').click();
+  await expect(page.locator('#transactionsTbody tr[data-id]')).toHaveCount(1);
+  await expect(page.locator('#transactionsTbody')).toContainText('Lunch');
+  await page.locator('#btnBackToAnalytics').click();
+  await expect(subcategories).toBeVisible();
   await page.getByRole('button', { name: 'Toggle #income breakdown', exact: true }).click();
   await expect(page.getByRole('group', { name: 'Spending categories for #income', exact: true })).toContainText('No expenses for this tag in the selected period.');
   await page.getByText('Exclude categories', { exact: true }).click();
@@ -86,6 +114,7 @@ for (const width of [390, 1280]) test(`expanded tags show expense categories and
   await tab(page, 'Overview');
   await tab(page, 'Analytics');
   await expect(detail).toBeVisible();
+  await expect(subcategories).toBeVisible();
   await expect(page.locator('#unsavedWarning')).toBeHidden();
 });
 
