@@ -441,7 +441,7 @@ test('a narrow desktop can unlock, edit and relock without header overlaps', asy
     const boxes = await Promise.all(controls.map(selector => page.locator(selector).boundingBox()));
     expect(boxes[0].x + boxes[0].width).toBeLessThanOrEqual(boxes[1].x);
     expect(boxes[1].x + boxes[1].width).toBeLessThanOrEqual(boxes[2].x);
-    await expectHeaderGaps(page, ['#btnToggleViewOnly', '#btnUndoChanges', '#btnSaveChanges', '#btnAddExpense']);
+    await expectHeaderGaps(page, ['#btnRefreshPage', '#btnToggleViewOnly', '#btnUndoChanges', '#btnSaveChanges', '#btnAddExpense']);
     await expectHeaderGaps(page, ['#currentFileName', '#btnCloseFile']);
     const add = await page.locator('#btnAddExpense').boundingBox();
     const close = await page.locator('#btnCloseFile').boundingBox();
@@ -451,7 +451,7 @@ test('a narrow desktop can unlock, edit and relock without header overlaps', asy
     await page.locator('#btnToggleViewOnly').click();
     await expect(page.locator('#btnAddExpense')).toBeHidden();
     await expect(page.locator('#btnToggleViewOnly')).toBeVisible();
-    await expectHeaderGaps(page, ['#currentFileName', '#btnToggleViewOnly', '#btnCloseFile']);
+    await expectHeaderGaps(page, ['#currentFileName', '#btnToggleViewOnly', '#btnRefreshPage', '#btnCloseFile']);
     await page.locator('#btnToggleViewOnly').click();
     await expect(page.locator('#btnAddExpense')).toBeVisible();
   }
@@ -508,10 +508,10 @@ test('desktop navigation stays anchored and file status stays beside the filenam
     const status = await page.locator('.file-status').boundingBox();
     expect(Math.abs(status.y + status.height / 2 - name.y - name.height / 2)).toBeLessThan(2);
     const context = ['.file-context > i', '#currentFileName', '.file-status'];
-    await expectHeaderGaps(page, [...context, '#btnUndoChanges', '#btnSaveChanges', '#btnAddExpense', '#btnToggleViewOnly', '#btnCloseFile']);
+    await expectHeaderGaps(page, [...context, '#btnUndoChanges', '#btnSaveChanges', '#btnAddExpense', '#btnToggleViewOnly', '#btnRefreshPage', '#btnCloseFile']);
     await page.locator('#btnToggleViewOnly').click();
     await expect(page.locator('#btnAddExpense')).toBeHidden();
-    await expectHeaderGaps(page, [...context, '#btnToggleViewOnly', '#btnCloseFile']);
+    await expectHeaderGaps(page, [...context, '#btnToggleViewOnly', '#btnRefreshPage', '#btnCloseFile']);
     await page.locator('#btnToggleViewOnly').click();
   }
 });

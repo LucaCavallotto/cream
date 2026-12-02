@@ -141,7 +141,7 @@ test('phone header keeps brand filename read-only badge and close aligned withou
     await page.setViewportSize({ width, height: 844 });
     const header = page.locator('.cream-header.has-file');
     await expect(header).toHaveCSS('height', '56px');
-    const boxes = await Promise.all(['.brand-lockup', '.file-context', '#textViewOnly', '#btnCloseFile'].map(selector => header.locator(selector).boundingBox()));
+    const boxes = await Promise.all(['.brand-lockup', '.file-context', '#textViewOnly', '#btnRefreshPage', '#btnCloseFile'].map(selector => header.locator(selector).boundingBox()));
     for (let i = 0; i < boxes.length; i++) {
       expect(boxes[i].width).toBeGreaterThan(0);
       expect(boxes[i].x).toBeGreaterThanOrEqual(0);
@@ -150,7 +150,8 @@ test('phone header keeps brand filename read-only badge and close aligned withou
     }
     expect(boxes[2].height).toBeGreaterThanOrEqual(44);
     expect(boxes[3].height).toBeGreaterThanOrEqual(44);
-    await expectHeaderGaps(page, ['#currentFileName', '#textViewOnly', '#btnCloseFile']);
+    expect(boxes[4].height).toBeGreaterThanOrEqual(44);
+    await expectHeaderGaps(page, ['#currentFileName', '#textViewOnly', '#btnRefreshPage', '#btnCloseFile']);
     expect(await page.locator('#currentFileName').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
     const tabs = page.getByRole('tab');
     for (const control of await tabs.all()) {
@@ -161,7 +162,7 @@ test('phone header keeps brand filename read-only badge and close aligned withou
     }
   }
   await page.setViewportSize({ width: 844, height: 390 });
-  await expectHeaderGaps(page, ['.file-context > i', '#currentFileName', '#textViewOnly', '#btnCloseFile']);
+  await expectHeaderGaps(page, ['.file-context > i', '#currentFileName', '#textViewOnly', '#btnRefreshPage', '#btnCloseFile']);
   await page.getByRole('button', { name: 'Read only', exact: true }).tap();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button', { name: 'Got it', exact: true }).tap();

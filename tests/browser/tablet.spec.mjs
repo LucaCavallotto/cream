@@ -46,7 +46,7 @@ test('tablet sections preserve layout and navigation in both orientations and th
       const context = viewport.width < 768 ? ['#currentFileName'] : ['.file-context > i', '#currentFileName', '.file-status'];
       await expectHeaderGaps(page, [
         ...context,
-        protectedDevice(info) ? '#textViewOnly' : '#btnToggleViewOnly', '#btnCloseFile',
+        protectedDevice(info) ? '#textViewOnly' : '#btnToggleViewOnly', '#btnRefreshPage', '#btnCloseFile',
       ]);
       expect((await page.locator('#btnCloseFile').boundingBox()).height).toBeGreaterThanOrEqual(44);
       if (protectedDevice(info)) expect((await page.locator('#textViewOnly').boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -102,12 +102,12 @@ test('tablet editing follows device protection and keeps exported changes availa
   } else {
     await page.locator('#btnToggleViewOnly').tap();
     const portrait = page.viewportSize();
-    await expectHeaderGaps(page, ['#btnToggleViewOnly', '#btnUndoChanges', '#btnSaveChanges', '#btnAddExpense']);
+    await expectHeaderGaps(page, ['#btnRefreshPage', '#btnToggleViewOnly', '#btnUndoChanges', '#btnSaveChanges', '#btnAddExpense']);
     await expectHeaderGaps(page, ['#currentFileName', '#btnCloseFile']);
     await page.setViewportSize({ width: portrait.height, height: portrait.width });
     await expectHeaderGaps(page, [
       '.file-context > i', '#currentFileName', '.file-status', '#btnUndoChanges',
-      '#btnSaveChanges', '#btnAddExpense', '#btnToggleViewOnly', '#btnCloseFile',
+      '#btnSaveChanges', '#btnAddExpense', '#btnToggleViewOnly', '#btnRefreshPage', '#btnCloseFile',
     ]);
     await page.setViewportSize(portrait);
     await addModal(page);

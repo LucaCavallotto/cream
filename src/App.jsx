@@ -1,4 +1,5 @@
-import { confirmAction, requestFilename, showNotice } from './components/appDialog.js';
+import { chooseSaveAction, confirmAction, requestFilename, showNotice } from './components/appDialog.js';
+import { flushSync } from 'react-dom';
 import { isReadOnlyDevice } from '../assets/js/device.js';
 import CreamWordmark from './components/CreamWordmark.jsx';
 import {
@@ -6,6 +7,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useReducer,
@@ -58,8 +60,7 @@ export default function App() {
     [saving, setSaving] = useState(false),
     [saved, setSaved] = useState(false),
     [dragging, setDragging] = useState(false),
-    [demoLoading, setDemoLoading] = useState(false),
-    [hasEditorChanges, setHasEditorChanges] = useState(false);
+    [demoLoading, setDemoLoading] = useState(false);
   const theme = useMediaQuery('(prefers-color-scheme: dark)')
     ? 'dark'
     : 'light';
@@ -79,17 +80,18 @@ export default function App() {
     pendingScroll = useRef(null),
     readOnlyInfo = useRef(null),
     fileRequest = useRef(0),
-    editorDirty = useRef(false);
+    editorDirty = useRef(false),
+    savingFile = useRef(false),
+    leavingFile = useRef(false),
+    approvedReload = useRef(false);
   const currentState = useRef(state);
   currentState.current = state;
   const onEditorDirtyChange = useCallback(value => {
     editorDirty.current = value;
-    setHasEditorChanges(value);
   }, []);
   const closeModal = useCallback(() => {
     setModal(null);
     editorDirty.current = false;
-    setHasEditorChanges(false);
   }, []);
   const tags = useMemo(
     () =>
@@ -122,14 +124,15 @@ export default function App() {
   }, [theme]);
   useEffect(() => {
     const beforeUnload = (event) => {
-      if (!state.isDemo && (state.hasUnsavedChanges || hasEditorChanges)) {
+      const current = currentState.current;
+      if (!approvedReload.current && !current.isDemo && (current.hasUnsavedChanges || editorDirty.current)) {
         event.preventDefault();
         event.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', beforeUnload);
     return () => window.removeEventListener('beforeunload', beforeUnload);
-  }, [state.isDemo, state.hasUnsavedChanges, hasEditorChanges]);
+  }, []);
   useEffect(() => () => clearTimeout(saveTimer.current), []);
   const canReplace = useCallback(() => {
     const current = currentState.current;
@@ -222,31 +225,35 @@ export default function App() {
       if (error.name !== 'AbortError') showNotice(error.message);
     }
   }
-  async function save() {
-    if (viewOnly || state.isDemo || saving) return;
-    const snapshot = state;
+  async function save({ leaving = false } = {}) {
+    const snapshot = currentState.current;
+    if (snapshot.viewOnlyMode || snapshot.isDemo || savingFile.current) return false;
+    savingFile.current = true;
     setSaving(true);
     try {
       const result = await saveCSVSession(snapshot);
-      if (snapshot.sessionId !== currentState.current.sessionId) return;
+      if (snapshot.sessionId !== currentState.current.sessionId) return false;
       if (result.method === 'download') {
         const confirmed = await confirmAction('Check that the updated CSV finished downloading before confirming.', {
           title: 'Confirm CSV download',
           acceptLabel: 'Confirm saved',
           cancelLabel: 'Keep unsaved',
         });
-        if (!confirmed || snapshot.sessionId !== currentState.current.sessionId) return;
-      } else if (!result.saved) return;
+        if (!confirmed || snapshot.sessionId !== currentState.current.sessionId) return false;
+      } else if (!result.saved) return false;
       dispatch({ type: 'save', transactions: snapshot.transactions, sessionId: snapshot.sessionId });
       setSaved(true);
       clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => setSaved(false), 3000);
-      if (result.method === 'native') showNotice('Changes were saved to your CSV.', { title: 'Changes saved' });
-      if (result.method === 'share') showNotice('Your updated CSV was shared.', { title: 'CSV shared' });
+      if (!leaving && result.method === 'native') showNotice('Changes were saved to your CSV.', { title: 'Changes saved' });
+      if (!leaving && result.method === 'share') showNotice('Your updated CSV was shared.', { title: 'CSV shared' });
+      return true;
     } catch (error) {
       if (snapshot.sessionId === currentState.current.sessionId)
         showNotice(`Error saving file: ${error.message}`);
+      return false;
     } finally {
+      savingFile.current = false;
       setSaving(false);
     }
   }
@@ -291,20 +298,69 @@ export default function App() {
       setDemoLoading(false);
     }
   }
-  async function closeFile() {
-    const hasPendingChanges = state.hasUnsavedChanges || editorDirty.current;
-    const message = state.isDemo
-      ? hasPendingChanges ? 'Close the demo and discard temporary changes?' : 'Close the demo?'
-      : hasPendingChanges ? 'Close this file and discard unsaved changes?' : 'Close this file?';
-    if (await confirmAction(message) && state.sessionId === currentState.current.sessionId) {
+  async function leaveFile(action) {
+    if (leavingFile.current || savingFile.current || document.querySelector('dialog[open]')) return;
+    leavingFile.current = true;
+    const current = currentState.current;
+    const reload = action === 'reload';
+    const hasDraft = editorDirty.current;
+    const hasPendingChanges = current.hasUnsavedChanges || hasDraft;
+    try {
+      if (hasPendingChanges && !current.isDemo && !current.viewOnlyMode) {
+        const title = reload ? 'Refresh page' : 'Close file';
+        const message = hasDraft
+          ? 'You have unsaved changes in the transaction editor. Save the transaction and update your CSV before continuing?'
+          : 'You have unsaved changes. Save them to your CSV before continuing?';
+        const choice = await chooseSaveAction(message, title);
+        if (!choice || current.sessionId !== currentState.current.sessionId) return;
+        if (choice === 'accept') {
+          if (hasDraft) {
+            flushSync(() => document.getElementById('expenseForm')?.requestSubmit());
+            if (editorDirty.current) return;
+          }
+          const transactions = currentState.current.transactions;
+          if (!await save({ leaving: true }) || current.sessionId !== currentState.current.sessionId) return;
+          if (transactions !== currentState.current.transactions || editorDirty.current) {
+            showNotice('More edits were made while saving. Review them before continuing.');
+            return;
+          }
+        }
+      } else {
+        const message = reload ? 'Refresh this page?' : current.isDemo ? 'Close the demo?' : 'Close this file?';
+        const prompt = hasPendingChanges
+          ? current.isDemo
+            ? `${reload ? 'Refresh the page' : 'Close the demo'} and discard temporary changes?`
+            : `${message} Unlock editing to save your changes, or confirm to discard them.`
+          : message;
+        if (!await confirmAction(prompt, reload ? { title: 'Refresh page', acceptLabel: 'Refresh', cancelLabel: 'Cancel' } : undefined)
+            || current.sessionId !== currentState.current.sessionId) return;
+      }
       fileRequest.current++;
+      if (reload) {
+        approvedReload.current = true;
+        window.location.reload();
+        return;
+      }
       pendingScroll.current = 0;
       dispatch({ type: 'close' });
       setNotice('');
       setSaved(false);
       closeModal();
+    } finally {
+      leavingFile.current = false;
     }
   }
+  const refreshPage = useEffectEvent(() => leaveFile('reload'));
+  useEffect(() => {
+    function onKeyDown(event) {
+      const reload = event.key === 'F5' || (event.key.toLowerCase() === 'r' && (event.ctrlKey || event.metaKey));
+      if (!reload || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      if (!event.repeat) refreshPage();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   function openModal(transaction, returnFocus) {
     if (viewOnly && !transaction) return;
     setModal({ transaction, returnFocus });
@@ -356,6 +412,17 @@ export default function App() {
           </div>
           <div id="navActions" className="file-actions">
             <button
+              type="button"
+              id="btnRefreshPage"
+              className="icon-button"
+              aria-label="Refresh page"
+              title="Refresh page"
+              disabled={saving}
+              onClick={() => leaveFile('reload')}
+            >
+              <i className="bi bi-arrow-clockwise" aria-hidden="true" />
+            </button>
+            <button
               id="btnToggleViewOnly"
               className={`icon-button view-mode-toggle ${state.deviceReadOnly || state.isDemo ? 'd-none' : ''}`}
               title={viewOnly ? 'Unlock editing' : 'Lock file'}
@@ -401,7 +468,7 @@ export default function App() {
               aria-label="Save Changes"
               className={`btn btn-outline-secondary save-file-button ${viewOnly || state.isDemo ? 'd-none' : ''}`}
               disabled={!state.hasUnsavedChanges || saving}
-              onClick={save}
+              onClick={() => save()}
             >
               <i className="bi bi-check2" aria-hidden="true" />
               <span>
@@ -430,7 +497,7 @@ export default function App() {
             aria-label="Close File"
             title="Close File"
             disabled={saving}
-            onClick={closeFile}
+            onClick={() => leaveFile('close')}
           >
             <i className="bi bi-x-lg" aria-hidden="true" />
           </button>

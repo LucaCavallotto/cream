@@ -1,4 +1,5 @@
 import { test, expect, launch, openRows, row, addModal, saveModal } from './fixtures.mjs';
+import { readFile } from 'node:fs/promises';
 
 async function refreshPrompt(page) {
   const pending = page.waitForEvent('dialog');
@@ -8,7 +9,7 @@ async function refreshPrompt(page) {
   return dialog;
 }
 
-test('native close and refresh confirmations protect pending file edits', async ({ page }) => {
+test('cancelling the app close and browser refresh protects pending file edits', async ({ page }) => {
   await launch(page); await openRows(page, [row('Original')]);
   await addModal(page); await page.locator('#inlineInput').fill('2026-11-21, -5, Pending'); await saveModal(page);
   await page.locator('#btnCloseFile').click();
@@ -25,6 +26,73 @@ test('native close and refresh confirmations protect pending file edits', async 
   await reload;
   await expect(page.locator('#landingView')).toBeVisible();
   await expect(page.locator('#currentFileName')).toHaveCount(0);
+});
+
+test('closing offers to save and waits until the updated download is confirmed', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [row('Original')]);
+  await addModal(page);
+  await page.locator('#inlineInput').fill('2026-11-21, -5, Saved before close');
+  await saveModal(page);
+  const close = page.getByRole('button', { name: 'Close File', exact: true });
+  const choice = page.getByRole('dialog', { name: 'Close file', exact: true });
+  const download = page.getByRole('dialog', { name: 'Confirm CSV download' });
+  await close.click();
+  await expect(choice.getByRole('button', { name: 'Discard changes' })).toBeVisible();
+  let pending = page.waitForEvent('download');
+  await choice.getByRole('button', { name: 'Save changes', exact: true }).click();
+  await (await pending).path();
+  await download.getByRole('button', { name: 'Keep unsaved' }).click();
+  await expect(page.locator('#unsavedWarning')).toBeVisible();
+  await close.click();
+  pending = page.waitForEvent('download');
+  await choice.getByRole('button', { name: 'Save changes', exact: true }).click();
+  expect(await readFile(await (await pending).path(), 'utf8')).toContain('Saved before close');
+  await download.getByRole('button', { name: 'Confirm saved' }).click();
+  await expect(page.locator('#landingView')).toBeVisible();
+});
+
+test('in-app refresh confirms a clean session and can discard edits without a second prompt', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [row('Original')]);
+  const browserDialogs = [];
+  page.on('dialog', async dialog => {
+    browserDialogs.push(dialog.type());
+    await dialog.dismiss();
+  });
+  await page.locator('#btnRefreshPage').click();
+  const refresh = page.getByRole('dialog', { name: 'Refresh page', exact: true });
+  await expect(refresh).toContainText('Refresh this page?');
+  await refresh.getByRole('button', { name: 'Cancel' }).click();
+  await addModal(page);
+  await page.locator('#inlineInput').fill('2026-11-21, -5, Discard on refresh');
+  await saveModal(page);
+  await page.locator('#btnRefreshPage').click();
+  await expect(refresh.getByRole('button', { name: 'Save changes', exact: true })).toBeVisible();
+  await refresh.getByRole('button', { name: 'Discard changes' }).click();
+  await expect(page.locator('#landingView')).toBeVisible();
+  expect(browserDialogs).toEqual([]);
+});
+
+test('the refresh shortcut validates and saves the open transaction draft before reloading', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [row('Original')]);
+  await addModal(page);
+  const input = page.locator('#inlineInput');
+  const refresh = page.getByRole('dialog', { name: 'Refresh page', exact: true });
+  const save = refresh.getByRole('button', { name: 'Save changes', exact: true });
+  await input.fill('invalid');
+  await page.keyboard.press('F5');
+  await save.click();
+  await expect(input).toHaveValue('invalid');
+  await expect(refresh).toBeHidden();
+  await input.fill('2026-11-21, -5, Draft saved before refresh');
+  await page.keyboard.press('F5');
+  const pending = page.waitForEvent('download');
+  await save.click();
+  expect(await readFile(await (await pending).path(), 'utf8')).toContain('Draft saved before refresh');
+  await page.getByRole('dialog', { name: 'Confirm CSV download' }).getByRole('button', { name: 'Confirm saved' }).click();
+  await expect(page.locator('#landingView')).toBeVisible();
 });
 
 test('native refresh warning also protects unsubmitted editor fields', async ({ page }) => {

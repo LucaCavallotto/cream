@@ -477,6 +477,7 @@ button.cream-wordmark:hover { color: var(--green); }
   .file-actions #btnSaveChanges { order: 2; }
   .file-actions .global-add { order: 3; }
   .file-actions #btnToggleViewOnly { order: 4; }
+  .file-actions #btnRefreshPage { order: 5; }
 }
 @media (min-width: 768px) and (max-height: 500px) and (pointer: coarse) {
   .cream-header.is-read-only { height: 56px; }
@@ -501,6 +502,7 @@ button.cream-wordmark:hover { color: var(--green); }
   .cream-header.is-read-only .file-status { display: none; }
   #currentFileName { max-width: 100%; }
   .file-actions { grid-column: 3; grid-row: 1; }
+  .cream-header.is-read-only #btnRefreshPage { order: 1; }
   .close-file-button { grid-column: 4; grid-row: 1; }
 
   .cream-header:not(.is-read-only) {
