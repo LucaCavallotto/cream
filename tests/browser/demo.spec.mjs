@@ -1,35 +1,86 @@
 import { test, expect, launch, openRawCSV, tab, saveModal } from './fixtures.mjs';
 
-test('built-in demo is permanently read only and a personal demo.csv remains editable', async ({ page }) => {
+test('editable demo transactions update the workspace and are discarded on close or reload', async ({ page }) => {
   await launch(page);
-  await page.getByRole('button', { name: /Take a look around/ }).click();
-  await expect(page.locator('#demoNotice')).toBeVisible();
+  const openDemo = () => page.getByRole('button', { name: /Take a look around/ }).click();
+  const addTemporary = async () => {
+    await page.getByRole('button', { name: 'Try adding a transaction' }).click();
+    await page.locator('#inlineInput').fill('2025-10-12T12:00:00+02:00, -12, Demo only purchase, Bar, Coffee');
+    await saveModal(page);
+  };
+
+  let downloads = 0;
+  page.on('download', () => { downloads += 1; });
+  const storage = await page.evaluate(() => JSON.stringify(localStorage));
+  await openDemo();
+  await expect(page.locator('#demoNotice')).toContainText('changes are temporary');
+  await expect(page.locator('.file-status')).toHaveText('Demo session');
+  await expect(page.locator('#textViewOnly')).toBeHidden();
   await expect(page.locator('#btnToggleViewOnly')).toBeHidden();
-  await expect(page.locator('#textViewOnly')).toBeVisible();
   await expect(page.locator('#btnSaveChanges')).toBeHidden();
-  const preview = page.getByRole('button', { name: 'Try adding a transaction' });
-  await preview.click();
-  await page.locator('#inputDescription').fill('Temporary preview');
-  await expect(page.locator('#btnSaveTransaction')).toBeHidden();
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await preview.click();
-  await expect(page.locator('#inputDescription')).toHaveValue('');
-  await page.keyboard.press('Escape');
-  await page.locator('#textViewOnly').click();
-  await expect(page.getByRole('dialog', { name: 'Read-only mode', exact: true })).toContainText('always read only');
-  await page.getByRole('button', { name: 'Got it', exact: true }).click();
-  await page.locator('.recent-transaction').first().click();
-  await expect(page.locator('#inputDescription')).toBeDisabled();
-  await expect(page.locator('#inlineInput')).toHaveCount(0);
-  await page.keyboard.press('Escape');
+  await addTemporary();
+  await expect(page.locator('#overviewNet')).toHaveText('+€5,424.53');
+  await expect(page.locator('#tickerSummary')).toContainText('32 transactions');
+  await expect(page.locator('#cleanupTotal')).toHaveText('32');
   await expect(page.locator('#unsavedWarning')).toBeHidden();
-  await page.locator('#btnCloseFile').click();
+  await expect(page.locator('#btnSaveChanges')).toBeHidden();
+
+  await tab(page, 'Analytics');
+  await page.locator('#analyticsTimePeriod').selectOption('overall');
+  await expect(page.locator('#metricDelta')).toHaveText('+€5,424.53');
+  const chart = page.locator('#cashFlowLineChart');
+  await expect(chart).toHaveAttribute('aria-label', /Oct 2025/);
+
+  await tab(page, 'Transactions');
+  const transaction = page.locator('#transactionsTbody tr[data-id]').filter({ hasText: 'Demo only purchase' });
+  await transaction.locator('.btn-edit').click();
+  await page.locator('#inputAmount').fill('25');
+  await saveModal(page);
+  await expect(page.locator('#overviewNet')).toHaveText('+€5,461.53');
+  await tab(page, 'Analytics');
+  await expect(page.locator('#metricDelta')).toHaveText('+€5,461.53');
+
+  await tab(page, 'Transactions');
+  await transaction.locator('.btn-edit').click();
+  await page.locator('#btnDeleteTransactionModal').click();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(transaction).toHaveCount(0);
+  await expect(page.locator('#overviewNet')).toHaveText('+€5,436.53');
+  await expect(page.locator('#tickerSummary')).toContainText('31 transactions');
+  await expect(page.locator('#cleanupTotal')).toHaveText('31');
+  await tab(page, 'Analytics');
+  await expect(chart).not.toHaveAttribute('aria-label', /Oct 2025/);
+
+  await addTemporary();
+  await page.getByRole('button', { name: 'Close File', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('discard temporary changes');
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.locator('#landingView')).toBeVisible();
+  await openDemo();
+  await expect(page.locator('#overviewNet')).toHaveText('+€5,436.53');
+
+  await addTemporary();
+  const beforeUnload = await page.evaluate(() => {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  expect(beforeUnload).toBe(false);
+  await page.reload();
+  await expect(page.locator('#landingView')).toBeVisible();
+  await openDemo();
+  await expect(page.locator('#overviewNet')).toHaveText('+€5,436.53');
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(storage);
+  expect(downloads).toBe(0);
+});
+
+test('a personal file named demo.csv can still be edited and saved', async ({ page }) => {
+  await launch(page);
   await openRawCSV(page, 'DateTime,Amount,Description,Category,Subcategory,Tags,Notes\n2026-11-02,-1,Personal,Bar,Coffee,,', 'demo.csv');
   await expect(page.locator('#demoNotice')).toHaveCount(0);
   await tab(page, 'Transactions');
-  await page.locator('#transactionsTbody .mobile-row-click').click();
+  await page.locator('#transactionsTbody .btn-edit').click();
   await page.locator('#inputDescription').fill('Kept test');
   await saveModal(page);
-  await expect(page.locator('#btnSaveChanges')).toBeVisible();
   await expect(page.locator('#btnSaveChanges')).toBeEnabled();
 });

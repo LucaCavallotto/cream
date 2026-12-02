@@ -280,7 +280,7 @@ test('explicit demo sessions cannot save through any service path, while persona
   let touched = false;
   const forbidden = () => { touched = true; throw new Error('Unexpected write'); };
   demo.fileHandle = { createWritable: forbidden };
-  await assert.rejects(saveCSVSession(demo, { showSaveFilePicker: forbidden, navigator: { canShare: forbidden } }, forbidden), /demo is read only/);
+  await assert.rejects(saveCSVSession(demo, { showSaveFilePicker: forbidden, navigator: { canShare: forbidden } }, forbidden), /Demo changes are temporary/);
   assert.equal(touched, false);
   const state = appReducer(createAppState(), { type: 'open', session: demo });
   assert.equal(appReducer(state, { type: 'save', transactions: [] }), state);

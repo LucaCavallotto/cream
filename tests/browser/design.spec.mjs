@@ -494,22 +494,24 @@ test('desktop navigation stays anchored and file status stays beside the filenam
   }
 });
 
-test('welcome and demo guidance show a warning box without an orphan editor divider', async ({ page }) => {
+test('the editable demo banner places the action alongside the message and stacks on narrow screens', async ({ page }) => {
   await launch(page);
   await expect(page.getByRole('heading', { name: 'Welcome to cream.', exact: true })).toBeVisible();
   await page.getByRole('button', { name: /Take a look around/ }).click();
   const notice = page.locator('#demoNotice');
-  await expect(notice).toHaveClass(/alert demo-notice/);
-  await expect(notice).toHaveText('Demo session. Explore the sample dataset in read-only mode.');
-  await page.locator('.recent-transaction').first().click();
-  await expect(page.locator('#expenseForm hr')).toHaveCount(0);
-  await expect(page.locator('#inlineInput')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await page.locator('#btnCloseFile').click();
-  await openRows(page, [row('Editable personal record')]);
-  await page.locator('#transactionsTbody .mobile-row-click').first().click();
-  await expect(page.locator('#expenseForm hr')).toHaveCount(1);
-  await expect(page.locator('#inlineInput')).toBeVisible();
+  await expect(notice.locator('p')).toHaveText("Demo session — changes are temporary and won't be saved when closed.");
+  const action = notice.getByRole('button', { name: 'Try adding a transaction' });
+  await expect(action).toBeVisible();
+  await expect(notice).toHaveCSS('flex-direction', 'row');
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 520, height: 900 });
+    await expect(notice).toHaveCSS('flex-direction', 'column');
+    const message = await notice.locator('p').boundingBox();
+    const button = await action.boundingBox();
+    expect(button.y - message.y - message.height).toBeCloseTo(12, 0);
+    expect(button.width).toBeCloseTo(message.width, 0);
+  }
 });
 
 test('landing centers the hero, aligns the action cards, and keeps the demo close', async ({ page }, testInfo) => {

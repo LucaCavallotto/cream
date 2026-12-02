@@ -52,7 +52,7 @@ export default function App() {
   };
   const chrome = useRef(null);
   useChromeOffset(chrome);
-  const viewOnly = state.viewOnlyMode || state.isDemo;
+  const viewOnly = state.viewOnlyMode;
   const [modal, setModal] = useState(null),
     [notice, setNotice] = useState(''),
     [saving, setSaving] = useState(false),
@@ -122,18 +122,18 @@ export default function App() {
   }, [theme]);
   useEffect(() => {
     const beforeUnload = (event) => {
-      if (state.hasUnsavedChanges || hasEditorChanges) {
+      if (!state.isDemo && (state.hasUnsavedChanges || hasEditorChanges)) {
         event.preventDefault();
         event.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', beforeUnload);
     return () => window.removeEventListener('beforeunload', beforeUnload);
-  }, [state.fileName, state.hasUnsavedChanges, hasEditorChanges]);
+  }, [state.isDemo, state.hasUnsavedChanges, hasEditorChanges]);
   useEffect(() => () => clearTimeout(saveTimer.current), []);
   const canReplace = useCallback(() => {
     const current = currentState.current;
-    return (!current.hasUnsavedChanges && !editorDirty.current) || confirmAction('You have unsaved changes. Discard them and open another file?');
+    return current.isDemo || (!current.hasUnsavedChanges && !editorDirty.current) || confirmAction('You have unsaved changes. Discard them and open another file?');
   }, []);
   const open = useCallback(async (source, options, requestId) => {
     if (!source) return;
@@ -255,6 +255,7 @@ export default function App() {
       )
     )
       return;
+    if (state.sessionId !== currentState.current.sessionId) return;
     dispatch({ type: 'delete', ids });
     closeModal();
   }
@@ -289,10 +290,10 @@ export default function App() {
   }
   async function closeFile() {
     const hasPendingChanges = state.hasUnsavedChanges || editorDirty.current;
-    const message = hasPendingChanges
-      ? 'Close this file and discard unsaved changes?'
-      : 'Close this file?';
-    if (await confirmAction(message)) {
+    const message = state.isDemo
+      ? hasPendingChanges ? 'Close the demo and discard temporary changes?' : 'Close the demo?'
+      : hasPendingChanges ? 'Close this file and discard unsaved changes?' : 'Close this file?';
+    if (await confirmAction(message) && state.sessionId === currentState.current.sessionId) {
       fileRequest.current++;
       pendingScroll.current = 0;
       dispatch({ type: 'close' });
@@ -302,6 +303,7 @@ export default function App() {
     }
   }
   function openModal(transaction, returnFocus) {
+    if (viewOnly && !transaction) return;
     setModal({ transaction, returnFocus });
   }
   const loaded = !!state.fileName;
@@ -334,7 +336,7 @@ export default function App() {
       </div>
       <div className="app-chrome" ref={chrome}>
         {loaded && <header
-          className={`cream-header has-file ${viewOnly ? 'is-read-only' : ''} ${state.deviceReadOnly || state.isDemo ? '' : 'supports-editing'}`}
+          className={`cream-header has-file ${viewOnly ? 'is-read-only' : ''} ${state.deviceReadOnly ? '' : 'supports-editing'}`}
         >
           <div className="brand-lockup">
             <CreamWordmark as="button" type="button" aria-label="cream home" disabled={saving} onClick={() => changeTab('Overview')} />
@@ -346,7 +348,7 @@ export default function App() {
             </span>
             <span className={`file-status ${state.hasUnsavedChanges ? 'pending' : ''}`}>
               <span className="status-dot" />
-              {state.isDemo ? 'Demo dataset' : state.hasUnsavedChanges ? 'Unsaved changes' : 'Up to date'}
+              {state.isDemo ? 'Demo session' : state.hasUnsavedChanges ? 'Unsaved changes' : 'Up to date'}
             </span>
           </div>
           <div id="navActions" className="file-actions">
@@ -382,7 +384,8 @@ export default function App() {
               title="Undo Changes"
               disabled={!state.hasUnsavedChanges || saving}
               onClick={async () => {
-                if (await confirmAction('Discard all unsaved changes?')) {
+                if (await confirmAction(state.isDemo ? 'Discard all temporary demo changes?' : 'Discard all unsaved changes?')
+                    && state.sessionId === currentState.current.sessionId) {
                   dispatch({ type: 'undo' });
                   setNotice('');
                 }
@@ -500,10 +503,22 @@ export default function App() {
           </div>
         </aside>
         <main id="appView" className="workspace-content" tabIndex={-1}>
-          {state.isDemo && <p className="alert demo-notice" role="status" id="demoNotice">Demo session. Explore the sample dataset in read-only mode. <button type="button" className="btn btn-outline-secondary" onClick={event => openModal(null, event.currentTarget)}>Try adding a transaction</button></p>}
+          {state.isDemo && (
+            <section id="demoNotice" className={`demo-notice ${viewOnly ? '' : 'demo-notice-editable'}`} aria-label="Demo session">
+              <p role="status">
+                <i className="bi bi-info-circle" aria-hidden="true" />
+                <span>{viewOnly
+                  ? 'Demo session — exploring sample dataset in read-only mode.'
+                  : "Demo session — changes are temporary and won't be saved when closed."}</span>
+              </p>
+              {!viewOnly && <button type="button" className="btn btn-outline-secondary demo-notice-action" onClick={event => openModal(null, event.currentTarget)}>
+                Try adding a transaction
+              </button>}
+            </section>
+          )}
           <div
             id="unsavedWarning"
-            className={`save-notice ${state.hasUnsavedChanges ? '' : 'd-none'}`}
+            className={`save-notice ${state.hasUnsavedChanges && !state.isDemo ? '' : 'd-none'}`}
             role="status"
           >
             <span className="status-dot" />
@@ -612,8 +627,7 @@ export default function App() {
           categories={state.categories}
           tags={tags}
           onAddClassification={(category, subcategory) => dispatch({ type: 'addClassification', category, subcategory })}
-          preview={state.isDemo && !modal.transaction}
-          viewOnly={viewOnly && !(state.isDemo && !modal.transaction)}
+          viewOnly={viewOnly}
           onClose={closeModal}
           onDirtyChange={onEditorDirtyChange}
           onCommit={commit}
@@ -626,7 +640,7 @@ export default function App() {
         aria-labelledby="readOnlyTitle"
       >
         <h2 id="readOnlyTitle">Read-only mode</h2>
-        {state.isDemo ? <p>The sample dataset is always read only. Open your own CSV or create a file on a computer to add, edit or save transactions.</p> : <p>
+        {state.isDemo ? <p>The sample dataset is read only on this device. Open the demo on a computer to try editing transactions.</p> : <p>
           Files open in read-only mode. On a computer, use the lock button to enable editing. Smartphones and iPad stay read only. You can explore transactions,
           analytics and dataset health. To add, edit or save transactions, open
           your CSV in cream on a computer.

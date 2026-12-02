@@ -49,7 +49,7 @@ const changed = (state, transactions) => ({
 const writeActions = new Set(['addClassification', 'upsert', 'delete', 'bulk', 'undo', 'selection', 'select']);
 
 export function appReducer(state, action) {
-  if ((state.isDemo || state.deviceReadOnly || state.viewOnlyMode) && writeActions.has(action.type)) return state;
+  if ((state.deviceReadOnly || state.viewOnlyMode) && writeActions.has(action.type)) return state;
   switch (action.type) {
     case 'categories':
       return { ...state, suggestedCategories: action.categories, categories: buildCatalog(action.categories, state.transactions, state.catalogAdditions), ready: true };
@@ -61,7 +61,7 @@ export function appReducer(state, action) {
       return {
         ...createAppState(state.viewOnlyMode, state.deviceReadOnly),
         ...action.session,
-        viewOnlyMode: Boolean(action.session.isDemo) || state.deviceReadOnly || action.editable !== true,
+        viewOnlyMode: state.deviceReadOnly || (!action.session.isDemo && action.editable !== true),
         suggestedCategories: state.suggestedCategories,
         categories: buildCatalog(state.suggestedCategories, action.session.transactions),
         ready: state.ready,

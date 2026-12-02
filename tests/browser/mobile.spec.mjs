@@ -285,6 +285,9 @@ test('phone controls stack left and every section clears the bottom dock', async
 test('the demo exposes only read-only status on smartphones', async ({ page }) => {
   await launch(page);
   await page.getByRole('button', { name: /Take a look around/ }).click();
+  const notice = page.locator('#demoNotice');
+  await expect(notice).toHaveText('Demo session — exploring sample dataset in read-only mode.');
+  await expect(notice.getByRole('button')).toHaveCount(0);
   for (const width of [320, 390, 844]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator('#btnToggleViewOnly')).toBeHidden();
@@ -292,6 +295,11 @@ test('the demo exposes only read-only status on smartphones', async ({ page }) =
     await expect(page.locator('#btnAddExpense')).toBeHidden();
     await expect(page.locator('#btnSaveChanges')).toBeHidden();
   }
+  await page.locator('.recent-transaction').first().tap();
+  await expect(page.locator('#inputDescription')).toBeDisabled();
+  await expect(page.locator('#inlineInput')).toHaveCount(0);
+  await expect(page.locator('#btnDeleteTransactionModal')).toBeHidden();
+  await expect(page.locator('#btnSaveTransaction')).toBeHidden();
 });
 
 test('touch pauses resume at the same ticker position and speed without sticky hover', async ({ page }) => {

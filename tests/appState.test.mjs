@@ -180,8 +180,8 @@ test('download confirmation acknowledges only its snapshot and does not clear su
   assert.equal(appReducer(replaced, { type: 'downloadPending', transactions: [], sessionId: snapshot.sessionId }), replaced);
 });
 
-test('the built-in demo stays read only and rejects unlock and write actions', () => {
-  const state = appReducer(createAppState(), { type: 'open', editable: true, session: { fileName: 'demo.csv', isDemo: true, transactions: [original] } });
+test('the built-in demo stays read only on protected devices', () => {
+  const state = appReducer(createAppState(true, true), { type: 'open', editable: true, session: { fileName: 'demo.csv', isDemo: true, transactions: [original] } });
   assert.equal(state.viewOnlyMode, true);
   for (const action of [
     { type: 'viewOnly' },
@@ -193,8 +193,25 @@ test('the built-in demo stays read only and rejects unlock and write actions', (
     { type: 'selection', value: true },
     { type: 'select', ids: [original.id] },
   ]) assert.equal(appReducer(state, action), state);
-  const personal = appReducer(state, { type: 'open', session: { fileName: 'demo.csv', isDemo: false, transactions: [original] } });
+  const personal = appReducer(createAppState(), { type: 'open', session: { fileName: 'demo.csv', isDemo: false, transactions: [original] } });
   assert.equal(appReducer(personal, { type: 'viewOnly' }).viewOnlyMode, false);
+});
+
+test('an editable demo uses the normal mutations and rejects save and download results', () => {
+  const action = { type: 'open', session: { fileName: 'demo.csv', isDemo: true, transactions: [original] } };
+  const state = appReducer(createAppState(true), action);
+  assert.equal(state.viewOnlyMode, false);
+  const added = appReducer(state, { type: 'upsert', rows: [{ ...original, id: 'temporary' }] });
+  const edited = appReducer(added, { type: 'upsert', id: 'temporary', rows: [{ ...original, id: 'temporary', Amount: 10 }] });
+  assert.equal(edited.transactions.at(-1).Amount, 10);
+  assert.equal(edited.hasUnsavedChanges, true);
+  assert.deepEqual(appReducer(edited, { type: 'delete', ids: [original.id] }).transactions.map(t => t.id), ['temporary']);
+  assert.equal(appReducer(edited, { type: 'save', transactions: edited.transactions }), edited);
+  assert.equal(appReducer(edited, { type: 'downloadPending', transactions: edited.transactions, sessionId: edited.sessionId }), edited);
+  assert.deepEqual(appReducer(edited, { type: 'undo' }).transactions, [original]);
+  const closed = appReducer(edited, { type: 'close' });
+  assert.deepEqual(closed.transactions, []);
+  assert.deepEqual(appReducer(closed, action).transactions, [original]);
 });
 
 test('locked and device-protected sessions reject write actions at the reducer boundary', () => {
