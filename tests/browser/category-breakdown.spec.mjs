@@ -27,9 +27,16 @@ test('category breakdown expands and collapses all categories and distinguishes 
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator('html')).toHaveAttribute('data-bs-theme', colorScheme);
-    const backgrounds = await page.locator('.monthly-breakdown-table tbody').first().evaluate(group =>
-      Array.from(group.rows, row => getComputedStyle(row.cells[0]).backgroundColor));
-    expect(new Set(backgrounds).size).toBe(3);
+    const backgrounds = await page.locator('.monthly-breakdown-table').evaluate(table => {
+      const shades = kind => Array.from(table.querySelectorAll(`.monthly-${kind} > th`),
+        cell => getComputedStyle(cell).backgroundColor);
+      return { categories: shades('category'), subcategories: shades('subcategory') };
+    });
+    const [category] = backgrounds.categories;
+    const [subcategory] = backgrounds.subcategories;
+    expect(backgrounds.categories).toEqual([category, category]);
+    expect(backgrounds.subcategories).toEqual([subcategory, subcategory, subcategory]);
+    expect(category).not.toBe(subcategory);
   }
   await food.click();
   await expect(restaurant).toHaveCount(0);

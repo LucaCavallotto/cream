@@ -3799,7 +3799,6 @@ body {
 .monthly-breakdown-table .monthly-total > * { background: var(--surface); font-weight: 700; }
 .monthly-category { --monthly-row-surface: var(--surface-strong); font-weight: 650; }
 .monthly-subcategory { --monthly-row-surface: var(--paper); }
-.monthly-subcategory:nth-child(odd) { --monthly-row-surface: var(--surface); }
 .monthly-breakdown-table tbody :is(th, td):not(.monthly-outflow, .monthly-inflow) {
   background: var(--monthly-row-surface);
 }
