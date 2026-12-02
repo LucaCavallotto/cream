@@ -45,12 +45,12 @@ npm run preview
 
 ## Open your first file
 
-Use **Open an existing file** to continue with a CSV, or **Create a new file** to start from scratch. Choose **Take a look around** directly below the cards to explore with a sample dataset.
+Use **Create a new file** to start from scratch, or **Open an existing file** to continue with a CSV. Choose **Take a look around** directly below the cards to explore with a sample dataset.
 
 | Action | What happens |
 | --- | --- |
-| **Browse Files** | Opens an existing compatible CSV. You can also drop a file anywhere in the window. |
 | **Create New File** | Starts an empty dataset on a computer. Choose a filename; the required CSV headers are handled for you. |
+| **Browse Files** | Opens an existing compatible CSV. You can also drop a file anywhere in the window. |
 | **Take a look around** | Opens the synthetic sample dataset. It stays read only on every device, with no unlock control; saving and exporting are disabled. |
 
 Existing files open in **Overview**, in **read-only mode**. On desktop, including narrow windows, click the lock button in the header to unlock editing; click it again to lock the file. Each newly opened file starts locked. You can keep working while another file loads; if there are pending edits when it is ready, confirm before replacing the current dataset. New files created on a computer start editable. Smartphones and iPad remain read only; supported Android tablets can unlock editing.
@@ -98,7 +98,7 @@ Old seven-column CSVs remain supported. Saving exports an eighth column, `NeedWa
 
 ### Appearance and dates
 
-Appearance follows the system's light/dark setting. The ticker appears at the top of the page and scrolls away with the content; the header and navigation remain available. It fills the strip continuously, starts at a random position on each page reload and scrolls at the same speed as its contents change. It resumes from the same position at the same speed. Click or tap it to pause or resume it, or use Enter/Space when it has keyboard focus. Hovering with a mouse pauses it temporarily; reduced-motion preferences make it static and horizontally scrollable.
+Appearance follows the system's light/dark setting. The ticker stays visible at the top of the landing page and below the file header in the workspace as you scroll. It fills the strip continuously, starts at a random position on each page reload and scrolls at the same speed as its contents change. It resumes from the same position at the same speed. Click or tap it to pause or resume it, or use Enter/Space when it has keyboard focus. Hovering with a mouse pauses it temporarily; reduced-motion preferences make it static and horizontally scrollable.
 
 Currency amounts use consistent spacing between the sign, euro symbol and value, including chart tooltips. Large headline totals adapt to the available width. On smaller screens, figures may move onto a separate line to remain readable.
 

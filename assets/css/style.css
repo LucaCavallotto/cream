@@ -399,15 +399,6 @@ button:disabled {
   border-left: 1px solid var(--line);
   padding-left: 26px;
 }
-.header-note {
-  margin-left: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
-  letter-spacing: 0.07em;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .has-file .brand-lockup {
   width: calc(var(--sidebar-width) - 32px);
 }
@@ -584,6 +575,8 @@ button:disabled {
   letter-spacing: -.06em;
   line-height: 1.08;
 }
+.landing-welcome .cream-wordmark { font-size: inherit; letter-spacing: -.075em; }
+.landing-welcome .cream-wordmark > span { font-size: .66em; top: -.32em; margin-left: .04em; }
 .landing-description, .landing-read-only-note {
   margin: 0;
   color: var(--muted);
@@ -2193,10 +2186,6 @@ button:disabled {
     gap: 0;
     align-content: space-between;
   }
-  .cream-header:not(.has-file) {
-    height: 70px;
-    align-content: center;
-  }
   .cream-wordmark {
     font-size: 31px;
     letter-spacing: -2px;
@@ -2205,8 +2194,7 @@ button:disabled {
     font-size: 19px;
     top: -7px;
   }
-  .brand-descriptor,
-  .header-note {
+  .brand-descriptor {
     display: none;
   }
   .file-context {
@@ -3057,7 +3045,6 @@ button:disabled {
     grid-row: 3;
     margin: 0;
   }
-  #btnToggleViewOnly:not(.d-none) { grid-column: 4; grid-row: 3; }
   .read-only-badge {
     grid-column: 2 / 4;
     grid-row: 1;

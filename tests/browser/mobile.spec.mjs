@@ -71,8 +71,7 @@ test('mobile bottom navigation, dataset ticker and ledger sorting remain usable 
     page.locator('#transactionsTbody .mobile-row-click').first(),
   ).toContainText('Mobile transaction 23');
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  const ticker = await page.locator('.money-ticker').boundingBox();
-  expect(ticker.y + ticker.height).toBeLessThanOrEqual(0);
+  await expect(page.locator('.money-ticker')).toBeInViewport();
   await expect(page.locator('.cream-header')).toBeInViewport();
   const navigation = await page.locator('#appTabs').boundingBox();
   const viewportHeight = await page.evaluate(() => innerHeight);
@@ -312,7 +311,7 @@ test('protected landing offers viewing without a creation section in either them
   await checkProtectedLanding(page, info);
 });
 
-test('ticker scrolls away without hiding the phone header or bottom navigation', async ({ page }) => {
+test('ticker stays visible with the phone header and bottom navigation while scrolling', async ({ page }) => {
   const { checkTickerScroll } = await import('./ticker-scroll.mjs');
   await checkTickerScroll(page);
 });

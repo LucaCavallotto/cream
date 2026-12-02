@@ -113,7 +113,7 @@ test('tablet landing follows device protection rather than viewport width', asyn
   await checkProtectedLanding(page, info, protectedDevice(info));
 });
 
-test('ticker scrolls away while tablet navigation follows the sticky header', async ({ page }) => {
+test('ticker stays visible while tablet navigation follows the sticky header', async ({ page }) => {
   const { checkTickerScroll } = await import('./ticker-scroll.mjs');
   await checkTickerScroll(page);
 });

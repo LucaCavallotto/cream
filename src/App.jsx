@@ -1,6 +1,6 @@
 import { confirmAction, requestFilename, showNotice } from './components/appDialog.js';
 import { isReadOnlyDevice } from '../assets/js/device.js';
-import Star from './components/Star.jsx';
+import CreamWordmark from './components/CreamWordmark.jsx';
 import {
   lazy,
   Suspense,
@@ -51,7 +51,7 @@ export default function App() {
     setExclusionReview(previous => ({ sessionId: state.sessionId, sequence: (previous?.sequence || 0) + 1 }));
   };
   const chrome = useRef(null);
-  useChromeOffset(chrome, state.sessionId);
+  useChromeOffset(chrome);
   const viewOnly = state.viewOnlyMode || state.isDemo;
   const [modal, setModal] = useState(null),
     [notice, setNotice] = useState(''),
@@ -333,41 +333,23 @@ export default function App() {
         </div>
       </div>
       <div className="app-chrome" ref={chrome}>
-        <header
-          className={`cream-header ${loaded ? 'has-file' : ''} ${viewOnly ? 'is-read-only' : ''} ${state.deviceReadOnly || state.isDemo ? '' : 'supports-editing'}`}
+        {loaded && <header
+          className={`cream-header has-file ${viewOnly ? 'is-read-only' : ''} ${state.deviceReadOnly || state.isDemo ? '' : 'supports-editing'}`}
         >
           <div className="brand-lockup">
-            <button type="button" className="cream-wordmark" aria-label="cream home" disabled={saving} onClick={() => { if (loaded) changeTab('Overview'); else window.scrollTo(0, 0); }}>
-              cream
-              <span aria-hidden="true">
-                <Star />
-              </span>
-            </button>
-
+            <CreamWordmark as="button" type="button" aria-label="cream home" disabled={saving} onClick={() => changeTab('Overview')} />
           </div>
-          {loaded ? (
-            <div className="file-context">
-              <i className="bi bi-file-earmark-text" aria-hidden="true" />
-              <span id="currentFileName" title={state.fileName}>
-                {state.fileName}
-              </span>
-              <span
-                className={`file-status ${state.hasUnsavedChanges ? 'pending' : ''}`}
-              >
-                <span className="status-dot" />
-                {state.isDemo ? 'Demo dataset' : state.hasUnsavedChanges ? 'Unsaved changes' : 'Up to date'}
-              </span>
-            </div>
-          ) : (
-            <span className="header-note">
-              <i className="bi bi-lock" aria-hidden="true" /> NO ACCOUNTS. NO
-              UPLOADS.
+          <div className="file-context">
+            <i className="bi bi-file-earmark-text" aria-hidden="true" />
+            <span id="currentFileName" title={state.fileName}>
+              {state.fileName}
             </span>
-          )}
-          <div
-            id="navActions"
-            className={`file-actions ${loaded ? '' : 'd-none'}`}
-          >
+            <span className={`file-status ${state.hasUnsavedChanges ? 'pending' : ''}`}>
+              <span className="status-dot" />
+              {state.isDemo ? 'Demo dataset' : state.hasUnsavedChanges ? 'Unsaved changes' : 'Up to date'}
+            </span>
+          </div>
+          <div id="navActions" className="file-actions">
             <button
               id="btnToggleViewOnly"
               className={`icon-button view-mode-toggle ${state.deviceReadOnly || state.isDemo ? 'd-none' : ''}`}
@@ -446,9 +428,9 @@ export default function App() {
               <i className="bi bi-x-lg" aria-hidden="true" />
             </button>
           </div>
-        </header>
+        </header>}
+        <Ticker key={state.sessionId} model={model} loaded={loaded} />
       </div>
-      <Ticker key={state.sessionId} model={model} loaded={loaded} />
       {!loaded && (
         <Landing
           ready={state.ready}

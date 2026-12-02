@@ -210,11 +210,13 @@ test('opening and closing a file start at the top even after scrolling the landi
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await page.getByRole('button', { name: /Take a look around/ }).click();
   await expect(page.locator('#overview-tab-pane')).toBeVisible();
+  await expect(page.locator('.cream-header')).toBeVisible();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await page.getByRole('button', { name: 'Close File', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.locator('#landingView')).toBeVisible();
+  await expect(page.locator('.cream-header')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
@@ -478,7 +480,7 @@ test('desktop navigation stays anchored and file status stays beside the filenam
     await page.setViewportSize({ width, height: 800 });
     await page.evaluate(() => window.scrollTo(0, 0));
     const sidebar = page.locator('.workspace-sidebar');
-    await expect.poll(async () => (await sidebar.boundingBox()).y).toBeCloseTo((await page.locator('.app-chrome').boundingBox()).height + 38, 0);
+    await expect.poll(async () => (await sidebar.boundingBox()).y).toBeCloseTo((await page.locator('.app-chrome').boundingBox()).height, 0);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await expect.poll(async () => (await sidebar.boundingBox()).y).toBeCloseTo((await page.locator('.app-chrome').boundingBox()).height, 0);
@@ -512,6 +514,10 @@ test('welcome and demo guidance show a warning box without an orphan editor divi
 
 test('landing centers the hero, aligns the action cards, and keeps the demo close', async ({ page }, testInfo) => {
   await launch(page);
+  const heading = page.getByRole('heading', { name: 'Welcome to cream.', exact: true });
+  await expect(heading.locator('.cream-wordmark .cream-star')).toBeVisible();
+  await expect(page.locator('.cream-header')).toHaveCount(0);
+  await expect(page.locator('.money-ticker')).toBeVisible();
   for (const width of [320, 390, 767, 768, 1024, 1279, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' });
@@ -520,13 +526,14 @@ test('landing centers the hero, aligns the action cards, and keeps the demo clos
     const open = await page.locator('#dropZone').boundingBox();
     expect(welcome.width).toBeLessThanOrEqual(620);
     expect(Math.abs(welcome.x + welcome.width / 2 - width / 2)).toBeLessThan(1);
-    expect(welcome.y + welcome.height).toBeLessThan(open.y);
+    expect(welcome.y + welcome.height).toBeLessThan(fresh.y);
+    expect((await page.locator('.money-ticker').boundingBox()).y).toBe(0);
     if (width >= 768) {
-      expect(fresh.x - open.x - open.width).toBeCloseTo(24, 0);
+      expect(open.x - fresh.x - fresh.width).toBeCloseTo(24, 0);
       expect(fresh.y).toBe(open.y);
       expect(fresh.width).toBeCloseTo(open.width, 0);
       expect(fresh.height).toBeCloseTo(open.height, 0);
-      expect(fresh.x + fresh.width - open.x).toBeLessThanOrEqual(920);
+      expect(open.x + open.width - fresh.x).toBeLessThanOrEqual(920);
       for (const [left, right] of [
         ['.drop-zone-top .eyebrow', '.fresh-heading .eyebrow'],
         ['.file-illustration', '.landing-new-file .landing-visual'],
@@ -537,14 +544,14 @@ test('landing centers the hero, aligns the action cards, and keeps the demo clos
         expect((await page.locator(left).boundingBox()).y).toBeCloseTo((await page.locator(right).boundingBox()).y, 0);
       }
     } else {
-      expect(fresh.y - open.y - open.height).toBeCloseTo(24, 0);
+      expect(open.y - fresh.y - fresh.height).toBeCloseTo(24, 0);
       expect(fresh.x).toBe(open.x);
       expect(fresh.width).toBe(open.width);
     }
     await expect(page.locator('.landing-new-file #btnCreateNewFile')).toBeVisible();
     await expect(page.locator('.landing-demo-area .landing-demo')).toBeVisible();
     const demo = await page.locator('.landing-demo-area').boundingBox();
-    expect(demo.y - fresh.y - fresh.height).toBeCloseTo(24, 0);
+    expect(demo.y - open.y - open.height).toBeCloseTo(24, 0);
     if ([390, 1024, 1440].includes(width)) {
       await expect(page.locator('body')).toHaveCSS('background-color', width === 390 ? 'rgb(11, 12, 11)' : 'rgb(255, 255, 255)');
       await page.screenshot({ path: testInfo.outputPath(`landing-centered-${width}.png`), fullPage: true, animations: 'disabled', scale: 'css' });
