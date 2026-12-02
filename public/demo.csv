@@ -1,32 +1,138 @@
 DateTime,Amount,Description,Category,Subcategory,Tags,Notes,NeedWant
+2025-11-01T09:00:00+01:00,2440,Monthly salary,Income,Salary,#work #monthly,,
+2025-11-01T12:00:00+01:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2025-11-02T08:00:00+01:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2025-11-02T10:15:00+01:00,-68.24,Market groceries,Food & Dining,Groceries,#food #weekly,,need
 2025-11-15T12:00:00+01:00,-200,Winter coat,Shopping,Clothes & Accessories,#winter,Older transaction for period filters,need
+2025-11-18T18:32:00+01:00,-58.6,Kitchen linens,Shopping,Home,#home,,want
+2025-12-01T09:00:00+01:00,2440,Monthly salary,Income,Salary,#work #monthly,,
+2025-12-01T12:00:00+01:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2025-12-02T08:00:00+01:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2025-12-02T10:15:00+01:00,-119.62,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2025-12-06T15:40:00+01:00,-132.4,Winter electricity bill,Housing,Electricity,#home #utilities,,need
+2025-12-13T16:30:00+01:00,-142.9,Holiday gifts,Shopping,Gifts to Buy,#gift #family,,want
+2025-12-28T13:15:00+01:00,85,Sold a used monitor,Income,Sales,#home-office,Marketplace sale,
+2026-01-01T09:00:00+01:00,2440,Monthly salary,Income,Salary,#work #monthly,,
+2026-01-01T12:00:00+01:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-01-02T08:00:00+01:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-01-02T10:15:00+01:00,-84.29,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-01-08T10:00:00+01:00,-248.5,Annual home insurance,Insurance,Home,#home #annual,,need
+2026-01-21T11:00:00+01:00,-39,Italian language workbook,Education,Study Materials,#learning,,want
+2026-02-01T09:00:00+01:00,2440,Monthly salary,Income,Salary,#work #monthly,,
+2026-02-01T12:00:00+01:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-02-02T08:00:00+01:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-02-02T10:15:00+01:00,-72.12,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-02-07T17:20:00+01:00,-24.8,Takeaway pizza,Food & Dining,Pizza,#food #social,,want
+2026-02-13T11:20:00+01:00,-186,Dental checkup,Health & Care,Medical Expenses,#wellness,,need
+2026-02-30T12:00:00+01:00,-9.6,Transit receipt with an invalid date,Transportation,Public Transport,#commute,Synthetic import issue. The receipt date should be 28 February.,
+2026-03-01T09:00:00+01:00,2440,Monthly salary,Income,Salary,#work #monthly,,
+2026-03-01T12:00:00+01:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-03-02T08:00:00+01:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-03-02T10:15:00+01:00,-91.55,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-03-06T10:15:00+01:00,-342.75,Quarterly tax payment,Taxes,Income Taxes,#work #taxes,,need
+2026-03-12T14:00:00+01:00,-125.9,Desk lamp and cable tray,Home Office,Desk Accessories,#home-office,Example of a valid custom category,need
+2026-03-16T19:00:00+01:00,-86.4,Gas and heating bill,Housing,Gas & Heating,#home #utilities,,need
+2026-03-21T11:30:00+01:00,460,Website accessibility audit,Income,Freelance,#work #side-hustle,Project milestone,
+2026-04-01T09:00:00+02:00,2440,Monthly salary,Income,Salary,#work #monthly,,
+2026-04-01T12:00:00+02:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-04-02T08:00:00+02:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-04-02T10:15:00+02:00,-102.16,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-04-04T11:00:00+02:00,-14.5,Market produce,Food & Dining,Groceriez,#food,Synthetic import typo for classification review,need
+2026-04-08T08:30:00+02:00,-17.9,Design software subscription,Tools,Software & Licenses,#work #digital,,need
+2026-04-14T18:00:00+02:00,-125,Course registration,Education,Courses,#learning,,want
+2026-04-26T14:45:00+02:00,-13.5,Bike share trip,Transportation,Bike & Scooter Sharing,#commute,,need
 2026-04-28T18:30:00+02:00,-15,Dinner at Pizzeria,Food & Dining,Restaurant,#evening,Summer-time offset example,want
+2026-05-01T09:00:00+02:00,2480,Monthly salary,Income,Salary,#work #monthly,,
+2026-05-01T12:00:00+02:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-05-02T08:00:00+02:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-05-02T10:15:00+02:00,-77.3,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-05-07T09:00:00+02:00,-1690,Emergency plumbing repair,Housing,Maintenance & Repairs,#home #repairs,Callout and replacement parts,need
+2026-05-13T17:00:00+02:00,-119.9,New running shoes,Sports,Running,#wellness,,want
+2026-05-21T12:40:00+02:00,95,Freelance illustration,Income,Freelance,#work #side-hustle,,
+2026-06-01T09:00:00+02:00,2480,Monthly salary,Income,Salary,#work #monthly,,
+2026-06-01T12:00:00+02:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-06-02T08:00:00+02:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-06-02T10:15:00+02:00,-72.45,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-06-05T16:45:00+02:00,-89,Headphone purchase,Shopping,Electronics & Gadgets,#home-office #returns,,want
+2026-06-14T10:05:00+02:00,89,Headphone refund,Shopping,Electronics & Gadgets,#home-office #returns,Full refund in the same category and month,
+2026-06-20T19:15:00+02:00,-52.5,Open-air concert,Entertainment,Films/Concerts/Museums/Events,#social #summer,,want
+2026-06-28T11:30:00+02:00,-6.75,Weekend road toll,Vehicles,Toll Booths,#car #travel,,want
+2026-07-01T09:00:00+02:00,2480,Monthly salary,Income,Salary,#work #monthly,,
+2026-07-01T12:00:00+02:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-07-02T08:00:00+02:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-07-02T10:15:00+02:00,-56.15,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-07-07T14:10:00+02:00,-740,Vehicle repair,Vehicles,Maintenance,#car #repairs,Replacement parts and labour,need
+2026-07-17T17:10:00+02:00,-980,Coastal holiday accommodation,Travel,Accommodation,#summer #travel,,want
+2026-07-19T13:25:00+02:00,-108.45,Lunch by the harbour,Food & Dining,Restaurant,#summer #travel,,want
+2026-08-01T09:00:00+02:00,2480,Monthly salary,Income,Salary,#work #monthly,,
+2026-08-01T12:00:00+02:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-08-02T08:00:00+02:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-08-02T10:15:00+02:00,-64.84,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-08-03T08:00:00+02:00,-300,ETF contribution,Investments,ETFs,#investment #monthly,An example to exclude from everyday spending,
+2026-08-11T09:45:00+02:00,-37.28,Electricity bill,Housing,Electricity,#home #utilities,,need
 2026-08-20T10:30:00+02:00,-450,Flight to Rome,Transportation,Airline,#vacation #summer,Round trip ticket,
+2026-08-22T11:00:00+02:00,,Receipt missing an amount,Bar,Coffee,#break,Synthetic import issue. Enter 2.40 from the receipt.,
 2026-09-01T09:00:00+02:00,2500,Monthly salary,Income,Salary,#work,September pay,
+2026-09-01T12:00:00+02:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-09-02T08:00:00+02:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-09-02T10:15:00+02:00,-110.58,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-09-11T09:17:00+02:00,-128.4,High-speed train to Rome,Transportation,Train,#rome-weekend #travel,Outbound and return,want
+2026-09-11T18:25:00+02:00,-284,Two nights in Rome,Travel,Accommodation,#rome-weekend #travel,,want
+2026-09-12T10:00:00+02:00,-38,Museum tickets,Entertainment,Films/Concerts/Museums/Events,#rome-weekend #culture,,want
+2026-09-12T20:45:10.123+02:00,-46.75,"Pizza, supplì and drinks",Food & Dining,Pizza,#rome-weekend #food,Dinner after the museum,want
+2026-09-13T08:40:00+02:00,-12.4,Caffè e cornetti,Bar,Breakfast,#rome-weekend #food,,want
 2026-09-15T14:00:00+02:00,-22,Train ticket,Transportation,Train,#travel,Return journey,want
+2026-09-16T10:00:00+02:00,120,Shared Rome weekend reimbursement,Income,Reimbursement,#rome-weekend #travel,A friend reimbursed their share of the hotel,
 2026-09-24T09:15:00+02:00,-65,Gym membership,Sports,Gym & Fitness,#monthly,Monthly club fee,
+2026-09-28T13:10:00+02:00,275,Workshop facilitation,Income,Freelance,#work #side-hustle #learning,,
 2026-10-01T09:00:00+02:00,2500,Monthly salary,Income,Salary,#work,October pay,
-2026-10-02T08:00:00+02:00,-35,Phone bill,Bills,Phone & Internet,#monthly,Monthly plan,want
+2026-10-01T12:00:00+02:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-10-02T08:00:00+02:00,-35,Phone bill,Bills,Phone & Internet,#monthly,Monthly plan,need
+2026-10-02T08:00:00+02:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-10-02T10:15:00+02:00,-96.72,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-10-04T17:00:00+02:00,-215.3,Autumn energy bill,Housing,Electricity,#home #utilities,,need
 2026-10-08T11:00:00+02:00,-50,Hiking equipment,Sports,Equipment,#mountain,New hiking poles,
+2026-10-13T12:05:00+02:00,-25,Community pantry donation,Other,Charity,#community,,want
 2026-10-15T12:00:00+02:00,-42.5,Weekly groceries,Food & Dining,Groceries,#weekly #food,Stocked up for the week,need
+2026-10-18T12:00:00+02:00,"18,40 EUR",Imported parking receipt,Vehicles,Parking,#car,Synthetic import issue. The amount should be -18.40.,
 2026-10-20T08:00:00+02:00,-120,Car rental,Transportation,Rental,#travel,Weekend rental,want
-2026-10-25T11:20:00+01:00,-12.99,Streaming subscription,Entertainment,Subscriptions,#digital #monthly,Same subcategory name as Bills,
+2026-10-25T11:20:00+01:00,-12.99,Streaming subscription,Entertainment,Subscriptions,#digital #monthly,Same subcategory name as Bills,want
+2026-10-26T15:10:00+01:00,-112.45,Vehicle insurance instalment,Vehicles,Insurance,#car #annual,,need
 2026-10-28T14:15:00+01:00,-45,Gas station,Vehicles,Fuel,#car,Full tank,need
 2026-11-01T09:00:00+01:00,2500,Monthly salary,Income,Salary,#work,November pay,
+2026-11-01T12:00:00+01:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-11-02T08:00:00+01:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-11-02T10:15:00+01:00,-80.16,Market groceries,Food & Dining,Groceries,#food #weekly,,need
 2026-11-02T14:28:36+01:00,-1,Caffè,Bar,Coffee,#break,Matches the README quick input example,
 2026-11-03T10:00:00+01:00,-25.5,Weekly groceries,Food & Dining,Groceries,#weekly #food,November groceries,need
 2026-11-04T16:00:00+01:00,-5,"Coffee, cake",Bar,Snack,#break,Quoted description containing a comma,want
 2026-11-05T09:00:00+01:00,150,Freelance project,Income,Freelance,#work #side-hustle,Matches the README batch example,
-2026-11-06T11:20:00+01:00,-12.99,Streaming subscription,Entertainment,Subscriptions,#digital #monthly,November subscription,need
+2026-11-06T11:20:00+01:00,-12.99,Streaming subscription,Entertainment,Subscriptions,#digital #monthly,November subscription,want
 2026-11-07T10:00:00+01:00,-2.99,Cloud subscription,Bills,Subscriptions,#digital #monthly,Duplicate subcategory name under another category,want
+2026-11-07T12:15:00+01:00,-8.65,,Food & Dining,Canteen,#work #food,Synthetic import issue. Suggested description: Staff canteen lunch.,need
 2026-11-08T13:00:00+01:00,50,Birthday gift,Income,Gifts,#family,Cash from family,
-2026-11-09T20:00:00+01:00,-60,Dinner with friends,Food & Dining,Restaurant,#social,Shared dinner,need
-2026-11-10T18:00:00+01:00,-35.2,Pharmacy,Health & Care,Medicines,#wellness,Prescription refill,want
+2026-11-09T20:00:00+01:00,-60,Dinner with friends,Food & Dining,Restaurant,#social,Shared dinner,want
+2026-11-10T12:00:00+01:00,0,No-charge bank transfer,Banking,Transaction Fees,#banking,An explicitly zero amount,
+2026-11-10T18:00:00+01:00,-35.2,Pharmacy,Health & Care,Medicines,#wellness,Prescription refill,need
 2026-11-11T09:00:00+01:00,-1000,ETF purchase,Investments,ETFs,#investment,Currently included in expense statistics,
 2026-11-12T09:00:00+01:00,8.5,Dividend payment,Investments,Interests & Dividends,#investment,Positive investment transaction,
+2026-11-12T09:15:00+01:00,-16.2,Parking for a site visit,Vehicles,Parking,#work #car,,need
 2026-11-13T12:00:00+01:00,-18.8,Bookstore,Entertainment,Books,#hobby,New novel,want
 2026-11-14T12:00:00+01:00,-10,Uncategorized purchase,Other,Uncategorized,,Valid catalog classification,
 2026-11-15T10:00:00+01:00,-5,Awaiting classification,,,,Intentionally empty category and subcategory,need
+2026-11-15T17:50:00+01:00,-49.9,Phone repair deposit,Shopping,Electronics & Gadgets,#repairs,Need/Want intentionally left open,
 2026-11-16T10:00:00+01:00,-20,Shopping purchase,Shopping,,#home,Category without subcategory,want
 2026-11-17T10:00:00+01:00,-15,Other insurance charge,Insurance,Other,#annual,Other is shared by multiple categories,
 2026-11-18T08:00:00+01:00,-3,Other shopping purchase,Shopping,Other,#home,Use grouped options to distinguish Other,need
+2026-11-19T13:05:00+01:00,-32.8,Pizza night,Food & Dining,Pizza,#food #social,,want
+2026-11-21T11:40:00+01:00,-34.7,Home-office power strip,Home Office,Desk Accessories,#home-office,,need
+2026-11-24T11:05:00+01:00,-77.32,Fresh food and staples,Food & Dining,Groceries,#food #weekly,,need
+2026-11-26T08:35:00+01:00,-74.85,Heating bill,Housing,Gas & Heating,#home #utilities,,need
+2026-11-28T10:30:00+01:00,615,Prototype delivery,Income,Freelance,#work #side-hustle,Final project payment,
+2026-12-01T09:00:00+01:00,2500,Monthly salary,Income,Salary,#work #monthly,,
+2026-12-01T10:15:00+01:00,-19.99,Cloud workspace renewal,Bills,Subscriptions,#work #digital #monthly,,need
+2026-12-01T12:00:00+01:00,-980,Apartment rent,Housing,Rent,#home #monthly,Monthly bank transfer,need
+2026-12-02T08:00:00+01:00,-36,City transit pass,Transportation,Public Transport,#commute #monthly,,need
+2026-12-02T10:15:00+01:00,-54.28,Market groceries,Food & Dining,Groceries,#food #weekly,,need
+2026-12-02T11:30:00.250+01:00,-58.4,"Pizza, salad and drinks",Food & Dining,Pizza,#food #social,"Receipt note: ""Lunch for three""
+Split the bill at the table.",want

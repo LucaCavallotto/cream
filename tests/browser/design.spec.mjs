@@ -19,23 +19,30 @@ test('cream opens the bundled demo in Overview and the shortcuts reach real data
   await expect(page.locator('#appView')).toBeVisible();
   await expect(page.locator('#overview-tab-pane')).toBeVisible();
   await expect(page.locator('#currentFileName')).toHaveText('demo.csv');
-  await expect(page.locator('#overviewNet')).toHaveText('+€5,436.53');
-  await expect(page.locator('#overviewExpenses')).toHaveText('€2,271.97');
+  await expect(page.locator('#overviewNet')).toHaveText('+€11,943.93');
+  await expect(page.locator('#overviewExpenses')).toHaveText('€24,563.57');
   await page
     .getByRole('button', { name: 'Review dataset', exact: false })
     .click();
-  await expect(page.locator('#cleanupDirty')).toHaveText('3');
+  await expect(page.locator('#cleanupDirty')).toHaveText('8');
+  await expect(page.locator('#cleanupCustom')).toHaveText('3');
   await tab(page, 'Overview');
   await page.locator('.recent-transaction').first().click();
   await expect(page.locator('#inputDescription')).toHaveValue(
-    'Other shopping purchase',
+    'Pizza, salad and drinks',
   );
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /View all transactions/ }).click();
   await expect(page.locator('#list-tab-pane')).toBeVisible();
   await expect(
     page.locator('#transactionsTbody .mobile-row-click'),
-  ).toHaveCount(31);
+  ).toHaveCount(136);
+  await tab(page, 'Analytics');
+  await page.getByRole('link', { name: 'Category breakdown' }).click();
+  await page.getByRole('button', { name: 'Food & Dining', exact: true }).click();
+  await page.getByRole('button', { name: /Food & Dining → Pizza, Sept? 2026/ }).click();
+  await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(1);
+  await expect(page.locator('#transactionsTbody')).toContainText('Pizza, supplì and drinks');
 });
 
 test('overview and ticker use all-time included totals while activity and dataset health keep every record', async ({

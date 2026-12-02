@@ -19,15 +19,15 @@ test('editable demo transactions update the workspace and are discarded on close
   await expect(page.locator('#btnToggleViewOnly')).toBeHidden();
   await expect(page.locator('#btnSaveChanges')).toBeHidden();
   await addTemporary();
-  await expect(page.locator('#overviewNet')).toHaveText('+€5,424.53');
-  await expect(page.locator('#tickerSummary')).toContainText('32 transactions');
-  await expect(page.locator('#cleanupTotal')).toHaveText('32');
+  await expect(page.locator('#overviewNet')).toHaveText('+€11,931.93');
+  await expect(page.locator('#tickerSummary')).toContainText('134 transactions');
+  await expect(page.locator('#cleanupTotal')).toHaveText('137');
   await expect(page.locator('#unsavedWarning')).toBeHidden();
   await expect(page.locator('#btnSaveChanges')).toBeHidden();
 
   await tab(page, 'Analytics');
   await page.locator('#analyticsTimePeriod').selectOption('overall');
-  await expect(page.locator('#metricDelta')).toHaveText('+€5,424.53');
+  await expect(page.locator('#metricDelta')).toHaveText('+€11,931.93');
   const chart = page.locator('#cashFlowLineChart');
   await expect(chart).toHaveAttribute('aria-label', /Oct 2025/);
 
@@ -36,18 +36,18 @@ test('editable demo transactions update the workspace and are discarded on close
   await transaction.locator('.btn-edit').click();
   await page.locator('#inputAmount').fill('25');
   await saveModal(page);
-  await expect(page.locator('#overviewNet')).toHaveText('+€5,461.53');
+  await expect(page.locator('#overviewNet')).toHaveText('+€11,968.93');
   await tab(page, 'Analytics');
-  await expect(page.locator('#metricDelta')).toHaveText('+€5,461.53');
+  await expect(page.locator('#metricDelta')).toHaveText('+€11,968.93');
 
   await tab(page, 'Transactions');
   await transaction.locator('.btn-edit').click();
   await page.locator('#btnDeleteTransactionModal').click();
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(transaction).toHaveCount(0);
-  await expect(page.locator('#overviewNet')).toHaveText('+€5,436.53');
-  await expect(page.locator('#tickerSummary')).toContainText('31 transactions');
-  await expect(page.locator('#cleanupTotal')).toHaveText('31');
+  await expect(page.locator('#overviewNet')).toHaveText('+€11,943.93');
+  await expect(page.locator('#tickerSummary')).toContainText('133 transactions');
+  await expect(page.locator('#cleanupTotal')).toHaveText('136');
   await tab(page, 'Analytics');
   await expect(chart).not.toHaveAttribute('aria-label', /Oct 2025/);
 
@@ -57,7 +57,7 @@ test('editable demo transactions update the workspace and are discarded on close
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.locator('#landingView')).toBeVisible();
   await openDemo();
-  await expect(page.locator('#overviewNet')).toHaveText('+€5,436.53');
+  await expect(page.locator('#overviewNet')).toHaveText('+€11,943.93');
 
   await addTemporary();
   const beforeUnload = await page.evaluate(() => {
@@ -70,7 +70,7 @@ test('editable demo transactions update the workspace and are discarded on close
   await page.getByRole('dialog', { name: 'Refresh page' }).getByRole('button', { name: 'Refresh', exact: true }).click();
   await expect(page.locator('#landingView')).toBeVisible();
   await openDemo();
-  await expect(page.locator('#overviewNet')).toHaveText('+€5,436.53');
+  await expect(page.locator('#overviewNet')).toHaveText('+€11,943.93');
   expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(storage);
   expect(downloads).toBe(0);
 });

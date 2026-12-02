@@ -47,6 +47,8 @@ npm run preview
 
 Use **Create a new file** to start from scratch, or **Open an existing file** to continue with a CSV. Choose **Take a look around** directly below the cards to explore with a sample dataset.
 
+The demo contains 14 months of fictional transactions. Try **Category breakdown** to compare recurring rent, one-off repairs and a fully refunded purchase. Search for `#rome-weekend` to see a trip across categories, try excluding **Investments** in Analytics, or open **Dataset Health** to inspect intentionally incomplete records and a possible duplicate classification.
+
 | Action | What happens |
 | --- | --- |
 | **Create New File** | Starts an empty dataset on a computer. Choose a filename; the required CSV headers are handled for you. |
