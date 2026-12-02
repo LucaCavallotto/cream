@@ -224,6 +224,23 @@ test('monthly spending follows desktop information order on small phones while e
   }
 });
 
+test('tapping a cash flow month opens the corresponding transactions in read-only mode', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [
+    row('October coffee', -5, 'Bar', 'Coffee', '2026-10-10'),
+    row('November coffee'),
+  ]);
+  await tab(page, 'Analytics');
+  const chart = page.locator('#cashFlowLineChart');
+  await chart.scrollIntoViewIfNeeded();
+  const bounds = await chart.boundingBox();
+  await chart.tap({ position: { x: bounds.width * 0.8, y: bounds.height / 2 } });
+  await expect(page.locator('#filter-from')).toHaveValue('2026-11-01');
+  await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(1);
+  await expect(page.locator('#transactionsTbody')).toContainText('November coffee');
+  await expect(page.locator('#btnSaveChanges')).toBeHidden();
+});
+
 test('mobile chart legends stay readable and health review controls keep a fixed column', async ({ page }) => {
   await launch(page);
   await openRows(page, Array.from({ length: 14 }, (_, i) => row(i ? `Description ${i} with more content than the first one` : 'Short', -10, `Custom category ${i}`, '')));

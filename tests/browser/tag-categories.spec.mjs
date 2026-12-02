@@ -21,7 +21,7 @@ test('tag filtering matches whole tags and combines with the other ledger filter
   await expect(page.locator('.btn-edit')).toHaveCount(4);
 });
 
-test('analytics stacks breakdowns in narrow windows and ranks tags by the visible amount', async ({ page }) => {
+test('analytics stacks cards in narrow windows and ranks tags by the visible amount', async ({ page }) => {
   await launch(page);
   await openRows(page, [
     { ...row('Hotel', -100, 'Travel', 'Accommodation'), Tags: '#trip' },
@@ -29,25 +29,25 @@ test('analytics stacks breakdowns in narrow windows and ranks tags by the visibl
     { ...row('Supplies', -70, 'Shopping', 'Home'), Tags: '#home' },
   ]);
   await tab(page, 'Analytics');
-  const cards = page.locator('.analytics-breakdowns > .analytics-breakdown');
+  const cards = page.locator('.analytics-charts > .analytics-breakdown');
   await expect(cards.locator('.card-title')).toHaveText(['Spending Breakdown', 'Income Breakdown', 'Tags Breakdown']);
-  for (const width of [320, 390, 1024, 1199, 1200, 1280, 1366, 1440]) {
+  for (const width of [320, 390, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const [spending, income, tags] = await Promise.all((await cards.all()).map(card => card.boundingBox()));
-    if (width < 1200) {
+    const pie = await page.locator('.chart-card-pie').boundingBox();
+    const trend = await page.locator('.chart-card-line').boundingBox();
+    expect(pie.y).toBeGreaterThanOrEqual(trend.y + trend.height);
+    expect(pie.x).toBe(trend.x);
+    if (width < 768) {
+      expect(spending.y).toBeGreaterThanOrEqual(pie.y + pie.height);
       expect(income.y).toBeGreaterThanOrEqual(spending.y + spending.height);
       expect(tags.y).toBeGreaterThanOrEqual(income.y + income.height);
-      expect(tags.width).toBe(spending.width);
+      expect(tags.width).toBe(trend.width);
     } else {
-      expect(income.y).toBe(spending.y);
-      expect(tags.y).toBe(spending.y);
-      expect(income.height).toBeLessThan(spending.height);
-      const firstRows = page.locator('.analytics-breakdown .category-item:first-child .category-header');
-      const bounds = await Promise.all((await firstRows.all()).map(row => row.boundingBox()));
-      for (const row of bounds) {
-        expect(row.y).toBeCloseTo(bounds[0].y, 0);
-        expect(row.height).toBeCloseTo(bounds[0].height, 0);
-      }
+      expect(spending.y).toBe(pie.y);
+      expect(spending.x + spending.width).toBeCloseTo(trend.x + trend.width, 0);
+      expect(income.y).toBeGreaterThanOrEqual(Math.max(pie.y + pie.height, spending.y + spending.height));
+      expect(tags.y).toBe(income.y);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }

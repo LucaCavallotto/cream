@@ -7,18 +7,29 @@ import { isValidTransactionDate } from '../../assets/js/datasetHealth.js';
 import AnalyticsFilters from './AnalyticsFilters.jsx';
 import Money from './Money.jsx';
 
-function ChartCard({ type, model, active, theme, reducedMotion }) {
+function ChartCard({ type, model, active, theme, reducedMotion, onMonth }) {
   const title = type === 'pie' ? 'Expenses by Category' : 'Monthly Cash Flow Trend';
   return (
     <div className={`analytics-chart chart-card-${type}`}>
       <div className="card shadow-sm h-100">
-        <div className="card-header bg-transparent border-bottom-0">
+        <div className="card-header bg-transparent border-bottom-0 d-flex flex-wrap justify-content-between align-items-start gap-3">
           <h2 className="card-title mb-0">
             {title} <span className="analytics-chart-period">({model.periodLabel})</span>
           </h2>
+          {onMonth && model.monthly.length > 0 && <form className="d-flex align-items-center gap-2" onSubmit={(event) => {
+            event.preventDefault();
+            onMonth(new FormData(event.currentTarget).get('month'));
+          }}>
+            <select className="form-select" name="month" aria-label="Cash flow month">
+              {model.monthly.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+            </select>
+            <button type="submit" className="btn btn-outline-secondary" title="View Transactions" aria-label="View transactions for selected month">
+              <i className="bi bi-search" aria-hidden="true" />
+            </button>
+          </form>}
         </div>
         <div className="card-body">
-          <AnalyticsChart type={type} model={model} active={active} theme={theme} reducedMotion={reducedMotion} id={type === 'pie' ? 'categoryPieChart' : 'cashFlowLineChart'} />
+          <AnalyticsChart type={type} model={model} active={active} theme={theme} reducedMotion={reducedMotion} onMonth={onMonth} id={type === 'pie' ? 'categoryPieChart' : 'cashFlowLineChart'} />
         </div>
       </div>
     </div>
@@ -299,17 +310,18 @@ export default function Analytics({
     [state.transactions],
   );
   const selectedMonth = months.includes(month) ? month : months[0] || '';
-  const model = useMemo(
-    () =>
-      analyticsModel(
-        state.transactions,
-        state.analyticsExclusions,
-        period,
-        selectedMonth,
-      ),
+  const { model, now } = useMemo(
+    () => {
+      const now = new Date();
+      return { model: analyticsModel(state.transactions, state.analyticsExclusions, period, selectedMonth, now), now: now.toISOString() };
+    },
     [state.transactions, state.analyticsExclusions, period, selectedMonth],
   );
-  const openDrilldown = (scope) => onDrilldown({ ...scope, period, month: selectedMonth, now: new Date().toISOString(), label: `${scope.label} · ${model.periodLabel}` });
+  const openDrilldown = (scope) => onDrilldown({ ...scope, period, month: selectedMonth, now, label: `${scope.label} · ${model.periodLabel}` });
+  const openMonth = (month) => {
+    const entry = model.monthly.find(entry => entry.key === month);
+    if (entry) onDrilldown({ period: 'specific_month', month, sourcePeriod: period, now, label: entry.label });
+  };
   return (
     <>
       <div className="page-heading">
@@ -439,6 +451,7 @@ export default function Analytics({
           active={active}
           theme={theme}
           reducedMotion={reducedMotion}
+          onMonth={openMonth}
         />
         <ChartCard
           type="pie"
@@ -447,8 +460,6 @@ export default function Analytics({
           theme={theme}
           reducedMotion={reducedMotion}
         />
-      </div>
-      <div className="analytics-breakdowns">
         <Breakdown
           kind="expenses"
           groups={model.spending}

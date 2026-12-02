@@ -62,8 +62,11 @@ export function drilldownTransactions(transactions, exclusions, scope, filters) 
   const initial = drilldownFilters(scope);
   const selected = filters || initial;
   let rows = selectAnalyticsTransactions(transactions, exclusions).included;
-  if (selected.from === initial.from && selected.to === initial.to)
-    rows = filterAnalyticsPeriod(rows, scope.period, scope.month, new Date(scope.now));
+  if (selected.from === initial.from && selected.to === initial.to) {
+    const now = new Date(scope.now);
+    if (scope.sourcePeriod) rows = filterAnalyticsPeriod(rows, scope.sourcePeriod, scope.month, now);
+    rows = filterAnalyticsPeriod(rows, scope.period, scope.month, now);
+  }
   return rows.filter(t => matchesTransactionFilters({
     ...t,
     Category: selected.category === JSON.stringify('Uncategorized') ? t.Category || 'Uncategorized' : t.Category,

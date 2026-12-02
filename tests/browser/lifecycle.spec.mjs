@@ -50,7 +50,8 @@ test('switching files resets local UI and exclusion state and does not retain hi
   await page.locator('#analyticsExcludeAll').click();
   await expect(page.locator('#metricExpenses')).toHaveText('€0.00');
   await page.getByRole('button', { name: 'Close File', exact: true }).click();
-  await openRows(page, [row('New file only', -7)]);
+  await page.getByRole('dialog', { name: 'Confirm action' }).getByRole('button', { name: 'Confirm', exact: true }).click();
+  await openRows(page, [row('New file only', -7, 'Bar', 'Coffee', '2026-10-10')]);
   await tab(page, 'Analytics');
   await expect(page.locator('#analyticsTimePeriod')).toHaveValue(
     'last_12_months',
@@ -62,6 +63,7 @@ test('switching files resets local UI and exclusion state and does not retain hi
     '0 categories, 0 subcategories, 0 individual selections',
   );
   await expect(page.locator('#metricExpenses')).toHaveText('€7.00');
+  await expect(page.getByRole('combobox', { name: 'Cash flow month' }).locator('option')).toHaveText(['Oct 2026']);
   await tab(page, 'Transactions');
   await expect(page.locator('#btnBackToAnalytics')).toBeHidden();
   await expect(page.locator('#inputSearchTransaction')).toHaveValue('');
