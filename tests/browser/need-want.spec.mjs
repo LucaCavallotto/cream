@@ -43,3 +43,30 @@ test('need/want supports editing bulk assignment clearing export and scoped stat
   await page.emulateMedia({colorScheme:'dark'});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+for (const [width, colorScheme] of [[320, 'dark'], [1280, 'light']]) {
+  test.describe(`Need & Want at ${width}px in ${colorScheme} mode`, () => {
+    test.use({ viewport: { width, height: 900 }, colorScheme });
+    test('uses three vertical rows with distinct heading colors in both views', async ({ page }) => {
+      await launch(page);
+      await openRows(page, [row('Coffee')]);
+      await expect(page.locator('html')).toHaveAttribute('data-bs-theme', colorScheme);
+      for (const section of ['Overview', 'Analytics']) {
+        await tab(page, section);
+        const summary = page.getByRole('region', { name: 'Need and Want spending' });
+        const headings = summary.getByRole('heading', { level: 3 });
+        await expect(headings).toHaveText(['Not classified', 'Need', 'Want']);
+        const bounds = await Promise.all((await headings.all()).map(heading => heading.boundingBox()));
+        expect(bounds[1].y).toBeGreaterThan(bounds[0].y + bounds[0].height);
+        expect(bounds[2].y).toBeGreaterThan(bounds[1].y + bounds[1].height);
+        const [unclassified, need, want] = await page.evaluate(() => {
+          const headings = document.querySelectorAll('.tab-pane.active .need-want-row h3');
+          return Array.from(headings, heading => getComputedStyle(heading).color);
+        });
+        expect(new Set([unclassified, need, want]).size).toBe(3);
+        await expect(headings.first()).toHaveCSS('font-size', '22px');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      }
+    });
+  });
+}
