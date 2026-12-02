@@ -103,7 +103,7 @@ test('read-only mobile header stays on one row and explains how to edit on a com
   await launch(page);
   await openRows(page, [row()]);
   const header = await page.locator('.cream-header').boundingBox();
-  expect(header.height).toBe(72);
+  expect(header.height).toBe(56);
   await expect(page.locator('.cream-wordmark .cream-star')).toBeVisible();
   await expect(page.locator('.file-status')).toBeHidden();
   await page.getByRole('button', { name: 'Read only', exact: true }).tap();
@@ -141,7 +141,7 @@ test('phone header keeps brand filename read-only badge and close aligned withou
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     const header = page.locator('.cream-header.has-file');
-    await expect(header).toHaveCSS('height', '72px');
+    await expect(header).toHaveCSS('height', '56px');
     const boxes = await Promise.all(['.brand-lockup', '.file-context', '#textViewOnly', '#btnCloseFile'].map(selector => header.locator(selector).boundingBox()));
     for (let i = 0; i < boxes.length; i++) {
       expect(boxes[i].width).toBeGreaterThan(0);
@@ -152,11 +152,19 @@ test('phone header keeps brand filename read-only badge and close aligned withou
     expect(boxes[2].height).toBeGreaterThanOrEqual(44);
     expect(boxes[3].height).toBeGreaterThanOrEqual(44);
     expect(await page.locator('#currentFileName').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+    const tabs = page.getByRole('tab');
+    for (const control of await tabs.all()) {
+      const bounds = await control.boundingBox();
+      expect(bounds.height).toBeGreaterThanOrEqual(44);
+      expect(844 - bounds.y - bounds.height).toBeGreaterThanOrEqual(16);
+      expect(await control.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
+    }
   }
   await page.getByRole('button', { name: 'Read only', exact: true }).tap();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button', { name: 'Got it', exact: true }).tap();
   await page.locator('#btnCloseFile').tap();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).tap();
   await expect(page.locator('#landingView')).toBeVisible();
 });
 

@@ -213,6 +213,7 @@ test('opening and closing a file start at the top even after scrolling the landi
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await page.getByRole('button', { name: 'Close File', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.locator('#landingView')).toBeVisible();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });

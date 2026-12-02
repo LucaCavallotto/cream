@@ -504,7 +504,9 @@ export default function App() {
                     className={`bi ${['bi-grid-1x2', 'bi-list-ul', 'bi-graph-up', 'bi-shield-check'][index]}`}
                     aria-hidden="true"
                   />
-                  <span>{name}</span>
+                  <span>{name === 'Dataset Health'
+                    ? <><span className="workspace-tab-label-prefix">Dataset </span>Health</>
+                    : name}</span>
                   {name === 'Dataset Health' && health.dirty.length > 0 && (
                     <span className="health-nav-count" aria-hidden="true">
                       {health.dirty.length}
