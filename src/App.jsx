@@ -373,6 +373,7 @@ export default function App() {
     setModal({ transaction, returnFocus });
   }
   const loaded = !!state.fileName;
+  const monthlyBreakdownActive = state.tab === 'Analytics' && state.analyticsView === 'monthly';
   return (
     <>
       <a className="skip-link" href={loaded ? '#appView' : '#landingView'}>
@@ -579,7 +580,7 @@ export default function App() {
             </nav>
           </div>
         </aside>
-        <main id="appView" className="workspace-content" tabIndex={-1}>
+        <main id="appView" className={`workspace-content${monthlyBreakdownActive ? ' workspace-content-monthly' : ''}`} tabIndex={-1}>
           {state.isDemo && (
             <section id="demoNotice" className={`demo-notice ${viewOnly ? '' : 'demo-notice-editable'}`} aria-label="Demo session">
               <p role="status">
@@ -624,7 +625,8 @@ export default function App() {
                   aria-labelledby={`${id}-tab`}
                   tabIndex="0"
                 >
-                  {['Overview', 'Analytics'].includes(name) && <ExclusionsNotice exclusions={state.analyticsExclusions} onReview={reviewExclusions} />}
+                  {(name === 'Overview' || (name === 'Analytics' && !monthlyBreakdownActive)) &&
+                    <ExclusionsNotice exclusions={state.analyticsExclusions} onReview={reviewExclusions} />}
                   {name === 'Overview' ? (
                     <Overview
                       state={state}
@@ -664,6 +666,7 @@ export default function App() {
                         reducedMotion={reducedMotion}
                         onDrilldown={openDrilldown}
                         onView={view => changeTab('Analytics', view)}
+                        onReviewExclusions={reviewExclusions}
                       />
                     </Suspense>
                   ) : (

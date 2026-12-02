@@ -6,9 +6,16 @@ test('monthly breakdown keeps the mobile dock and restores horizontal scroll aft
   await openRows(page, [row('Coffee')]);
   await tab(page, 'Analytics');
   await page.getByRole('link', { name: 'Monthly breakdown' }).tap();
-  await expect(page.getByRole('tab', { name: 'Analytics' })).toBeInViewport();
+  const analyticsTab = page.getByRole('tab', { name: 'Analytics' });
+  await expect(analyticsTab).toBeInViewport();
   await expect(page.getByRole('tab', { name: 'Dataset Health' })).toBeInViewport();
   const area = page.getByRole('region', { name: 'Monthly breakdown table' });
+  const matrix = await area.boundingBox();
+  const dock = await page.getByRole('complementary', { name: 'Workspace navigation' }).boundingBox();
+  expect(matrix.x).toBeLessThan(12);
+  expect(390 - matrix.x - matrix.width).toBeLessThan(12);
+  expect(dock.y - matrix.y - matrix.height).toBeGreaterThanOrEqual(0);
+  expect(dock.y - matrix.y - matrix.height).toBeLessThan(84);
   const category = page.getByRole('button', { name: 'Bar', exact: true });
   await category.tap();
   const labelBefore = await category.boundingBox();

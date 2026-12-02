@@ -263,6 +263,7 @@ export default function Analytics({
   dispatch,
   onDrilldown,
   onView,
+  onReviewExclusions,
   active,
   theme,
   reducedMotion,
@@ -272,6 +273,7 @@ export default function Analytics({
   const restoreLinkFocus = useRef(false);
   const monthly = state.analyticsView === 'monthly';
   const summaryActive = active && !monthly;
+  const { categories, subcategories, transactions } = state.analyticsExclusions;
   useLayoutEffect(() => {
     if (!summaryActive || !restoreLinkFocus.current) return;
     restoreLinkFocus.current = false;
@@ -481,6 +483,8 @@ export default function Analytics({
     <>
       {monthly && (
         <MonthlyBreakdown model={model} selectedMonth={selectedMonth} active={active} onDrilldown={onDrilldown}
+          hasExclusions={Boolean(categories.size || subcategories.size || transactions.size)}
+          onReviewExclusions={onReviewExclusions}
           onBack={() => {
             restoreLinkFocus.current = true;
             onView('summary');

@@ -9,6 +9,7 @@ test('monthly breakdown follows Analytics and restores the expanded matrix after
     row('Lunch outside plan', -40, 'Food & Dining', 'Restaurant', '2026-08-24'),
     row('Other pizza', -8, 'Travel', 'Pizza', '2026-08-24'),
     row('October pizza', -18, 'Food & Dining', 'Pizza', '2026-10-11'),
+    row('October salary', 900, 'Income', 'Salary', '2026-10-12'),
   ]);
   const search = page.getByRole('searchbox');
   await search.fill('my prior search');
@@ -26,9 +27,22 @@ test('monthly breakdown follows Analytics and restores the expanded matrix after
     'Category / Subcategory', 'Aug 2026', /Sept? 2026/, 'Oct 2026', 'Nov 2026', 'Total',
   ]);
   const group = page.getByRole('button', { name: 'Food & Dining', exact: true });
+  const mode = name => page.getByRole('group', { name: 'Amounts to display' }).getByRole('button', { name, exact: true });
+  await expect(mode('Net')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Review exclusions' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Food & Dining, Oct 2026/ }).locator('..')).toHaveClass('monthly-outflow');
+  await expect(page.getByRole('button', { name: /Income, Oct 2026/ }).locator('..')).toHaveClass('monthly-inflow');
+  const palette = await page.locator('.monthly-breakdown').evaluate(view => {
+    const tones = name => getComputedStyle(view.querySelector(`td.monthly-${name}`)).getPropertyValue('--monthly-tone').trim();
+    const theme = getComputedStyle(view);
+    return [tones('outflow') === theme.getPropertyValue('--red').trim(), tones('inflow') === theme.getPropertyValue('--green').trim()];
+  });
+  expect(palette).toEqual([true, true]);
   await group.click();
   await expect(page.getByRole('rowheader', { name: 'Restaurant', exact: true })).toHaveCount(0);
   const pizza = page.getByRole('button', { name: /Food & Dining → Pizza, Aug 2026/ });
+  await expect(pizza).toHaveText('€0.00');
+  await mode('Spending').click();
   await expect(pizza).toHaveText('−€20.00');
   await pizza.click();
   await expect(page.locator('#filterType')).toHaveValue('expense');
@@ -40,9 +54,9 @@ test('monthly breakdown follows Analytics and restores the expanded matrix after
   await expect(group).toHaveAttribute('aria-expanded', 'true');
   await expect(pizza).toBeFocused();
 
-  await page.getByRole('button', { name: 'Income', exact: true }).click();
+  await mode('Income').click();
   await expect(pizza).toHaveText('€20.00');
-  await page.getByRole('button', { name: 'Net', exact: true }).click();
+  await mode('Net').click();
   await expect(pizza).toHaveText('€0.00');
   await pizza.click();
   await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(2);
@@ -55,4 +69,29 @@ test('monthly breakdown follows Analytics and restores the expanded matrix after
   await page.getByRole('button', { name: 'Back to Analytics', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Monthly breakdown' })).toBeFocused();
   await expect(page.locator('#analyticsTimePeriod')).toHaveValue('last_3_months');
+});
+
+test('monthly breakdown fills the desktop work area and scrolls inside the table', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await launch(page);
+  await openRows(page, Array.from({ length: 42 }, (_, index) =>
+    row(`Purchase ${index}`, -index - 1, `Category ${index}`, 'Expense')));
+  await tab(page, 'Analytics');
+  await page.getByRole('link', { name: 'Monthly breakdown' }).click();
+
+  const area = page.getByRole('region', { name: 'Monthly breakdown table' });
+  const matrix = await area.boundingBox();
+  const sidebar = await page.getByRole('complementary', { name: 'Workspace navigation' }).boundingBox();
+  const header = await page.locator('.app-chrome').boundingBox();
+  expect(matrix.x - sidebar.x - sidebar.width).toBeLessThan(20);
+  expect(1440 - matrix.x - matrix.width).toBeLessThan(20);
+  expect(matrix.y - header.y - header.height).toBeLessThan(90);
+  expect(900 - matrix.y - matrix.height).toBeLessThan(65);
+  const scrolled = await area.evaluate(element => {
+    element.scrollTop = element.scrollHeight;
+    return element.scrollTop;
+  });
+  expect(scrolled).toBeGreaterThan(0);
+  await expect(page.getByRole('columnheader', { name: 'Category / Subcategory' })).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });

@@ -4,9 +4,9 @@ import { formatMoney } from '../../assets/js/money.js';
 import Money from './Money.jsx';
 
 const modes = [
+  ['net', 'Net'],
   ['expenses', 'Spending'],
   ['income', 'Income'],
-  ['net', 'Net'],
 ];
 
 const heatLevels = ['12%', '23%', '36%', '52%'];
@@ -33,8 +33,8 @@ function BreakdownAmounts({ row, months, mode, parent, onOpen }) {
   });
 }
 
-export default function MonthlyBreakdown({ model, selectedMonth, active, onBack, onDrilldown }) {
-  const [mode, setMode] = useState('expenses');
+export default function MonthlyBreakdown({ model, selectedMonth, active, hasExclusions, onBack, onReviewExclusions, onDrilldown }) {
+  const [mode, setMode] = useState('net');
   const [expanded, setExpanded] = useState(new Set());
   const heading = useRef(null);
   const lastCell = useRef(null);
@@ -77,13 +77,18 @@ export default function MonthlyBreakdown({ model, selectedMonth, active, onBack,
   }
   return (
     <section className="monthly-breakdown" aria-labelledby="monthly-breakdown">
-      <button type="button" className="btn btn-link p-0 mb-2" onClick={onBack}>
-        <i className="bi bi-arrow-left" aria-hidden="true" /> Back to Analytics
-      </button>
       <div className="monthly-breakdown-heading">
-        <div>
-          <h1 id="monthly-breakdown" ref={heading} tabIndex={-1}>Monthly breakdown</h1>
-          <p className="page-description mb-0">{model.periodLabel} · Analytics exclusions apply</p>
+        <div className="monthly-title">
+          <button type="button" className="icon-button monthly-back" aria-label="Back to Analytics" title="Back to Analytics" onClick={onBack}>
+            <i className="bi bi-arrow-left" aria-hidden="true" />
+          </button>
+          <div>
+            <h1 id="monthly-breakdown" ref={heading} tabIndex={-1}>Monthly breakdown</h1>
+            <p className="page-description mb-0">
+              {model.periodLabel}
+              {hasExclusions && <> · <button type="button" className="btn btn-link monthly-review" onClick={onReviewExclusions}>Review exclusions</button></>}
+            </p>
+          </div>
         </div>
         <div className="monthly-modes" role="group" aria-label="Amounts to display">
           {modes.map(([value, name]) => (
@@ -138,7 +143,7 @@ export default function MonthlyBreakdown({ model, selectedMonth, active, onBack,
         <p className="monthly-empty mt-3" role="status">No transactions match this mode, period and exclusions.</p>
       ) : (
         <div className="monthly-legend" aria-label="Heatmap scale">
-          {mode === 'net' ? <span>Amber · Outflow / Green · Inflow</span> : <span>{mode === 'income' ? 'Income' : 'Spending'}</span>}
+          {mode === 'net' ? <span>Red · Outflow / Green · Inflow</span> : <span>{mode === 'income' ? 'Income' : 'Spending'}</span>}
           {breakdownBands.map(({ label }, index) => (
             <span key={label} className="monthly-band">
               <i aria-hidden="true" className={mode === 'income' ? 'monthly-inflow' : 'monthly-outflow'}
