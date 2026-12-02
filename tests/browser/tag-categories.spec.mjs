@@ -131,7 +131,7 @@ test('period highlights follow the selected month, exclusions and income source'
   await tab(page, 'Analytics');
   const panel = page.getByRole('region', { name: 'Period highlights' });
   await page.locator('#analyticsTimePeriod').selectOption('overall');
-  await expect(panel.locator('.highlight-spending li strong')).toHaveText(['Travel → Tours', 'Bar → Coffee']);
+  await expect(panel.locator('.highlight-spending li strong')).toHaveText(['Travel → Tours', 'Other → One-off', 'Bar → Coffee']);
   await expect(panel.locator('.highlight-spending')).toContainText('#out');
   await expect(panel.locator('.highlight-income')).toContainText('#profitable');
   await expect(panel.locator('.highlight-income')).not.toContainText('#pay');

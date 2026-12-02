@@ -425,7 +425,7 @@ export default function Analytics({
           </div>
         </div>
       </div>
-      <PeriodHighlights model={model} onDrilldown={openDrilldown} />
+      <PeriodHighlights active={active} model={model} onDrilldown={openDrilldown} />
       <NeedWantSummary rows={model.rows} />
       <div className="analytics-charts">
         <ChartCard

@@ -161,6 +161,7 @@ export default function Overview({
       <NeedWantSummary rows={model.selection.included} />
       <PeriodHighlights
         compact
+        active={active}
         model={model}
         onDrilldown={onDrilldown}
       />

@@ -1,21 +1,21 @@
 import Money from './Money.jsx';
 
-function ViewTransactions({ name, scope, onDrilldown, small = false }) {
-  return <button type="button" title="View Transactions" style={small ? { fontSize: '.75rem' } : undefined}
-    className={`btn btn-sm btn-filter-tx ${small ? 'btn-outline-secondary py-0 px-2' : 'btn-link text-muted p-0 ms-1'}`}
-    data-filter={name} onClick={event => { event.stopPropagation(); onDrilldown(scope); }}>
-    <i className="bi bi-search" />
+function ViewTransactions({ name, scope, onDrilldown }) {
+  return <button type="button" title="View Transactions" aria-label={`View transactions for ${name}`}
+    className="btn btn-sm btn-filter-tx btn-link text-muted p-0"
+    data-filter={name} onClick={() => onDrilldown(scope)}>
+    <i className="bi bi-search" aria-hidden="true" />
   </button>;
 }
 
-export default function PeriodHighlights({ model, onDrilldown, compact = false }) {
+export default function PeriodHighlights({ model, onDrilldown, active, compact = false }) {
   const sections = [
     { heading: 'Top spending', kind: 'expenses', groups: model.spending, total: model.expenses },
     { heading: 'Top income', kind: 'income', groups: model.incomeGroups, total: model.income },
   ];
   return (
-    <section className="cream-panel period-highlights mb-4" aria-labelledby="highlightsHeading">
-      <h2 id="highlightsHeading">Period highlights</h2>
+    <section className="cream-panel period-highlights" aria-labelledby={compact ? 'overviewHighlightsHeading' : 'highlightsHeading'}>
+      <h2 id={compact ? 'overviewHighlightsHeading' : 'highlightsHeading'}>Period highlights</h2>
       <div className="highlights-columns">
         {sections.map(({ heading, kind, groups, total }) => {
           const spending = kind === 'expenses';
@@ -31,25 +31,31 @@ export default function PeriodHighlights({ model, onDrilldown, compact = false }
             .slice(0, 1);
           return <div key={kind} className={spending ? 'highlight-spending' : 'highlight-income'}>
             <h3>{heading}</h3>
-            {ranked.length === 0 && <p>No {kind} in this period.</p>}
-            <ol>
-              {ranked.slice(0, compact ? 1 : ranked.length).map(({ category, subcategory, amount }) => {
+            {ranked.length ? <ol>
+              {ranked.slice(0, compact ? 1 : 3).map(({ category, subcategory, amount }) => {
                 const label = category + ' → ' + subcategory;
                 return <li key={JSON.stringify([category, subcategory])}>
-                  <strong>{label}</strong>
-                  <ViewTransactions name={label} scope={{ kind, category, subcategory, label }} onDrilldown={onDrilldown} />
-                  <div className="highlight-amount"><Money value={spending ? -amount : amount} signed /> <small>{(100 * amount / total).toFixed(1)}%</small></div>
+                  <div className="highlight-row">
+                    <strong>{label}</strong>
+                    <div className="highlight-amount">
+                      <Money value={spending ? -amount : amount} signed fit={active} />
+                      <small>{(100 * amount / total).toFixed(1)}%</small>
+                    </div>
+                    <ViewTransactions name={label} scope={{ kind, category, subcategory, label }} onDrilldown={onDrilldown} />
+                  </div>
                 </li>;
               })}
-            </ol>
-            <h4>{spending ? 'Top spending tag' : 'Top income tag'}</h4>
-            {topTags.length ? topTags.map(tag => <div key={tag.name}>
-              <strong>{tag.name}</strong>
-              <ViewTransactions name={tag.name} scope={{ kind: 'tags', tag: tag.name, side: kind, label: tag.name + ' · ' + heading }} onDrilldown={onDrilldown} />
-              <div className="highlight-amount">
-                <Money value={tag.income - tag.expenses} signed />
-              </div>
-            </div>) : <p className="text-muted">No tagged {spending ? 'expenses' : 'income'}.</p>}
+            </ol> : <p className="highlight-empty">No {kind} in this period.</p>}
+            <div className="highlight-tag">
+              <h4>{spending ? 'Top spending tag' : 'Top income tag'}</h4>
+              {topTags.length ? topTags.map(tag => <div key={tag.name} className="highlight-row">
+                <strong>{tag.name}</strong>
+                <div className="highlight-amount">
+                  <Money value={tag.income - tag.expenses} signed fit={active} />
+                </div>
+                <ViewTransactions name={tag.name} scope={{ kind: 'tags', tag: tag.name, side: kind, label: tag.name + ' · ' + heading }} onDrilldown={onDrilldown} />
+              </div>) : <p className="highlight-empty">No tagged {spending ? 'expenses' : 'income'}.</p>}
+            </div>
           </div>;
         })}
       </div>

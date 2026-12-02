@@ -880,6 +880,7 @@ test('large summary amounts remain whole across narrow layouts and restore norma
     }
   }
   await page.locator('#btnCloseFile').click();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await page.setViewportSize({ width: 320, height: 844 });
   await openRows(page, [row('Small total', 100, 'Income', 'Salary')]);
   await tab(page, 'Overview');

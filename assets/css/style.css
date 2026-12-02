@@ -3961,11 +3961,16 @@ body {
 
 /* Share both comparison rows so the current-month delta sets the row height
    for both columns without shifting Money Out relative to Previous month. */
+#analytics-tab-pane { --analytics-card-padding: clamp(16px, 2.4vw, 28px); }
 .analytics-summary {
   --kpi-row-gap: 14px;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  padding-block: 24px;
+  gap: 18px;
+  padding: var(--analytics-card-padding);
+  margin: 8px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
 }
 .analytics-summary .eyebrow { margin: 0; }
 .analytics-summary .analytics-net > h2 {
@@ -3987,7 +3992,7 @@ body {
   grid-column: auto;
   border-left: 0;
   border-top: 1px solid var(--line);
-  padding-top: 24px;
+  padding-top: 18px;
 }
 .analytics-summary .analytics-in-out > div,
 .analytics-summary .analytics-comparison > div {
@@ -4014,10 +4019,9 @@ body {
 
 @media (min-width: 992px) {
   .analytics-summary {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr) minmax(0, 1.25fr);
     grid-template-rows: auto auto auto;
     gap: var(--kpi-row-gap) clamp(16px, 2.25vw, 32px);
-    padding-block: 28px;
   }
   .analytics-summary .analytics-net { display: contents; }
   .analytics-summary .analytics-net > .eyebrow { grid-column: 1 / 3; grid-row: 1; }
@@ -4049,21 +4053,50 @@ body {
 .app-dialog { width: min(28rem, calc(100% - 2rem)); max-height: 85dvh; overflow: auto; }
 .app-dialog button { min-height: 44px; }
 
-.period-highlights { padding: clamp(18px, 3vw, 32px); }
+.period-highlights { padding: var(--analytics-card-padding, clamp(18px, 3vw, 32px)); margin-bottom: 24px; }
 .overview .period-highlights { margin-top: 24px; }
-.period-highlights h2 { font-size: 22px; font-weight: 650; margin: 0 0 24px; }
-.highlights-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
-.highlights-columns h3 { font-size: 18px; font-weight: 650; }
-.highlights-columns ol { padding-left: 1.6rem; margin-bottom: 20px; }
-.highlights-columns li { padding: 8px 0; }
-.highlights-columns li::marker, .highlight-amount small { color: var(--muted); font-size: 14px; }
+.period-highlights h2 { font-size: 22px; font-weight: 650; margin: 0 0 18px; }
+.highlights-columns { display: grid; gap: 18px clamp(20px, 3vw, 40px); }
+.highlights-columns > div { display: grid; gap: 8px; min-width: 0; }
+.highlights-columns h3 { font-size: 18px; font-weight: 650; margin: 0; }
+.highlights-columns ol { padding-left: 1.4rem; margin: 0; }
+.highlights-columns li + li { border-top: 1px solid var(--line); }
+.highlights-columns li::marker, .highlight-amount small, .highlight-empty { color: var(--muted); font-size: 14px; }
 .highlights-columns strong { overflow-wrap: anywhere; }
-.highlights-columns h4 { border-top: 1px solid var(--line); padding-top: 16px; font-size: 16px; font-weight: 600; }
-.highlight-amount { font-size: 18px; font-weight: 600; }
-.highlight-amount small { margin-left: 6px; font-weight: 400; }
+.highlight-empty { margin: 0; }
+.highlight-tag { border-top: 1px solid var(--line); padding-top: 12px; }
+.highlight-tag h4 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+.highlight-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 6em) 32px;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+}
+.highlight-row .btn-filter-tx { min-height: 36px; }
+.highlight-amount { font-size: 17px; font-weight: 600; text-align: right; }
+.highlight-amount small { display: block; font-weight: 400; }
 .highlight-spending .highlight-amount { color: var(--red); }
 .highlight-income .highlight-amount { color: var(--green); }
-@media (max-width: 767.98px) { .highlights-columns { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+@media (min-width: 768px) {
+  .highlights-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .highlights-columns > div { grid-row: span 3; grid-template-rows: subgrid; }
+}
+@media (max-width: 767.98px) {
+  .highlight-row { grid-template-columns: minmax(0, 1fr) minmax(0, 5.5em) 44px; }
+  .highlight-row .btn-filter-tx { min-height: 44px; }
+}
+@media (max-width: 399.98px) {
+  .highlight-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-areas: 'name action' 'amount action';
+    row-gap: 2px;
+  }
+  .highlight-row > strong { grid-area: name; }
+  .highlight-row > button { grid-area: action; }
+  .highlight-amount { grid-area: amount; text-align: left; }
+  .highlight-amount small { display: inline-block; margin-left: 6px; }
+}
 
 @media (min-width: 768px) {
   .file-actions #btnUndoChanges { order: 1; }
