@@ -53,6 +53,7 @@
     "Delivery & Takeaway",
     "Fast Food",
     "Groceries",
+    "Pizza",
     "Restaurant"
   ],
   "Health & Care": [
@@ -165,7 +166,6 @@
     "Other"
   ],
   "Vehicles": [
-    "Bikes & Scooters",
     "Car Payment & Lease",
     "Fuel",
     "Insurance",

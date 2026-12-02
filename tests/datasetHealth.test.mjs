@@ -82,14 +82,21 @@ test('travel transport is omitted from suggestions and remains valid when import
   }
 });
 
-test('the catalog suggests water, wine, fast food and bike or scooter expenses', () => {
+test('the catalog suggests water, wine, fast food, pizza and shared rides', () => {
   for (const [category, subcategory] of [
     ['Bar', 'Water'],
     ['Bar', 'Wine'],
     ['Food & Dining', 'Fast Food'],
+    ['Food & Dining', 'Pizza'],
     ['Transportation', 'Bike & Scooter Sharing'],
-    ['Vehicles', 'Bikes & Scooters'],
   ]) {
     assert(categories[category].includes(subcategory));
   }
+});
+
+test('Bikes & Scooters is omitted from vehicle suggestions and remains valid when imported', () => {
+  const legacy = { ...transaction, Category: 'Vehicles', Subcategory: 'Bikes & Scooters' };
+  assert(!categories.Vehicles.includes(legacy.Subcategory));
+  assert(buildCatalog(categories, [legacy]).Vehicles.includes(legacy.Subcategory));
+  assert.deepEqual(codes(legacy), []);
 });

@@ -129,8 +129,8 @@ Some useful examples:
 | Bottled water from a bar or kiosk | Bar → Water |
 | A glass of wine at a bar | Bar → Wine |
 | Fast food meal | Food & Dining → Fast Food |
+| Pizza | Food & Dining → Pizza |
 | Shared bike or scooter ride | Transportation → Bike & Scooter Sharing |
-| Buying or maintaining your own bike or scooter | Vehicles → Bikes & Scooters |
 | Work software subscription, including AI services | Tools → Software & Licenses |
 | Train during a trip | Transportation → Train, with a trip tag such as `#paris` |
 | Restaurant during a trip | Food & Dining → Restaurant, with the same trip tag |
