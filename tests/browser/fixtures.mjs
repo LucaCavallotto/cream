@@ -102,3 +102,12 @@ export async function unlockFile(page) {
   const toggle = page.locator('#btnToggleViewOnly');
   if (await toggle.isVisible() && await toggle.getAttribute('aria-pressed') === 'true') await toggle.click();
 }
+
+export async function expectHeaderGaps(page, selectors) {
+  const boxes = await Promise.all(selectors.map(selector => page.locator(selector).boundingBox()));
+  boxes.forEach((box, index) => expect(box, selectors[index]).not.toBeNull());
+  for (let index = 1; index < boxes.length; index += 1) {
+    const previous = boxes[index - 1];
+    expect(boxes[index].x - previous.x - previous.width, `Gap before ${selectors[index]}`).toBeCloseTo(8, 0);
+  }
+}

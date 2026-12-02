@@ -1,4 +1,4 @@
-import { test, expect, launch, openRows, openRawCSV, row, tab } from './fixtures.mjs';
+import { test, expect, launch, openRows, openRawCSV, row, tab, expectHeaderGaps } from './fixtures.mjs';
 
 test('mobile layout inspects transactions and health records without allowing edits', async ({
   page,
@@ -150,6 +150,7 @@ test('phone header keeps brand filename read-only badge and close aligned withou
     }
     expect(boxes[2].height).toBeGreaterThanOrEqual(44);
     expect(boxes[3].height).toBeGreaterThanOrEqual(44);
+    await expectHeaderGaps(page, ['#currentFileName', '#textViewOnly', '#btnCloseFile']);
     expect(await page.locator('#currentFileName').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
     const tabs = page.getByRole('tab');
     for (const control of await tabs.all()) {
@@ -159,6 +160,8 @@ test('phone header keeps brand filename read-only badge and close aligned withou
       expect(await control.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
     }
   }
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expectHeaderGaps(page, ['.file-context > i', '#currentFileName', '#textViewOnly', '#btnCloseFile']);
   await page.getByRole('button', { name: 'Read only', exact: true }).tap();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button', { name: 'Got it', exact: true }).tap();

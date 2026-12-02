@@ -420,17 +420,17 @@ export default function App() {
                 <span>Add transaction</span>
               </button>
             )}
-            <button
-              id="btnCloseFile"
-              className="icon-button close-file-button"
-              aria-label="Close File"
-              title="Close File"
-              disabled={saving}
-              onClick={closeFile}
-            >
-              <i className="bi bi-x-lg" aria-hidden="true" />
-            </button>
           </div>
+          <button
+            id="btnCloseFile"
+            className="icon-button close-file-button"
+            aria-label="Close File"
+            title="Close File"
+            disabled={saving}
+            onClick={closeFile}
+          >
+            <i className="bi bi-x-lg" aria-hidden="true" />
+          </button>
         </header>}
         <Ticker key={state.sessionId} model={model} loaded={loaded} />
       </div>

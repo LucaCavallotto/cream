@@ -1,6 +1,6 @@
 import Papa from 'papaparse';
 import {
-  test, expect, launch, openRawCSV, row, headers, tab, addModal, saveModal, downloadRows,
+  test, expect, launch, openRawCSV, row, headers, tab, addModal, saveModal, downloadRows, expectHeaderGaps,
 } from './fixtures.mjs';
 
 const records = [
@@ -43,6 +43,11 @@ test('tablet sections preserve layout and navigation in both orientations and th
       await expect(page.locator('#currentFileName')).toHaveText(filename);
       const header = page.locator('.cream-header');
       expect(await header.evaluate(el => el.scrollWidth <= innerWidth)).toBe(true);
+      const context = viewport.width < 768 ? ['#currentFileName'] : ['.file-context > i', '#currentFileName', '.file-status'];
+      await expectHeaderGaps(page, [
+        ...context,
+        protectedDevice(info) ? '#textViewOnly' : '#btnToggleViewOnly', '#btnCloseFile',
+      ]);
       expect((await page.locator('#btnCloseFile').boundingBox()).height).toBeGreaterThanOrEqual(44);
       if (protectedDevice(info)) expect((await page.locator('#textViewOnly').boundingBox()).height).toBeGreaterThanOrEqual(44);
       const controls = ['.cream-wordmark', '#currentFileName', '#btnCloseFile'];
@@ -96,6 +101,15 @@ test('tablet editing follows device protection and keeps exported changes availa
     await expect(page.locator('#btnAddExpense')).toBeHidden();
   } else {
     await page.locator('#btnToggleViewOnly').tap();
+    const portrait = page.viewportSize();
+    await expectHeaderGaps(page, ['#btnToggleViewOnly', '#btnUndoChanges', '#btnSaveChanges', '#btnAddExpense']);
+    await expectHeaderGaps(page, ['#currentFileName', '#btnCloseFile']);
+    await page.setViewportSize({ width: portrait.height, height: portrait.width });
+    await expectHeaderGaps(page, [
+      '.file-context > i', '#currentFileName', '.file-status', '#btnUndoChanges',
+      '#btnSaveChanges', '#btnAddExpense', '#btnToggleViewOnly', '#btnCloseFile',
+    ]);
+    await page.setViewportSize(portrait);
     await addModal(page);
     await page.locator('#inlineInput').fill('2026-11-18T12:00:00+01:00, -3, Tablet coffee, Bar, Coffee');
     await saveModal(page);
