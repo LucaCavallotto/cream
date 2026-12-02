@@ -9,6 +9,7 @@ function ViewTransactions({ name, scope, onDrilldown }) {
 }
 
 export default function PeriodHighlights({ model, onDrilldown, active, compact = false }) {
+  const List = compact ? 'ul' : 'ol';
   const sections = [
     { heading: 'Top spending', kind: 'expenses', groups: model.spending, total: model.expenses },
     { heading: 'Top income', kind: 'income', groups: model.incomeGroups, total: model.income },
@@ -31,7 +32,7 @@ export default function PeriodHighlights({ model, onDrilldown, active, compact =
             .slice(0, 1);
           return <div key={kind} className={spending ? 'highlight-spending' : 'highlight-income'}>
             <h3>{heading}</h3>
-            {ranked.length ? <ol>
+            {ranked.length ? <List role={compact ? 'list' : undefined}>
               {ranked.slice(0, compact ? 1 : 3).map(({ category, subcategory, amount }) => {
                 const label = category + ' → ' + subcategory;
                 return <li key={JSON.stringify([category, subcategory])}>
@@ -45,7 +46,7 @@ export default function PeriodHighlights({ model, onDrilldown, active, compact =
                   </div>
                 </li>;
               })}
-            </ol> : <p className="highlight-empty">No {kind} in this period.</p>}
+            </List> : <p className="highlight-empty">No {kind} in this period.</p>}
             <div className="highlight-tag">
               <h4>{spending ? 'Top spending tag' : 'Top income tag'}</h4>
               {topTags.length ? topTags.map(tag => <div key={tag.name} className="highlight-row">

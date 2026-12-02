@@ -270,10 +270,13 @@ export default function App() {
     closeModal();
   }
   function changeTab(tab) {
-    const scrollY =
-      tab === 'Analytics' ? state.analyticsReturnContext?.scrollY : null;
-    pendingScroll.current = scrollY ?? 0;
+    const context = state.analyticsReturnContext;
+    pendingScroll.current = tab === context?.returnTab ? context.scrollY : 0;
     dispatch({ type: 'tab', tab });
+  }
+  function openDrilldown(filter) {
+    pendingScroll.current = 0;
+    dispatch({ type: 'drilldown', filter, scrollY: window.scrollY, returnTab: state.tab });
   }
   function commit(rows, id, warnings) {
     if (viewOnly) return;
@@ -633,10 +636,7 @@ export default function App() {
                         dispatch({ type: 'clearTransactionFilters' });
                         changeTab('Transactions');
                       }}
-                      onDrilldown={(scope) => {
-                        dispatch({ type: 'drilldown', filter: scope, scrollY: window.scrollY });
-                        changeTab('Transactions');
-                      }}
+                      onDrilldown={openDrilldown}
                     />
                   ) : name === 'Transactions' ? (
                     <Transactions
@@ -658,14 +658,7 @@ export default function App() {
                         active={state.tab === name}
                         theme={theme}
                         reducedMotion={reducedMotion}
-                        onDrilldown={(filter) => {
-                          pendingScroll.current = 0;
-                          dispatch({
-                            type: 'drilldown',
-                            filter,
-                            scrollY: window.scrollY,
-                          });
-                        }}
+                        onDrilldown={openDrilldown}
                       />
                     </Suspense>
                   ) : (

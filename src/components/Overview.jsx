@@ -129,7 +129,7 @@ export default function Overview({
             </div>
           </div>
           <p className="muted">Last 12 months</p>
-          <AnalyticsChart type="line" model={flowModel} active={active} theme={theme} reducedMotion={reducedMotion} id="overviewCashFlowChart" />
+          <AnalyticsChart type="line" model={flowModel} active={active} theme={theme} reducedMotion={reducedMotion} id="overviewCashFlowChart" onDrilldown={onDrilldown} />
           <CardCallout onClick={() => onAnalytics('last_12_months')}>Explore cash flow</CardCallout>
         </section>
         <section className="cream-panel health-spotlight">

@@ -102,9 +102,9 @@ export default function Transactions({
       <button
         id="btnBackToAnalytics"
         className={`btn btn-outline-secondary mb-3 ${state.analyticsReturnContext ? '' : 'd-none'}`}
-        onClick={() => onTab('Analytics')}
+        onClick={() => onTab(state.analyticsReturnContext?.returnTab)}
       >
-        <i className="bi bi-arrow-left" aria-hidden="true" /> Back to Analytics
+        <i className="bi bi-arrow-left" aria-hidden="true" /> Back to {state.analyticsReturnContext?.returnTab}
       </button>
       <div className="page-heading">
         <div>

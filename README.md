@@ -70,7 +70,7 @@ Use the desktop sidebar or smartphone bottom navigation to switch sections. Keyb
 
 Use the category legend below the expenses pie chart to hide or show individual slices. This changes the chart only; use analytics exclusions to change which transactions contribute to totals.
 
-Overview cards use centered callouts at the bottom. **This month** opens Analytics with **Current Month** selected. **IN & OUT** uses the same **Last 12 Months** cash-flow chart as Analytics. Recent transaction rows open their details.
+Overview cards use centered callouts at the bottom. **This month** opens Analytics with **Current Month** selected. **IN & OUT** uses the same **Last 12 Months** cash-flow chart as Analytics. Click or tap a month to inspect its transactions and use **Back to Overview** to return to the chart. Recent transaction rows open their details.
 
 ### Filters and analytics exclusions
 
@@ -78,7 +78,7 @@ Transaction filters combine with search. Choose **Tag** to match an exact tag, i
 
 In Analytics, select **Time Period** above the two exclusion panels. Each panel starts with **Include all** (green) and **Exclude all** (red). These controls affect only their own type of exclusion: category controls keep individual selections, and transaction controls keep category rules. Bulk transaction actions cover the entire dataset, even when the transaction search is active. Records covered by a category rule stay excluded until that rule is removed. You cannot add the same category exclusion twice. The monthly comparison always compares the current and previous calendar months using the same exclusions.
 
-**Period highlights** shows the three largest category/subcategory pairs for spending and income, with their shares of the selected period. It also shows the tag with the largest net deficit and the tag with the largest net surplus. Analytics exclusions apply. Use the magnifying glass to inspect the matching records.
+**Period highlights** shows the three largest category/subcategory pairs for spending and income in Analytics and the largest of each in Overview, with their shares of the period. It also shows the tag with the largest net deficit and the tag with the largest net surplus. Analytics exclusions apply. Use the magnifying glass to inspect the matching records.
 
 In **Tags Breakdown**, tags are ordered by signed net balance, from the largest deficit to the highest surplus. The displayed balance keeps its sign and uses green for positive, red for negative and neutral text for zero. Expand a tag to see its balance, income and expenses, with subcategories listed directly under each spending category. The breakdown follows the selected period and exclusions. A transaction with multiple tags contributes its full amount to each tag.
 

@@ -130,6 +130,8 @@ export function analyticsModel(
           ? 100
           : 0,
     periodLabel,
+    period,
+    now: now.toISOString(),
   };
 }
 

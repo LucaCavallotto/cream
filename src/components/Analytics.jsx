@@ -7,7 +7,7 @@ import { isValidTransactionDate } from '../../assets/js/datasetHealth.js';
 import AnalyticsFilters from './AnalyticsFilters.jsx';
 import Money from './Money.jsx';
 
-function ChartCard({ type, model, active, theme, reducedMotion, onMonth }) {
+function ChartCard({ type, model, active, theme, reducedMotion, onDrilldown }) {
   const title = type === 'pie' ? 'Expenses by Category' : 'Monthly Cash Flow Trend';
   return (
     <div className={`analytics-chart chart-card-${type}`}>
@@ -18,7 +18,7 @@ function ChartCard({ type, model, active, theme, reducedMotion, onMonth }) {
           </h2>
         </div>
         <div className="card-body">
-          <AnalyticsChart type={type} model={model} active={active} theme={theme} reducedMotion={reducedMotion} onMonth={onMonth} id={type === 'pie' ? 'categoryPieChart' : 'cashFlowLineChart'} />
+          <AnalyticsChart type={type} model={model} active={active} theme={theme} reducedMotion={reducedMotion} onDrilldown={onDrilldown} id={type === 'pie' ? 'categoryPieChart' : 'cashFlowLineChart'} />
         </div>
       </div>
     </div>
@@ -299,18 +299,11 @@ export default function Analytics({
     [state.transactions],
   );
   const selectedMonth = months.includes(month) ? month : months[0] || '';
-  const { model, now } = useMemo(
-    () => {
-      const now = new Date();
-      return { model: analyticsModel(state.transactions, state.analyticsExclusions, period, selectedMonth, now), now: now.toISOString() };
-    },
+  const model = useMemo(
+    () => analyticsModel(state.transactions, state.analyticsExclusions, period, selectedMonth),
     [state.transactions, state.analyticsExclusions, period, selectedMonth],
   );
-  const openDrilldown = (scope) => onDrilldown({ ...scope, period, month: selectedMonth, now, label: `${scope.label} · ${model.periodLabel}` });
-  const openMonth = (month) => {
-    const entry = model.monthly.find(entry => entry.key === month);
-    if (entry) onDrilldown({ period: 'specific_month', month, sourcePeriod: period, now, label: entry.label });
-  };
+  const openDrilldown = (scope) => onDrilldown({ ...scope, period, month: selectedMonth, now: model.now, label: `${scope.label} · ${model.periodLabel}` });
   return (
     <>
       <div className="page-heading">
@@ -439,7 +432,7 @@ export default function Analytics({
           active={active}
           theme={theme}
           reducedMotion={reducedMotion}
-          onMonth={openMonth}
+          onDrilldown={onDrilldown}
         />
         <NeedWantSummary rows={model.rows} />
         <ChartCard

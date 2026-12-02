@@ -196,6 +196,7 @@ export function appReducer(state, action) {
         action.filter,
         state.searchText,
         action.scrollY,
+        action.returnTab,
       );
       return {
         ...next,
@@ -207,7 +208,7 @@ export function appReducer(state, action) {
     }
     case 'tab': {
       const next = { ...state, tab: action.tab };
-      if (action.tab === 'Analytics') {
+      if (action.tab === state.analyticsReturnContext?.returnTab) {
         const context = finishAnalyticsDrilldown(next);
         if (context) next.searchText = context.searchText;
       }

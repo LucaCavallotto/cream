@@ -26,13 +26,14 @@ function drilldownFilters(scope) {
   return filters;
 }
 
-export function beginAnalyticsDrilldown(state, filter, searchText, scrollY) {
+export function beginAnalyticsDrilldown(state, filter, searchText, scrollY, returnTab = 'Analytics') {
   // Keep the original list context even if a second drilldown is requested.
   state.analyticsReturnContext ??= {
     searchQuery: state.searchQuery,
     searchText,
     sort: { ...state.sort },
     scrollY,
+    returnTab,
   };
   if (state.transactionFilters) {
     state.analyticsReturnContext.transactionFilters ??= {

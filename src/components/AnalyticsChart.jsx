@@ -4,7 +4,7 @@ import { getRelativePosition } from 'chart.js/helpers';
 import { chartConfig } from '../../assets/js/analyticsModel.js';
 
 // Shared rendering and lifecycle for Overview and Analytics.
-export default function AnalyticsChart({ type, model, active, theme, reducedMotion, id, onMonth }) {
+export default function AnalyticsChart({ type, model, active, theme, reducedMotion, id, onDrilldown }) {
   const canvas = useRef(null), instance = useRef(null);
   const [hiddenCategories, setHiddenCategories] = useState([]);
   const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 767px)').matches);
@@ -26,11 +26,15 @@ export default function AnalyticsChart({ type, model, active, theme, reducedMoti
     const chart = instance.current;
     if (!active || !chart?.chartArea || !chart.isPointInArea(getRelativePosition(event.nativeEvent, chart))) return;
     const [point] = chart.getElementsAtEventForMode(event.nativeEvent, 'index', { intersect: false }, true);
-    if (point) onMonth(model.monthly[point.index].key);
+    const month = model.monthly[point?.index];
+    if (month) onDrilldown({
+      period: 'specific_month', month: month.key, sourcePeriod: model.period,
+      now: model.now, label: month.label,
+    });
   };
   return <><div className={`shared-chart chart-${type}`} style={{ aspectRatio: type === 'pie' ? '2 / 1' : undefined, position: 'relative' }}>
     <canvas ref={canvas} id={id} style={{ position: 'absolute', inset: 0 }} role="img"
-      onClick={onMonth ? openMonth : undefined}
+      onClick={onDrilldown ? openMonth : undefined}
       aria-label={type === 'pie' ? `Expenses by category: ${model.pie.map(([name]) => name).join(', ')}` : `Monthly cash flow: ${model.monthly.map(m => m.label).join(', ')}`} />
   </div>
     {type === 'pie' && <ul className="chart-category-legend" aria-label="Expense categories">
