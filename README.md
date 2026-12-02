@@ -183,7 +183,7 @@ Invalid dates, amounts, missing descriptions, malformed quoting or extra fields 
 
 Confirming a download acknowledges the exported snapshot; edits made afterwards still remain unsaved. The undo button restores the last successfully saved dataset.
 
-Use **Close File** or **Refresh page** in the cream header to confirm before leaving. With pending edits in an editable personal CSV, choose **Save changes**, **Discard changes**, or **Cancel**. An open transaction draft must pass the editor's validation before it can be saved. If the file is locked, cancel and unlock it to save. You can also use F5 or Ctrl/Cmd+R when the browser passes the shortcut to cream. The browser toolbar's reload button and tab close use the browser's own warning for unsaved edits.
+Use **Close File** or **Refresh page** in the cream header to confirm before leaving. With pending edits in an editable personal CSV, choose **Save changes**, **Discard changes**, or **Cancel**. An open transaction draft must pass the editor's validation before it can be saved. If the file is locked, cancel and unlock it to save. You can also use F5 or Ctrl/Cmd+R when the browser passes the shortcut to cream. While a file or demo is open, cream requests the browser's own confirmation for toolbar reload and tab close, including when there are no edits. Browsers can require a prior interaction before showing it.
 
 Replacing an edited file asks before discarding pending changes. Filters do not count as file edits. Demo edits stay in memory and are discarded when you close, replace or reload the sample dataset. A personal file named `demo.csv` works normally.
 

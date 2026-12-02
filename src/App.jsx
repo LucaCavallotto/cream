@@ -123,16 +123,16 @@ export default function App() {
     document.documentElement.setAttribute('data-bs-theme', theme);
   }, [theme]);
   useEffect(() => {
+    if (!state.fileName) return;
     const beforeUnload = (event) => {
-      const current = currentState.current;
-      if (!approvedReload.current && !current.isDemo && (current.hasUnsavedChanges || editorDirty.current)) {
+      if (!approvedReload.current) {
         event.preventDefault();
         event.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', beforeUnload);
     return () => window.removeEventListener('beforeunload', beforeUnload);
-  }, []);
+  }, [state.fileName]);
   useEffect(() => () => clearTimeout(saveTimer.current), []);
   const canReplace = useCallback(() => {
     const current = currentState.current;

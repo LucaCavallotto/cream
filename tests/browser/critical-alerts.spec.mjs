@@ -74,7 +74,7 @@ test('in-app refresh confirms a clean session and can discard edits without a se
   expect(browserDialogs).toEqual([]);
 });
 
-test('the refresh shortcut validates and saves the open transaction draft before reloading', async ({ page }) => {
+test('the refresh shortcut keeps an invalid transaction draft open', async ({ page }) => {
   await launch(page);
   await openRows(page, [row('Original')]);
   await addModal(page);
@@ -86,26 +86,51 @@ test('the refresh shortcut validates and saves the open transaction draft before
   await save.click();
   await expect(input).toHaveValue('invalid');
   await expect(refresh).toBeHidden();
-  await input.fill('2026-11-21, -5, Draft saved before refresh');
+});
+
+test('the refresh shortcut saves a valid transaction draft before reloading', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [row('Original')]);
+  await addModal(page);
+  await page.locator('#inlineInput').fill('2026-11-21, -5, Draft saved before refresh');
   await page.keyboard.press('F5');
+  const refresh = page.getByRole('dialog', { name: 'Refresh page', exact: true });
   const pending = page.waitForEvent('download');
-  await save.click();
+  await refresh.getByRole('button', { name: 'Save changes', exact: true }).click();
   expect(await readFile(await (await pending).path(), 'utf8')).toContain('Draft saved before refresh');
   await page.getByRole('dialog', { name: 'Confirm CSV download' }).getByRole('button', { name: 'Confirm saved' }).click();
   await expect(page.locator('#landingView')).toBeVisible();
 });
 
-test('native refresh warning also protects unsubmitted editor fields', async ({ page }) => {
+test('browser refresh preserves the editor draft when cancelled', async ({ page }) => {
   await launch(page); await openRows(page, [row('Original')]);
   await addModal(page);
   await page.locator('#inputDescription').fill('Draft not yet added');
   await (await refreshPrompt(page)).dismiss();
   await expect(page.locator('#inputDescription')).toHaveValue('Draft not yet added');
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  const warns = await page.evaluate(() => {
-    const event = new Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(event); return event.defaultPrevented;
-  });
-  expect(warns).toBe(false);
   await expect(page.locator('#unsavedWarning')).toBeHidden();
+});
+
+test('browser refresh asks for confirmation with a clean file', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [row('Original')]);
+  await expect(page.locator('#unsavedWarning')).toBeHidden();
+  await (await refreshPrompt(page)).dismiss();
+  await expect(page.locator('#currentFileName')).toHaveText('test.csv');
+});
+
+test('confirming the in-app refresh reloads a clean file without a native dialog', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [row('Original')]);
+  const nativeDialogs = [];
+  page.on('dialog', async dialog => {
+    nativeDialogs.push(dialog.type());
+    await dialog.dismiss();
+  });
+  await page.getByRole('button', { name: 'Refresh page', exact: true }).click();
+  const refresh = page.getByRole('dialog', { name: 'Refresh page', exact: true });
+  await refresh.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await expect(page.locator('#landingView')).toBeVisible();
+  expect(nativeDialogs).toEqual([]);
 });

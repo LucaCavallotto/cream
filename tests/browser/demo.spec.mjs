@@ -65,8 +65,9 @@ test('editable demo transactions update the workspace and are discarded on close
     window.dispatchEvent(event);
     return event.defaultPrevented;
   });
-  expect(beforeUnload).toBe(false);
-  await page.reload();
+  expect(beforeUnload).toBe(true);
+  await page.getByRole('button', { name: 'Refresh page', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Refresh page' }).getByRole('button', { name: 'Refresh', exact: true }).click();
   await expect(page.locator('#landingView')).toBeVisible();
   await openDemo();
   await expect(page.locator('#overviewNet')).toHaveText('+€5,436.53');

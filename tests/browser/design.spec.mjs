@@ -234,7 +234,7 @@ test('Now fills the current local date and time without submitting the transacti
   await expect(page.locator('#btnSaveChanges')).toBeDisabled();
 });
 
-test('unload warnings protect pending edits, but clean sessions and CSV downloads do not prompt', async ({
+test('open files are protected from unload and saving a download does not trigger a browser prompt', async ({
   page,
 }) => {
   await launch(page);
@@ -245,7 +245,7 @@ test('unload warnings protect pending edits, but clean sessions and CSV download
       window.dispatchEvent(event);
       return event.defaultPrevented;
     });
-  expect(await wouldWarn()).toBe(false);
+  expect(await wouldWarn()).toBe(true);
   await addModal(page);
   await page.locator('#inlineInput').fill('2026-11-18, -5, Save test');
   await page
@@ -265,7 +265,7 @@ test('unload warnings protect pending edits, but clean sessions and CSV download
   await expect(page.locator('#unsavedWarning')).toBeHidden();
   await expect(page.locator('#btnSaveChanges')).toBeDisabled();
   expect(dialogs).toEqual([]);
-  expect(await wouldWarn()).toBe(false);
+  expect(await wouldWarn()).toBe(true);
 });
 
 test('LAN-compatible IDs support CSV import, manual and multiline entry, and download without randomUUID', async ({ page }) => {
