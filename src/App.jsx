@@ -230,19 +230,22 @@ export default function App() {
       const result = await saveCSVSession(snapshot);
       if (snapshot.sessionId !== currentState.current.sessionId) return;
       if (result.method === 'download') {
-        dispatch({ type: 'downloadPending', transactions: snapshot.transactions, sessionId: snapshot.sessionId });
-      } else if (result.saved) {
-        dispatch({
-          type: 'save',
-          transactions: snapshot.transactions,
-          sessionId: snapshot.sessionId,
+        const confirmed = await confirmAction('Check that the updated CSV finished downloading before confirming.', {
+          title: 'Confirm CSV download',
+          acceptLabel: 'Confirm saved',
+          cancelLabel: 'Keep unsaved',
         });
-        setSaved(true);
-        clearTimeout(saveTimer.current);
-        saveTimer.current = setTimeout(() => setSaved(false), 3000);
-      }
+        if (!confirmed || snapshot.sessionId !== currentState.current.sessionId) return;
+      } else if (!result.saved) return;
+      dispatch({ type: 'save', transactions: snapshot.transactions, sessionId: snapshot.sessionId });
+      setSaved(true);
+      clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(() => setSaved(false), 3000);
+      if (result.method === 'native') showNotice('Changes were saved to your CSV.', { title: 'Changes saved' });
+      if (result.method === 'share') showNotice('Your updated CSV was shared.', { title: 'CSV shared' });
     } catch (error) {
-      showNotice(`Error saving file: ${error.message}`);
+      if (snapshot.sessionId === currentState.current.sessionId)
+        showNotice(`Error saving file: ${error.message}`);
     } finally {
       setSaving(false);
     }
@@ -525,12 +528,6 @@ export default function App() {
             You have unsaved changes.
             <span>Save Changes to keep them in your CSV.</span>
           </div>
-          {state.pendingDownload && <div id="downloadConfirmation" className="mb-3">
-            <div className="d-flex flex-wrap gap-2">
-              <button id="btnConfirmDownload" className="btn btn-primary" onClick={() => dispatch({ type: 'save', ...state.pendingDownload })}>Confirm saved</button>
-              <button className="btn btn-outline-secondary" onClick={() => dispatch({ type: 'downloadDismiss' })}>Keep unsaved</button>
-            </div>
-          </div>}
           <div
             id="inlineImportNotice"
             className={`alert alert-warning ${notice ? '' : 'd-none'}`}

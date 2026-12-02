@@ -1,12 +1,12 @@
 // The native dialog element supplies focus trapping, Escape and focus restoration.
-function showDialog(message, mode, initialValue = '') {
+function showDialog(message, mode, { initialValue = '', title, acceptLabel, cancelLabel } = {}) {
   return new Promise(resolve => {
     const dialog = document.createElement('dialog');
     dialog.className = 'read-only-dialog app-dialog';
     const form = document.createElement('form');
     form.method = 'dialog';
     const heading = document.createElement('h2');
-    heading.textContent = mode === 'prompt' ? 'New file' : mode === 'confirm' ? 'Confirm action' : 'Notice';
+    heading.textContent = title ?? (mode === 'prompt' ? 'New file' : mode === 'confirm' ? 'Confirm action' : 'Notice');
     dialog.setAttribute('aria-label', heading.textContent);
     const description = document.createElement('p');
     description.textContent = message;
@@ -24,14 +24,15 @@ function showDialog(message, mode, initialValue = '') {
       const cancel = document.createElement('button');
       cancel.type = 'button';
       cancel.className = 'btn btn-outline-secondary';
-      cancel.textContent = 'Cancel';
+      cancel.textContent = cancelLabel ?? 'Cancel';
+      cancel.autofocus = mode === 'confirm' && !!cancelLabel;
       cancel.onclick = () => dialog.close();
       actions.append(cancel);
     }
     const accept = document.createElement('button');
     accept.className = 'btn btn-primary';
     accept.value = 'accept';
-    accept.textContent = mode === 'prompt' ? 'Create' : mode === 'confirm' ? 'Confirm' : 'OK';
+    accept.textContent = acceptLabel ?? (mode === 'prompt' ? 'Create' : mode === 'confirm' ? 'Confirm' : 'OK');
     actions.append(accept);
     form.append(actions);
     dialog.append(form);
@@ -46,6 +47,6 @@ function showDialog(message, mode, initialValue = '') {
   });
 }
 
-export const showNotice = message => showDialog(message, 'alert');
-export const confirmAction = message => showDialog(message, 'confirm');
-export const requestFilename = (message, value) => showDialog(message, 'prompt', value);
+export const showNotice = (message, options) => showDialog(message, 'alert', options);
+export const confirmAction = (message, options) => showDialog(message, 'confirm', options);
+export const requestFilename = (message, initialValue) => showDialog(message, 'prompt', { initialValue });

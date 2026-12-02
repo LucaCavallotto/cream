@@ -261,7 +261,8 @@ test('unload warnings protect pending edits, but clean sessions and CSV download
   await page.locator('#btnSaveChanges').click();
   await (await download).path();
   await expect(page.locator('#unsavedWarning')).toBeVisible();
-  await page.locator('#btnConfirmDownload').click();
+  await page.getByRole('button', { name: 'Confirm saved', exact: true }).click();
+  await expect(page.locator('#unsavedWarning')).toBeHidden();
   await expect(page.locator('#btnSaveChanges')).toBeDisabled();
   expect(dialogs).toEqual([]);
   expect(await wouldWarn()).toBe(false);
@@ -286,7 +287,7 @@ test('LAN-compatible IDs support CSV import, manual and multiline entry, and dow
   await page.locator('#btnSaveChanges').click();
   await (await download).path();
   await expect(page.locator('#unsavedWarning')).toBeVisible();
-  await page.locator('#btnConfirmDownload').click();
+  await page.getByRole('button', { name: 'Confirm saved', exact: true }).click();
   await expect(page.locator('#btnSaveChanges')).toBeDisabled();
 });
 

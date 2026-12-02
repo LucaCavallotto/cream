@@ -178,8 +178,8 @@ Invalid dates, amounts, missing descriptions, malformed quoting or extra fields 
 
 **Save Transaction** updates the working dataset in memory. **Save Changes** persists it:
 
-- With a supported native file handle, cream writes to the selected file.
-- In other supported desktop contexts, it downloads an updated CSV. Keep the downloaded copy as your new version; the original file is not overwritten automatically. After checking that the download finished, choose **Confirm saved**. If it was cancelled or blocked, choose **Keep unsaved** and retry. Until confirmation, pending edits remain protected.
+- With a supported native file handle, cream writes to the selected file and shows a **Changes saved** notice.
+- In other supported desktop contexts, it downloads an updated CSV. Keep the downloaded copy as your new version; the original file is not overwritten automatically. After checking that the download finished, choose **Confirm saved** in the cream dialog. If it was cancelled or blocked, choose **Keep unsaved** and retry. Until confirmation, pending edits remain protected.
 
 Confirming a download acknowledges the exported snapshot; edits made afterwards still remain unsaved. The undo button restores the last successfully saved dataset. Closing an edited personal file, replacing it or refreshing the page asks before discarding pending changes. The refresh warning also covers unsaved fields in an open transaction editor; cancelling the editor discards that draft. The browser controls the wording of the refresh warning. Filters do not count as file edits. Demo edits stay in memory and are discarded when you close, replace or reload the sample dataset. A personal file named `demo.csv` works normally.
 

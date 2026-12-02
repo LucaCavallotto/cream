@@ -166,20 +166,6 @@ test('opening an existing file always resets to read only and desktop can explic
   assert.equal(state.hasUnsavedChanges, false);
 });
 
-test('download confirmation acknowledges only its snapshot and does not clear subsequent edits', () => {
-  const snapshot = edit(open());
-  let state = appReducer(snapshot, { type: 'downloadPending', transactions: snapshot.transactions, sessionId: snapshot.sessionId });
-  assert.equal(state.hasUnsavedChanges, true);
-  state = appReducer(state, { type: 'upsert', rows: [{ ...original, id: 'later' }] });
-  state = appReducer(state, { type: 'save', ...state.pendingDownload });
-  assert.equal(state.hasUnsavedChanges, true);
-  assert.equal(state.originalTransactions.length, 1);
-  assert.equal(state.pendingDownload, null);
-  const replaced = appReducer(state, { type: 'open', session: { fileName: 'next.csv', transactions: [] } });
-  assert.equal(replaced.pendingDownload, null);
-  assert.equal(appReducer(replaced, { type: 'downloadPending', transactions: [], sessionId: snapshot.sessionId }), replaced);
-});
-
 test('the built-in demo stays read only on protected devices', () => {
   const state = appReducer(createAppState(true, true), { type: 'open', editable: true, session: { fileName: 'demo.csv', isDemo: true, transactions: [original] } });
   assert.equal(state.viewOnlyMode, true);
@@ -197,7 +183,7 @@ test('the built-in demo stays read only on protected devices', () => {
   assert.equal(appReducer(personal, { type: 'viewOnly' }).viewOnlyMode, false);
 });
 
-test('an editable demo uses the normal mutations and rejects save and download results', () => {
+test('an editable demo uses the normal mutations and rejects save results', () => {
   const action = { type: 'open', session: { fileName: 'demo.csv', isDemo: true, transactions: [original] } };
   const state = appReducer(createAppState(true), action);
   assert.equal(state.viewOnlyMode, false);
@@ -207,7 +193,6 @@ test('an editable demo uses the normal mutations and rejects save and download r
   assert.equal(edited.hasUnsavedChanges, true);
   assert.deepEqual(appReducer(edited, { type: 'delete', ids: [original.id] }).transactions.map(t => t.id), ['temporary']);
   assert.equal(appReducer(edited, { type: 'save', transactions: edited.transactions }), edited);
-  assert.equal(appReducer(edited, { type: 'downloadPending', transactions: edited.transactions, sessionId: edited.sessionId }), edited);
   assert.deepEqual(appReducer(edited, { type: 'undo' }).transactions, [original]);
   const closed = appReducer(edited, { type: 'close' });
   assert.deepEqual(closed.transactions, []);
