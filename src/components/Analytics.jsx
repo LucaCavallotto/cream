@@ -1,14 +1,11 @@
 import NeedWantSummary from './NeedWantSummary.jsx';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AnalyticsChart from './AnalyticsChart.jsx';
-import { analyticsModel } from '../../assets/js/analyticsModel.js';
 import PeriodHighlights from './PeriodHighlights.jsx';
-import { isValidTransactionDate } from '../../assets/js/datasetHealth.js';
 import AnalyticsFilters from './AnalyticsFilters.jsx';
+import AnalyticsPeriodControls from './AnalyticsPeriodControls.jsx';
 import Money from './Money.jsx';
-import MonthlyBreakdown from './MonthlyBreakdown.jsx';
 import DatasetHealthCard from './DatasetHealthCard.jsx';
-import { analyticsMonthKey } from '../../assets/js/analyticsScope.js';
 
 function ChartCard({ type, model, active, theme, reducedMotion, onDrilldown }) {
   const title = type === 'pie' ? 'Expenses by Category' : 'Monthly Cash Flow Trend';
@@ -263,27 +260,17 @@ export default function Analytics({
   state,
   dispatch,
   onDrilldown,
-  onView,
+  model,
+  periodControls,
   health,
   onReviewHealth,
-  onReviewExclusions,
   active,
   theme,
   reducedMotion,
 }) {
   const reviewed = useRef(0);
-  const matrixLink = useRef(null);
-  const restoreLinkFocus = useRef(false);
-  const monthly = state.analyticsView === 'monthly';
-  const summaryActive = active && !monthly;
-  const { categories, subcategories, transactions } = state.analyticsExclusions;
-  useLayoutEffect(() => {
-    if (!summaryActive || !restoreLinkFocus.current) return;
-    restoreLinkFocus.current = false;
-    matrixLink.current?.focus({ preventScroll: true });
-  }, [summaryActive]);
   useEffect(() => {
-    if (!summaryActive || !reviewRequest || reviewed.current === reviewRequest) return;
+    if (!active || !reviewRequest || reviewed.current === reviewRequest) return;
     reviewed.current = reviewRequest;
     const ids = [];
     if (state.analyticsExclusions.categories.size || state.analyticsExclusions.subcategories.size) ids.push('analyticsExclusionsPanel');
@@ -292,30 +279,10 @@ export default function Analytics({
     const first = document.getElementById(ids[0]);
     first?.querySelector('summary')?.focus({ preventScroll: true });
     first?.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }, [summaryActive, reviewRequest, state.analyticsExclusions]);
-  const period = state.analyticsPeriod;
-  const setPeriod = value => dispatch({ type: 'analyticsPeriod', value });
-  const [month, setMonth] = useState('');
-  const months = useMemo(
-    () =>
-      [
-        ...new Set(
-          state.transactions
-            .filter(t => isValidTransactionDate(t.DateTime))
-            .map(t => analyticsMonthKey(new Date(t.DateTime))),
-        ),
-      ]
-        .sort()
-        .reverse(),
-    [state.transactions],
-  );
-  const selectedMonth = months.includes(month) ? month : months[0] || '';
-  const model = useMemo(
-    () => analyticsModel(state.transactions, state.analyticsExclusions, period, selectedMonth),
-    [state.transactions, state.analyticsExclusions, period, selectedMonth],
-  );
-  const openDrilldown = (scope) => onDrilldown({ ...scope, period, month: selectedMonth, now: model.now, label: `${scope.label} · ${model.periodLabel}` });
-  const summary = (
+  }, [active, reviewRequest, state.analyticsExclusions]);
+  const { period, month } = periodControls;
+  const openDrilldown = (scope) => onDrilldown({ ...scope, period, month, now: model.now, label: `${scope.label} · ${model.periodLabel}` });
+  return (
     <>
       <div className="page-heading">
         <div>
@@ -324,62 +291,7 @@ export default function Analytics({
         </div>
       </div>
       <div className="analytics-toolbar">
-        <div className="analytics-period-controls">
-          <label
-            htmlFor="analyticsTimePeriod"
-            className="form-label mb-0 text-nowrap fw-semibold small text-muted text-uppercase"
-          >
-            Time Period:
-          </label>
-          <select
-            id="analyticsTimePeriod"
-            className="form-select shadow-sm"
-            style={{ maxWidth: 200 }}
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-          >
-            {[
-              ['overall', 'Overall'],
-              ['current_month', 'Current Month'],
-              ['specific_month', 'Specific Month...'],
-              ['last_3_months', 'Last 3 Months'],
-              ['last_6_months', 'Last 6 Months'],
-              ['last_12_months', 'Last 12 Months'],
-            ].map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <div
-            id="monthSelectContainer"
-            className={period === 'specific_month' ? '' : 'd-none'}
-          >
-            <select
-              id="analyticsSpecificMonth"
-              aria-label="Specific month"
-              className="form-select shadow-sm"
-              style={{ maxWidth: 180 }}
-              value={selectedMonth}
-              onChange={(e) => setMonth(e.target.value)}
-            >
-              {months.map((value) => (
-                <option key={value} value={value}>
-                  {new Date(`${value}-01T12:00:00`).toLocaleString('en-GB', {
-                    month: 'long',
-                    year: 'numeric',
-                  })}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        <a ref={matrixLink} href="#category-breakdown" className="btn btn-link" onClick={event => {
-          event.preventDefault();
-          onView('monthly');
-        }}>
-          Category breakdown <i className="bi bi-arrow-right" aria-hidden="true" />
-        </a>
+        <AnalyticsPeriodControls {...periodControls} />
       </div>
       <AnalyticsFilters
         transactions={state.transactions}
@@ -401,20 +313,20 @@ export default function Analytics({
             id="metricDelta"
             className={model.net >= 0 ? 'positive' : 'negative'}
           >
-            <Money value={model.net} signed fit={summaryActive} />
+            <Money value={model.net} signed fit={active} />
           </h2>
         </div>
         <div className="analytics-in-out">
           <div>
             <span className="eyebrow">↙ MONEY IN</span>
             <h2 id="metricIncome" className="positive">
-              <Money value={model.income} fit={summaryActive} />
+              <Money value={model.income} fit={active} />
             </h2>
           </div>
           <div>
             <span className="eyebrow">↗ MONEY OUT</span>
             <h2 id="metricExpenses" className="negative">
-              <Money value={model.expenses} fit={summaryActive} />
+              <Money value={model.expenses} fit={active} />
             </h2>
           </div>
         </div>
@@ -423,7 +335,7 @@ export default function Analytics({
           <div>
             <span className="analytics-kpi-label">Current month</span>
             <div className="comparison-value">
-              <strong id="metricCurrentMonth"><Money value={model.current} fit={summaryActive} /></strong>
+              <strong id="metricCurrentMonth"><Money value={model.current} fit={active} /></strong>
               <span
                 id="metricComparisonPercent"
                 className={
@@ -437,16 +349,16 @@ export default function Analytics({
           </div>
           <div>
             <span className="analytics-kpi-label">Previous month</span>
-            <div className="comparison-value"><strong id="metricPrevMonth"><Money value={model.previous} fit={summaryActive} /></strong></div>
+            <div className="comparison-value"><strong id="metricPrevMonth"><Money value={model.previous} fit={active} /></strong></div>
           </div>
         </div>
       </div>
-      <PeriodHighlights active={summaryActive} model={model} onDrilldown={openDrilldown} />
+      <PeriodHighlights active={active} model={model} onDrilldown={openDrilldown} />
       <div className="analytics-charts">
         <ChartCard
           type="line"
           model={model}
-          active={summaryActive}
+          active={active}
           theme={theme}
           reducedMotion={reducedMotion}
           onDrilldown={onDrilldown}
@@ -455,7 +367,7 @@ export default function Analytics({
         <ChartCard
           type="pie"
           model={model}
-          active={summaryActive}
+          active={active}
           theme={theme}
           reducedMotion={reducedMotion}
         />
@@ -478,20 +390,6 @@ export default function Analytics({
           onDrilldown={openDrilldown}
         />
       </div>
-    </>
-  );
-  return (
-    <>
-      {monthly && (
-        <MonthlyBreakdown model={model} selectedMonth={selectedMonth} datasetMonths={months} active={active} onDrilldown={onDrilldown}
-          hasExclusions={Boolean(categories.size || subcategories.size || transactions.size)}
-          onReviewExclusions={onReviewExclusions}
-          onBack={() => {
-            restoreLinkFocus.current = true;
-            onView('summary');
-          }} />
-      )}
-      <div hidden={monthly}>{summary}</div>
     </>
   );
 }

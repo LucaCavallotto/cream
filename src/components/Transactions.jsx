@@ -38,7 +38,8 @@ export default function Transactions({
   tags,
   onEdit,
   onDelete,
-  onTab,
+  onBack,
+  returnTab,
 }) {
   const [bulkCategory, setBulkCategory] = useState(''),
     [bulkSubcategory, setBulkSubcategory] = useState(''),
@@ -101,12 +102,10 @@ export default function Transactions({
     <>
       <button
         id="btnBackToAnalytics"
-        className={`btn btn-outline-secondary mb-3 ${state.analyticsReturnContext ? '' : 'd-none'}`}
-        onClick={() => onTab(state.analyticsReturnContext?.returnTab, state.analyticsReturnContext?.returnView)}
+        className={`btn btn-outline-secondary mb-3 ${returnTab ? '' : 'd-none'}`}
+        onClick={onBack}
       >
-        <i className="bi bi-arrow-left" aria-hidden="true" /> Back to {state.analyticsReturnContext?.returnView === 'monthly'
-          ? 'Category breakdown'
-          : state.analyticsReturnContext?.returnTab}
+        <i className="bi bi-arrow-left" aria-hidden="true" /> Back to {returnTab}
       </button>
       <div className="page-heading">
         <div>

@@ -16,3 +16,7 @@ export function isReadOnlyDevice(navigator, document = {}) {
   return isSmartphone(navigator) || isIPad(navigator) ||
     (navigator.userAgent?.includes('Mac') && 'ontouchend' in document);
 }
+
+export function isMobileDevice(navigator, document) {
+  return isReadOnlyDevice(navigator, document) || /Android|Tablet/i.test(navigator.userAgent ?? '');
+}

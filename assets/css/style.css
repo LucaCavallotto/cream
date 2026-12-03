@@ -2308,7 +2308,6 @@ button.cream-wordmark:hover { color: var(--green); }
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .workspace-tab .workspace-tab-label-prefix { display: none; }
   .workspace-tab > i {
     font-size: 17px;
   }
@@ -3131,19 +3130,14 @@ body {
   .net-details > div > span { font-size: 13px; }
 }
 
-/* Let long navigation labels wrap before their count can cross the sidebar. */
 @media (min-width: 992px) {
   .workspace-tab {
     display: grid;
-    grid-template-columns: 17px minmax(0, 1fr) auto;
+    grid-template-columns: 17px minmax(0, 1fr);
     column-gap: 8px;
     min-width: 0;
   }
-  .workspace-tab > span:not(.health-nav-count) {
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
+  .workspace-tab:has(.health-nav-count) { grid-template-columns: 17px minmax(0, 1fr) auto; }
   .workspace-tab .health-nav-count {
     margin-left: 0;
     justify-self: end;
@@ -3656,7 +3650,7 @@ body {
 }
 .workspace-content-monthly > :not(.tab-content) { flex-shrink: 0; }
 .workspace-content-monthly > .tab-content,
-.workspace-content-monthly #analytics-tab-pane.active,
+.workspace-content-monthly #breakdown-tab-pane.active,
 .monthly-breakdown {
   display: flex;
   flex-direction: column;
@@ -3674,11 +3668,12 @@ body {
   align-items: center;
   gap: 8px 12px;
 }
-.monthly-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.monthly-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-width: 0; }
 .monthly-title h1 { margin: 0; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
-.monthly-title .page-description { font-size: 13px; }
-.monthly-back { width: 36px; height: 36px; flex: 0 0 auto; }
-.monthly-review { padding: 0; border: 0; font-size: inherit; vertical-align: baseline; }
+.monthly-period { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.monthly-period .analytics-period-controls { justify-content: flex-start; flex-wrap: wrap; }
+.monthly-period .form-select { width: auto; }
+.monthly-review { padding: 0; border: 0; font-size: 14px; }
 .monthly-actions, .monthly-controls { display: flex; flex-wrap: wrap; gap: 4px; }
 .monthly-actions { gap: 6px 12px; }
 .monthly-controls .btn { padding: 5px 10px; font-size: 14px; }
@@ -3777,6 +3772,5 @@ body {
 .monthly-band { display: inline-flex; align-items: center; gap: 6px; }
 .monthly-band i { width: 12px; height: 12px; border-radius: 3px; }
 @media (pointer: coarse), (max-width: 767.98px) {
-  .monthly-back, .monthly-controls .btn, .monthly-breakdown-table button { min-height: 44px; }
-  .monthly-back { width: 44px; }
+  .monthly-controls .btn, .monthly-breakdown-table button { min-height: 44px; }
 }

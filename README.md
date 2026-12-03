@@ -47,7 +47,7 @@ npm run preview
 
 Use **Create a new file** to start from scratch, or **Open an existing file** to continue with a CSV. Choose **Take a look around** directly below the cards to explore with a sample dataset.
 
-The demo contains 14 months of fictional transactions. Try **Category breakdown** to compare recurring rent, one-off repairs and a fully refunded purchase. Search for `#rome-weekend` to see a trip across categories, try excluding **Investments** in Analytics, or open **Dataset Health** to inspect intentionally incomplete records and a possible duplicate classification.
+The demo contains 14 months of fictional transactions. Try **Categories** in the desktop sidebar to compare recurring rent, one-off repairs and a fully refunded purchase. Search for `#rome-weekend` to see a trip across categories, try excluding **Investments** in Analytics, or open **Dataset Health** to inspect intentionally incomplete records and a possible duplicate classification.
 
 | Action | What happens |
 | --- | --- |
@@ -68,6 +68,7 @@ Use the desktop sidebar or smartphone bottom navigation to switch sections. Keyb
 | **Overview** | See all-time included net flow, income, expenses, this month's spending, recent activity and dataset health. Net flow is income minus expenses, not a bank-account balance. |
 | **Transactions** | Search descriptions, amounts, classifications, tags and notes; sort records; filter by category, parent-qualified subcategory, income/expense/zero amounts and inclusive local date bounds. On desktop, unlock the file to edit or use bulk actions. |
 | **Analytics** | Choose a period and explore cash flow, spending, income and tags. Expand **Exclude categories** for category/subcategory rules or **Exclude transactions** for individual records. |
+| **Categories** | Compare monthly category and subcategory totals from the desktop sidebar. Shares the period and exclusions with Analytics. |
 | **Dataset Health** | See how many issues affect how many transactions. Open an affected record to inspect it or, when unlocked, correct it. Expand “What gets checked?” for the checks and the custom classifications found in your file. |
 
 Use the category legend below the expenses pie chart to hide or show individual slices. This changes the chart only; use analytics exclusions to change which transactions contribute to totals.
@@ -86,9 +87,7 @@ In **Tags Breakdown**, tags are ordered by signed net balance, from the largest 
 
 The magnifying glasses in breakdowns open the exact category/subcategory or tag, matching the source period, amount sign and exclusions. **Monthly Cash Flow Trend** follows **Time Period** at the top of Analytics. On a smartphone, tap a month in either cash flow chart to see its income and expenses in a tooltip. On a computer, hover to see the amounts or click to open the month's transactions within the chart's period and exclusions. **Back to Analytics** restores the analysis and the previous ledger search, sorting and filters. The selected category, subcategory, tag, type and date range appear in **Transaction filters**, where you can adjust them. **Clear** also removes the analytics exclusions from this ledger view.
 
-Open **Category breakdown** beside **Time Period** to see totals by category and month. **Overall**, the default, shows all months present in the file. Other periods limit the matrix to the selected range. Analytics exclusions apply to the totals. On desktop and tablet, the matrix fills the workspace and keeps the category labels, month headings, top totals and right-hand **Total** column visible during scrolling. Expand individual categories or use **Expand all** and **Collapse all** to show or hide all subcategories at once. The view opens in **Net**. Switch to **Spending** or **Income** to see only outflows or inflows. Fixed euro bands make the red and green heatmap comparable across months. A dash means no matching transactions, while a zero balance can contain offsetting entries. Click or tap a month or period total to inspect its transactions. **Back to Category breakdown** restores the expanded rows and table position.
-
-On phones and in windows narrower than 640 px, **Category breakdown** asks you to use a desktop computer or tablet with a wider screen.
+Open **Categories** under **Analytics** in the desktop sidebar to see the category breakdown. The tab is available on computers when the window is at least 768 px wide. Changing **Time Period** or the specific month in either section updates both. **Overall**, the default, shows all months present in the file. Analytics exclusions apply to the matrix. The category labels, month headings, top totals and right-hand **Total** column stay visible during scrolling. Expand individual categories or use **Expand all** and **Collapse all** to show or hide subcategories. The view opens in **Net**. Switch to **Spending** or **Income** to see outflows or inflows. Fixed euro bands make the red and green heatmap comparable across months. A dash means no matching transactions, while a zero balance can contain offsetting entries. Click a month or period total to inspect its transactions. **Back to Category breakdown** restores the expanded rows and table position.
 
 Each breakdown shows up to eight rows initially. Use **Show More** to see the rest of that list.
 

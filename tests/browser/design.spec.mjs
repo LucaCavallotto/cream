@@ -38,8 +38,7 @@ test('cream opens the bundled demo in Overview and the shortcuts reach real data
   await expect(
     page.locator('#transactionsTbody .mobile-row-click'),
   ).toHaveCount(136);
-  await tab(page, 'Analytics');
-  await page.getByRole('link', { name: 'Category breakdown' }).click();
+  await tab(page, 'Categories');
   await page.getByRole('button', { name: 'Food & Dining', exact: true }).click();
   await page.getByRole('button', { name: /Food & Dining → Pizza, Sept? 2026/ }).click();
   await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(1);
@@ -435,6 +434,16 @@ test('Dataset Health count stays inside narrow desktop navigation without clippi
       expect(badgeBox.y + badgeBox.height).toBeLessThanOrEqual(box.y + box.height);
     }
     if (width >= 992) {
+      const labels = await page.locator('#appTabs .workspace-tab > span:not(.health-nav-count)').evaluateAll(elements => elements.map(element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return { text: element.textContent, lines: range.getClientRects().length, fits: element.scrollWidth <= element.clientWidth };
+      }));
+      expect(labels.map(({ text }) => text)).toEqual(['Overview', 'Transactions', 'Analytics', 'Categories', 'Health']);
+      for (const { text, lines, fits } of labels) {
+        expect(lines, `${text} lines at ${width}px`).toBe(1);
+        expect(fits, `${text} fits at ${width}px`).toBe(true);
+      }
       const label = page.locator('#cleanup-tab > span:not(.health-nav-count)');
       await expect(label).toBeVisible();
       expect(await label.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
@@ -588,6 +597,11 @@ test('the editable demo banner places the action alongside the message and stack
   const action = notice.getByRole('button', { name: 'Try adding a transaction' });
   await expect(action).toBeVisible();
   await expect(notice).toHaveCSS('flex-direction', 'row');
+  await tab(page, 'Categories');
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Category breakdown' })).toBeVisible();
+  await tab(page, 'Analytics');
+  await expect(notice).toBeVisible();
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme });
     await page.setViewportSize({ width: 520, height: 900 });

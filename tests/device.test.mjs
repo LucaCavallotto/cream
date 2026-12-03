@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isReadOnlyDevice, isSmartphone } from '../assets/js/device.js';
+import { isMobileDevice, isReadOnlyDevice, isSmartphone } from '../assets/js/device.js';
 import { appReducer, createAppState } from '../assets/js/appState.js';
 test('smartphones and iPad are read only while desktop browsers and Android tablets stay editable', () => {
   for (const userAgent of ['Mozilla iPhone Mobile Safari', 'Mozilla Android 14 Mobile Chrome', 'Windows Phone IEMobile']) assert(isReadOnlyDevice({ userAgent }));
@@ -28,4 +28,11 @@ test('smartphone detection distinguishes Android and Apple tablets from phones',
   assert(!isSmartphone({ platform: 'iPad', userAgentData: { mobile: true } }));
   assert(!isSmartphone({ userAgent: 'Android 14 Tablet Chrome', userAgentData: { mobile: true } }));
   assert(!isSmartphone({ userAgent: 'Macintosh Safari', platform: 'MacIntel' }));
+});
+
+test('desktop-only views exclude Android tablets without preventing CSV editing', () => {
+  assert(isMobileDevice({ userAgent: 'Android 14 Tablet Chrome' }));
+  assert(isMobileDevice({ userAgent: 'Macintosh Safari' }, { ontouchend: null }));
+  assert(isMobileDevice({ userAgent: 'iPhone Mobile Safari' }));
+  assert(!isMobileDevice({ userAgent: 'Macintosh Safari' }, {}));
 });

@@ -23,7 +23,7 @@ function drilldownFilters(scope) {
   return filters;
 }
 
-export function beginAnalyticsDrilldown(state, filter, searchText, scrollY, returnTab = 'Analytics', returnView) {
+export function beginAnalyticsDrilldown(state, filter, searchText, scrollY, returnTab = 'Analytics') {
   // Keep the original ledger context while returning to the view that opened the drilldown.
   state.analyticsReturnContext ??= {
     searchQuery: state.searchQuery,
@@ -31,11 +31,10 @@ export function beginAnalyticsDrilldown(state, filter, searchText, scrollY, retu
     sort: { ...state.sort },
     scrollY,
     returnTab,
-    returnView,
   };
   const context = state.analyticsReturnContext;
-  if (context.returnTab !== returnTab || context.returnView !== returnView) {
-    state.analyticsReturnContext = { ...context, scrollY, returnTab, returnView };
+  if (context.returnTab !== returnTab) {
+    state.analyticsReturnContext = { ...context, scrollY, returnTab };
   }
   if (state.transactionFilters) {
     state.analyticsReturnContext.transactionFilters ??= {

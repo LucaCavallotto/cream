@@ -1,6 +1,6 @@
 import { chooseSaveAction, confirmAction, requestFilename, showNotice } from './components/appDialog.js';
 import { flushSync } from 'react-dom';
-import { isReadOnlyDevice, isSmartphone } from '../assets/js/device.js';
+import { isMobileDevice, isReadOnlyDevice, isSmartphone } from '../assets/js/device.js';
 import CreamWordmark from './components/CreamWordmark.jsx';
 import {
   lazy,
@@ -29,18 +29,24 @@ import Landing from './components/Landing.jsx';
 import Overview from './components/Overview.jsx';
 import Ticker from './components/Ticker.jsx';
 import ExclusionsNotice from './components/ExclusionsNotice.jsx';
+import AnalyticsPeriodControls from './components/AnalyticsPeriodControls.jsx';
 import useMediaQuery from './hooks/useMediaQuery.js';
 import useChromeOffset from './hooks/useChromeOffset.js';
 import { overviewModel } from '../assets/js/presentation.js';
-import { analyzeDataset } from '../assets/js/datasetHealth.js';
+import { analyzeDataset, isValidTransactionDate } from '../assets/js/datasetHealth.js';
+import { analyticsModel } from '../assets/js/analyticsModel.js';
+import { analyticsMonthKey } from '../assets/js/analyticsScope.js';
 
 const Analytics = lazy(() => import('./components/Analytics.jsx'));
+const MonthlyBreakdown = lazy(() => import('./components/MonthlyBreakdown.jsx'));
 
+const breakdownTab = 'Category breakdown';
 const tabs = [
-  ['Overview', 'overview'],
-  ['Transactions', 'list'],
-  ['Analytics', 'analytics'],
-  ['Dataset Health', 'cleanup'],
+  ['Overview', 'overview', 'bi-grid-1x2'],
+  ['Transactions', 'list', 'bi-list-ul'],
+  ['Analytics', 'analytics', 'bi-graph-up'],
+  [breakdownTab, 'breakdown', 'bi-table', 'Categories'],
+  ['Dataset Health', 'cleanup', 'bi-shield-check', 'Health'],
 ];
 
 export default function App() {
@@ -66,6 +72,18 @@ export default function App() {
     : 'light';
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const mobileNavigation = useMediaQuery('(max-width: 767.98px)');
+  const desktopDevice = !isMobileDevice(navigator, document);
+  const breakdownAvailable = desktopDevice && !mobileNavigation;
+  const visibleTabs = breakdownAvailable ? tabs : tabs.filter(([name]) => name !== breakdownTab);
+  const datasetMonths = useMemo(() => [...new Set(state.transactions
+    .filter(transaction => isValidTransactionDate(transaction.DateTime))
+    .map(transaction => analyticsMonthKey(new Date(transaction.DateTime))))].sort().reverse(), [state.transactions]);
+  const selectedMonth = datasetMonths.includes(state.analyticsMonth) ? state.analyticsMonth : datasetMonths[0] || '';
+  const analytics = useMemo(
+    () => analyticsModel(state.transactions, state.analyticsExclusions, state.analyticsPeriod, selectedMonth),
+    [state.transactions, state.analyticsExclusions, state.analyticsPeriod, selectedMonth],
+  );
+  const periodControls = { period: state.analyticsPeriod, month: selectedMonth, months: datasetMonths, dispatch };
   const model = useMemo(
     () => overviewModel(state.transactions, state.analyticsExclusions),
     [state.transactions, state.analyticsExclusions],
@@ -269,18 +287,20 @@ export default function App() {
     dispatch({ type: 'delete', ids });
     closeModal();
   }
-  function changeTab(tab, analyticsView = 'summary') {
+  function changeTab(tab) {
     const context = state.analyticsReturnContext;
-    const returning = tab === context?.returnTab && (tab !== 'Analytics' || analyticsView === (context.returnView ?? 'summary'));
-    pendingScroll.current = returning ? context.scrollY : 0;
-    dispatch({ type: 'tab', tab, analyticsView });
+    const destination = tab === breakdownTab && !breakdownAvailable ? 'Analytics' : tab;
+    pendingScroll.current = destination === context?.returnTab ? context.scrollY : 0;
+    dispatch({ type: 'tab', tab: destination, returnTab: tab });
   }
+  useLayoutEffect(() => {
+    if (breakdownAvailable || state.tab !== breakdownTab) return;
+    pendingScroll.current = 0;
+    dispatch({ type: 'tab', tab: 'Analytics' });
+  }, [breakdownAvailable, state.tab]);
   function openDrilldown(filter) {
     pendingScroll.current = 0;
-    dispatch({
-      type: 'drilldown', filter, scrollY: window.scrollY, returnTab: state.tab,
-      returnView: state.tab === 'Analytics' ? state.analyticsView : undefined,
-    });
+    dispatch({ type: 'drilldown', filter, scrollY: window.scrollY, returnTab: state.tab });
   }
   function commit(rows, id, warnings) {
     if (viewOnly) return;
@@ -373,7 +393,8 @@ export default function App() {
     setModal({ transaction, returnFocus });
   }
   const loaded = !!state.fileName;
-  const monthlyBreakdownActive = state.tab === 'Analytics' && state.analyticsView === 'monthly';
+  const monthlyBreakdownActive = breakdownAvailable && state.tab === breakdownTab;
+  const ledgerReturnTab = state.analyticsReturnContext?.returnTab;
   return (
     <>
       <a className="skip-link" href={loaded ? '#appView' : '#landingView'}>
@@ -532,7 +553,7 @@ export default function App() {
               aria-label="Workspace sections"
               aria-orientation={mobileNavigation ? 'horizontal' : 'vertical'}
             >
-              {tabs.map(([name, id], index) => (
+              {visibleTabs.map(([name, id, icon, label = name], index) => (
                 <button
                   key={id}
                   id={`${id}-tab`}
@@ -541,7 +562,7 @@ export default function App() {
                   role="tab"
                   aria-controls={`${id}-tab-pane`}
                   aria-selected={state.tab === name}
-                  aria-label={name}
+                  aria-label={name === breakdownTab ? label : name}
                   title={name}
                   tabIndex={state.tab === name ? 0 : -1}
                   onClick={() => changeTab(name)}
@@ -557,19 +578,17 @@ export default function App() {
                       event.key === 'Home'
                         ? 0
                         : event.key === 'End'
-                          ? tabs.length - 1
-                          : (index + step + tabs.length) % tabs.length;
-                    changeTab(tabs[next][0]);
-                    document.getElementById(`${tabs[next][1]}-tab`).focus();
+                          ? visibleTabs.length - 1
+                          : (index + step + visibleTabs.length) % visibleTabs.length;
+                    changeTab(visibleTabs[next][0]);
+                    document.getElementById(`${visibleTabs[next][1]}-tab`).focus();
                   }}
                 >
                   <i
-                    className={`bi ${['bi-grid-1x2', 'bi-list-ul', 'bi-graph-up', 'bi-shield-check'][index]}`}
+                    className={`bi ${icon}`}
                     aria-hidden="true"
                   />
-                  <span>{name === 'Dataset Health'
-                    ? <><span className="workspace-tab-label-prefix">Dataset </span>Health</>
-                    : name}</span>
+                  <span>{label}</span>
                   {name === 'Dataset Health' && health.dirty.length > 0 && (
                     <span className="health-nav-count" aria-hidden="true">
                       {health.dirty.length}
@@ -581,7 +600,7 @@ export default function App() {
           </div>
         </aside>
         <main id="appView" className={`workspace-content${monthlyBreakdownActive ? ' workspace-content-monthly' : ''}`} tabIndex={-1}>
-          {state.isDemo && (
+          {state.isDemo && !monthlyBreakdownActive && (
             <section id="demoNotice" className={`demo-notice ${viewOnly ? '' : 'demo-notice-editable'}`} aria-label="Demo session">
               <p role="status">
                 <i className="bi bi-info-circle" aria-hidden="true" />
@@ -616,7 +635,7 @@ export default function App() {
               id="appTabsContent"
               key={state.sessionId}
             >
-              {tabs.map(([name, id]) => (
+              {(desktopDevice ? tabs : visibleTabs).map(([name, id]) => (
                 <div
                   key={id}
                   className={`tab-pane ${state.tab === name ? 'show active' : ''}`}
@@ -625,7 +644,7 @@ export default function App() {
                   aria-labelledby={`${id}-tab`}
                   tabIndex="0"
                 >
-                  {(name === 'Overview' || (name === 'Analytics' && !monthlyBreakdownActive)) &&
+                  {(name === 'Overview' || name === 'Analytics') &&
                     <ExclusionsNotice exclusions={state.analyticsExclusions} onReview={reviewExclusions} />}
                   {name === 'Overview' ? (
                     <Overview
@@ -651,7 +670,8 @@ export default function App() {
                       tags={tags}
                       onEdit={openModal}
                       onDelete={remove}
-                      onTab={changeTab}
+                      onBack={() => changeTab(ledgerReturnTab)}
+                      returnTab={ledgerReturnTab === breakdownTab && !breakdownAvailable ? 'Analytics' : ledgerReturnTab}
                     />
                   ) : name === 'Analytics' ? (
                     <Suspense
@@ -665,11 +685,18 @@ export default function App() {
                         theme={theme}
                         reducedMotion={reducedMotion}
                         onDrilldown={openDrilldown}
-                        onView={view => changeTab('Analytics', view)}
+                        model={analytics}
+                        periodControls={periodControls}
                         health={health}
                         onReviewHealth={() => changeTab('Dataset Health')}
-                        onReviewExclusions={reviewExclusions}
                       />
+                    </Suspense>
+                  ) : name === breakdownTab ? (
+                    <Suspense fallback={<p role="status">Loading category breakdown…</p>}>
+                      <MonthlyBreakdown model={analytics} selectedMonth={selectedMonth} datasetMonths={datasetMonths}
+                        active={monthlyBreakdownActive} onDrilldown={openDrilldown}
+                        hasExclusions={Object.values(state.analyticsExclusions).some(values => values.size > 0)}
+                        onReviewExclusions={reviewExclusions} periodControls={<AnalyticsPeriodControls {...periodControls} matrix />} />
                     </Suspense>
                   ) : (
                     <DatasetHealth

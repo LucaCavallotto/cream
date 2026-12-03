@@ -12,14 +12,18 @@ const csv = () => Papa.unparse({ fields: headers, data: records.map(record => he
 const filename = 'A deliberately long personal finance filename for portrait and landscape review.csv';
 const protectedDevice = info => info.project.name === 'tablet-ipad';
 
-test('category breakdown stays available on tablets', async ({ page }) => {
+test('category breakdown stays out of tablet navigation in both orientations', async ({ page }) => {
   await launch(page);
   await openRawCSV(page, csv(), filename, { editable: false });
   await tab(page, 'Analytics');
-  await page.getByRole('link', { name: 'Category breakdown' }).tap();
-  await expect(page.getByRole('table', { name: 'Totals by category, subcategory and month' })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Total', exact: true })).toBeInViewport();
-  await expect(page.getByRole('tab', { name: 'Analytics', exact: true })).toHaveAttribute('aria-selected', 'true');
+  const { width, height } = page.viewportSize();
+  for (const viewport of [{ width, height }, { width: height, height: width }]) {
+    await page.setViewportSize(viewport);
+    await expect(page.getByRole('tab')).toHaveCount(4);
+    await expect(page.getByRole('tab', { name: 'Categories' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Category breakdown' })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Analytics', exact: true })).toHaveAttribute('aria-selected', 'true');
+  }
 });
 
 test('tablet sections preserve layout and navigation in both orientations and themes', async ({ page }, info) => {

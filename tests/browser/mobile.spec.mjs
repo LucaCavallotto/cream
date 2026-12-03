@@ -1,20 +1,21 @@
 import { test, expect, launch, openRows, openRawCSV, row, tab, expectHeaderGaps } from './fixtures.mjs';
 
-test('category breakdown explains the screen limit on phones in either orientation', async ({ page }) => {
+test('category breakdown stays out of phone navigation in either orientation', async ({ page }) => {
   await launch(page);
   await openRows(page, [row('Coffee')]);
   await tab(page, 'Analytics');
-  await page.getByRole('link', { name: 'Category breakdown' }).tap();
   for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(viewport);
-    const breakdown = page.getByRole('region', { name: 'Category breakdown', exact: true });
-    await expect(breakdown.getByRole('alert')).toHaveText('Your screen is too small to display the category breakdown. Please use a desktop computer or tablet.');
-    await expect(breakdown.getByRole('table')).toHaveCount(0);
-    await expect(page.getByRole('tab', { name: 'Analytics' })).toBeInViewport();
+    await expect(page.getByRole('tab')).toHaveCount(4);
+    await expect(page.getByRole('tab', { name: 'Categories' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Category breakdown' })).toHaveCount(0);
+    const analytics = page.getByRole('tab', { name: 'Analytics' });
+    await expect(analytics).toBeInViewport();
+    await analytics.press('ArrowDown');
+    await expect(page.getByRole('tab', { name: 'Dataset Health' })).toBeFocused();
+    await analytics.tap();
     await expect(page.getByRole('button', { name: 'Refresh page' })).toHaveCount(0);
   }
-  await page.getByRole('button', { name: 'Back to Analytics' }).tap();
-  await expect(page.getByRole('link', { name: 'Category breakdown' })).toBeFocused();
 });
 
 test('mobile layout inspects transactions and health records without allowing edits', async ({

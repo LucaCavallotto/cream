@@ -57,10 +57,9 @@ test('structured drilldown distinguishes Other parents, signs, tags, period and 
 test('opening a drilldown from another view updates the return location and retains the original ledger search', () => {
   const state = { searchQuery: 'coffee', sort: { column: 'Date', direction: 'desc' } };
   beginAnalyticsDrilldown(state, 'Bar', 'Coffee', 50, 'Overview');
-  beginAnalyticsDrilldown(state, 'Rent', 'Bar', 200, 'Analytics', 'monthly');
+  beginAnalyticsDrilldown(state, 'Rent', 'Bar', 200, 'Category breakdown');
   const context = finishAnalyticsDrilldown(state);
-  assert.equal(context.returnTab, 'Analytics');
-  assert.equal(context.returnView, 'monthly');
+  assert.equal(context.returnTab, 'Category breakdown');
   assert.equal(context.scrollY, 200);
   assert.equal(state.searchQuery, 'coffee');
 });
