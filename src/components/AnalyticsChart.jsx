@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Chart from 'chart.js/auto';
 import { getRelativePosition } from 'chart.js/helpers';
 import { chartConfig } from '../../assets/js/analyticsModel.js';
+import { isSmartphone } from '../../assets/js/device.js';
 
 // Shared rendering and lifecycle for Overview and Analytics.
 export default function AnalyticsChart({ type, model, active, theme, reducedMotion, id, onDrilldown }) {
@@ -34,7 +35,7 @@ export default function AnalyticsChart({ type, model, active, theme, reducedMoti
   };
   return <><div className={`shared-chart chart-${type}`} style={{ aspectRatio: type === 'pie' ? '2 / 1' : undefined, position: 'relative' }}>
     <canvas ref={canvas} id={id} style={{ position: 'absolute', inset: 0 }} role="img"
-      onClick={onDrilldown ? openMonth : undefined}
+      onClick={onDrilldown && !isSmartphone(navigator) ? openMonth : undefined}
       aria-label={type === 'pie' ? `Expenses by category: ${model.pie.map(([name]) => name).join(', ')}` : `Monthly cash flow: ${model.monthly.map(m => m.label).join(', ')}`} />
   </div>
     {type === 'pie' && <ul className="chart-category-legend" aria-label="Expense categories">

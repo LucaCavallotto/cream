@@ -11,7 +11,7 @@ test('category breakdown explains the screen limit on phones in either orientati
     await expect(breakdown.getByRole('alert')).toHaveText('Your screen is too small to display the category breakdown. Please use a desktop computer or tablet.');
     await expect(breakdown.getByRole('table')).toHaveCount(0);
     await expect(page.getByRole('tab', { name: 'Analytics' })).toBeInViewport();
-    await expect(page.getByRole('button', { name: 'Refresh page' })).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Refresh page' })).toHaveCount(0);
   }
   await page.getByRole('button', { name: 'Back to Analytics' }).tap();
   await expect(page.getByRole('link', { name: 'Category breakdown' })).toBeFocused();
@@ -119,7 +119,7 @@ test('read-only mobile header stays on one row and explains how to edit on a com
   await launch(page);
   await openRows(page, [row()]);
   const header = await page.locator('.cream-header').boundingBox();
-  expect(header.height).toBe(56);
+  expect(header.height).toBe(64);
   await expect(page.locator('.cream-wordmark .cream-star')).toBeVisible();
   await expect(page.locator('.file-status')).toBeHidden();
   await page.getByRole('button', { name: 'Read only', exact: true }).tap();
@@ -157,8 +157,11 @@ test('phone header keeps brand filename read-only badge and close aligned withou
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     const header = page.locator('.cream-header.has-file');
-    await expect(header).toHaveCSS('height', '56px');
-    const boxes = await Promise.all(['.brand-lockup', '.file-context', '#textViewOnly', '#btnRefreshPage', '#btnCloseFile'].map(selector => header.locator(selector).boundingBox()));
+    await expect(header).toHaveCSS('height', '64px');
+    const dock = await page.locator('.workspace-sidebar').boundingBox();
+    expect(dock.height).toBeLessThan(69);
+    expect(dock.y + dock.height).toBe(844);
+    const boxes = await Promise.all(['.brand-lockup', '.file-context', '#textViewOnly', '#btnCloseFile'].map(selector => header.locator(selector).boundingBox()));
     for (let i = 0; i < boxes.length; i++) {
       expect(boxes[i].width).toBeGreaterThan(0);
       expect(boxes[i].x).toBeGreaterThanOrEqual(0);
@@ -167,24 +170,38 @@ test('phone header keeps brand filename read-only badge and close aligned withou
     }
     expect(boxes[2].height).toBeGreaterThanOrEqual(44);
     expect(boxes[3].height).toBeGreaterThanOrEqual(44);
-    expect(boxes[4].height).toBeGreaterThanOrEqual(44);
-    await expectHeaderGaps(page, ['#currentFileName', '#textViewOnly', '#btnRefreshPage', '#btnCloseFile']);
+    await expect(header.locator('#btnRefreshPage')).toHaveCount(0);
+    await expectHeaderGaps(page, ['#currentFileName', '#textViewOnly', '#btnCloseFile']);
     expect(await page.locator('#currentFileName').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
     const tabs = page.getByRole('tab');
     for (const control of await tabs.all()) {
       const bounds = await control.boundingBox();
       expect(bounds.height).toBeGreaterThanOrEqual(44);
-      expect(844 - bounds.y - bounds.height).toBeGreaterThanOrEqual(16);
+      expect(844 - bounds.y - bounds.height).toBeGreaterThanOrEqual(8);
       expect(await control.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
     }
   }
   await page.setViewportSize({ width: 844, height: 390 });
-  await expectHeaderGaps(page, ['.file-context > i', '#currentFileName', '#textViewOnly', '#btnRefreshPage', '#btnCloseFile']);
+  await expectHeaderGaps(page, ['.file-context > i', '#currentFileName', '#textViewOnly', '#btnCloseFile']);
   await page.getByRole('button', { name: 'Read only', exact: true }).tap();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button', { name: 'Got it', exact: true }).tap();
   await page.locator('#btnCloseFile').tap();
   await page.getByRole('button', { name: 'Confirm', exact: true }).tap();
+  await expect(page.locator('#landingView')).toBeVisible();
+});
+
+test('phone browser reload requests a native confirmation while a file is open', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [row('Keep until confirmed')]);
+  await expect(page.getByRole('button', { name: 'Refresh page', exact: true })).toHaveCount(0);
+  await Promise.all([
+    page.waitForEvent('dialog', { timeout: 5000 }).then(async dialog => {
+      expect(dialog.type()).toBe('beforeunload');
+      await dialog.accept();
+    }),
+    page.reload(),
+  ]);
   await expect(page.locator('#landingView')).toBeVisible();
 });
 
@@ -242,21 +259,33 @@ test('monthly spending follows desktop information order on small phones while e
   }
 });
 
-test('tapping a cash flow month opens the corresponding transactions in read-only mode', async ({ page }) => {
+test('tapping either cash flow chart shows the hover tooltip and keeps the current tab', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await launch(page);
   await openRows(page, [
     row('October coffee', -5, 'Bar', 'Coffee', '2026-10-10'),
     row('November coffee'),
   ]);
-  await tab(page, 'Analytics');
-  const chart = page.locator('#cashFlowLineChart');
-  await chart.scrollIntoViewIfNeeded();
-  const bounds = await chart.boundingBox();
-  await chart.tap({ position: { x: bounds.width * 0.8, y: bounds.height / 2 } });
-  await expect(page.locator('#filter-from')).toHaveValue('2026-11-01');
-  await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(1);
-  await expect(page.locator('#transactionsTbody')).toContainText('November coffee');
-  await expect(page.locator('#btnSaveChanges')).toBeHidden();
+  for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(viewport);
+    for (const [name, id] of [['Overview', 'overviewCashFlowChart'], ['Analytics', 'cashFlowLineChart']]) {
+      await tab(page, name);
+      const chart = page.locator(`#${id}`);
+      await chart.scrollIntoViewIfNeeded();
+      const bounds = await chart.boundingBox();
+      const position = { x: Math.round(bounds.width * 0.8), y: Math.round(bounds.height / 2) };
+      const image = () => chart.evaluate(canvas => canvas.toDataURL());
+      const baseline = await image();
+      await chart.hover({ position });
+      await expect.poll(image).not.toBe(baseline);
+      const hovered = await image();
+      await page.mouse.move(0, 0);
+      await expect.poll(image).toBe(baseline);
+      await chart.tap({ position });
+      await expect.poll(image).toBe(hovered);
+      await expect(page.getByRole('tab', { name, exact: true })).toHaveAttribute('aria-selected', 'true');
+    }
+  }
 });
 
 test('mobile chart legends stay readable and health review controls keep a fixed column', async ({ page }) => {

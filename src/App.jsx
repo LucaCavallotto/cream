@@ -1,6 +1,6 @@
 import { chooseSaveAction, confirmAction, requestFilename, showNotice } from './components/appDialog.js';
 import { flushSync } from 'react-dom';
-import { isReadOnlyDevice } from '../assets/js/device.js';
+import { isReadOnlyDevice, isSmartphone } from '../assets/js/device.js';
 import CreamWordmark from './components/CreamWordmark.jsx';
 import {
   lazy,
@@ -127,7 +127,7 @@ export default function App() {
     const beforeUnload = (event) => {
       if (!approvedReload.current) {
         event.preventDefault();
-        event.returnValue = '';
+        event.returnValue = true;
       }
     };
     window.addEventListener('beforeunload', beforeUnload);
@@ -419,7 +419,7 @@ export default function App() {
             </span>
           </div>
           <div id="navActions" className="file-actions">
-            <button
+            {!isSmartphone(navigator) && <button
               type="button"
               id="btnRefreshPage"
               className="icon-button"
@@ -429,7 +429,7 @@ export default function App() {
               onClick={() => leaveFile('reload')}
             >
               <i className="bi bi-arrow-clockwise" aria-hidden="true" />
-            </button>
+            </button>}
             <button
               id="btnToggleViewOnly"
               className={`icon-button view-mode-toggle ${state.deviceReadOnly || state.isDemo ? 'd-none' : ''}`}
