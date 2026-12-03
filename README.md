@@ -2,7 +2,11 @@
 
 A personal finance workspace that works with your local CSV files. Record transactions, understand income and spending, and review your dataset without creating an account or uploading financial data to a backend.
 
-The app runs in your browser. React and Vite power the interface; PapaParse reads and writes CSV files, and Chart.js renders the charts. All runtime libraries are bundled locally.
+**[Try cream](https://lucacavallotto.github.io/cream/)** · [Run locally](#run-locally)
+
+Choose **Take a look around** to explore the demo with sample transactions.
+
+![cream Overview with demo data, showing net flow, monthly expenses and a 12-month cash flow chart](assets/img/overview.webp)
 
 ## Contents
 
@@ -34,7 +38,7 @@ To try the site from another device on the same network:
 npm run dev -- --host
 ```
 
-Open the printed Network URL on that device. HTTP/LAN access supports transaction IDs even when `crypto.randomUUID` is unavailable. Native file access may be unavailable there; supported desktop browsers can use file selection and download fallbacks.
+Open the printed Network URL on that device. Over HTTP, file selection and download can replace direct file access.
 
 For a production preview instead of the development server:
 
@@ -73,7 +77,7 @@ Use the desktop sidebar or smartphone bottom navigation to switch sections. Keyb
 
 Use the category legend below the expenses pie chart to hide or show individual slices. This changes the chart only; use analytics exclusions to change which transactions contribute to totals.
 
-Overview cards use centered callouts at the bottom. **This month** opens Analytics with **Current Month** selected. **IN & OUT** shows all valid transactions from the last 12 months. Click a month on desktop to inspect its transactions and use **Back to Overview** to return to the chart. On a smartphone, tap a month to see the amounts. Recent transaction rows open their details.
+**This month** opens Analytics with **Current Month** selected. **IN & OUT** shows all valid transactions from the last 12 months. Click a month on desktop to inspect its transactions and use **Back to Overview** to return to the chart. On a smartphone, tap a month to see the amounts.
 
 ### Filters and analytics exclusions
 
@@ -107,11 +111,7 @@ Old seven-column CSVs remain supported. Saving exports an eighth column, `NeedWa
 
 ### Appearance and dates
 
-Appearance follows the system's light/dark setting. The ticker stays visible at the top of the landing page and below the file header in the workspace as you scroll. It fills the strip continuously, starts at a random position on each page reload and scrolls at the same speed as its contents change. Click or tap anywhere on the strip to pause or resume from the same position, or use Enter/Space when it has keyboard focus. Hovering anywhere on the strip with a mouse pauses it temporarily. Reduced-motion preferences make it static and horizontally scrollable.
-
-With a file open, the ticker shows all-time totals, leading spending and income categories, and monthly highlights. Highest and lowest spending compare months with included expenses. Best net shows the month with the largest positive difference between income and expenses.
-
-Currency amounts use consistent spacing between the sign, euro symbol and value, including chart tooltips. Large headline totals adapt to the available width. On smaller screens, figures may move onto a separate line to remain readable.
+Appearance follows your system's light/dark and reduced-motion preferences. With a file open, the ticker shows all-time totals, leading categories and monthly highlights. Click or tap the ticker to pause or resume it, or use Enter/Space when it has keyboard focus.
 
 Transaction dates use the device timezone: **DD-MM-YYYY HH:MM** in the ledger, with seconds shown in details. The editor uses that same local timezone. Times that do not exist during a daylight-saving change must be corrected before saving. The CSV and Quick Input use ISO timestamps; original offsets and fractional seconds are preserved when the date/time is not edited.
 
@@ -202,9 +202,7 @@ There is no automatic session recovery after reloading or closing the page. Keep
 
 Smartphones, including Android, and iPad use protected **read-only** mode. You can browse records, search, sort, filter, change analytics exclusions and inspect Dataset Health. On the landing page, open an existing CSV or explore the demo. Create, edit and save your file on a computer; protected devices do not show the new-file section. Tap **Read only** in the header for an explanation.
 
-The smartphone header keeps cream, the filename, Read only and the close button on one row. Long filenames are abbreviated. Bottom navigation stays available while scrolling, and narrow desktop sidebars wrap long labels without hiding their counts.
-
-On iPhone, open the site in Safari and use **Share → Add to Home Screen**. The site provides Apple and manifest icons. If an existing shortcut retains an old icon, remove and re-add it. A Home Screen shortcut does not provide offline data storage or synchronize CSV files between devices.
+On iPhone, open the site in Safari and use **Share → Add to Home Screen**. The shortcut provides no offline storage or CSV sync. If the icon is out of date, remove the shortcut and add it again.
 
 ## CSV compatibility and privacy
 
@@ -254,8 +252,6 @@ index.html                 Vite HTML entry point
 vite.config.js             React plugin and relative deployment paths
 ```
 
-The root keeps the package files, entry point, Vite config, README and agent instruction entry points. `node_modules/`, `dist/`, `test-results/` and `playwright-report/` are generated and ignored by Git; do not edit them as source files. Vite serves files from `public/` at the site's root: for example, `public/demo.csv` is requested as `demo.csv`, not `public/demo.csv`.
-
 ### Testing
 
 After `npm ci`, install browser binaries once and run the full suite:
@@ -298,4 +294,4 @@ Tests require all three files to be byte-identical. There is no separate CODEX.m
 
 The [GitHub Actions workflow](.github/workflows/tests.yml) runs unit, real CSV integration and production checks on every push and pull request, also repeating logic/integration in UTC. Browser tests remain part of the full local suite. A push to `main` deploys to GitHub Pages only after checks pass; pull requests do not deploy. Select **Settings → Pages → Source → GitHub Actions**. The checks job uploads the verified `dist/` as `github-pages`; a separate dependent job publishes that artifact. After changing the workflow, commit and push the change to start a new run: re-running an older run uses that run’s previous workflow definition.
 
-A direct push stays committed even if checks fail, while the previous successful deployment remains live. To block PR merges, configure **Node.js tests** as a required check in branch protection or a ruleset. Local commits do not trigger Actions. Run the complete local suite before pushing.
+If checks fail, the previous successful deployment remains live. To block PR merges, configure **Node.js tests** as a required check in branch protection or a ruleset.
