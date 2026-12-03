@@ -3684,6 +3684,8 @@ body {
 .monthly-review { padding: 0; border: 0; font-size: 14px; }
 .monthly-actions, .monthly-controls { display: flex; flex-wrap: wrap; gap: 4px; }
 .monthly-actions { gap: 6px 12px; }
+.monthly-sort { display: flex; align-items: center; gap: 6px; }
+.monthly-sort .form-select { width: auto; padding-block: 5px; font-size: 14px; }
 .monthly-controls .btn { padding: 5px 10px; font-size: 14px; }
 .monthly-modes [aria-pressed='true'] {
   background: var(--ink);

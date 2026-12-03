@@ -43,6 +43,7 @@ function BreakdownAmounts({ row, months, mode, parent, onOpen }) {
 
 export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, active, hasExclusions, periodControls, onReviewExclusions, onDrilldown }) {
   const [mode, setMode] = useState('net');
+  const [order, setOrder] = useState('magnitude');
   const [expanded, setExpanded] = useState(new Set());
   const [opened, setOpened] = useState(active);
   const shouldRender = active || opened;
@@ -51,8 +52,8 @@ export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, 
   const table = useRef(null);
   const position = useRef(null);
   const matrix = useMemo(
-    () => shouldRender ? monthlyBreakdown(model, selectedMonth, mode, datasetMonths) : null,
-    [shouldRender, model, selectedMonth, mode, datasetMonths],
+    () => shouldRender ? monthlyBreakdown(model, selectedMonth, mode, datasetMonths, order) : null,
+    [shouldRender, model, selectedMonth, mode, datasetMonths, order],
   );
   const hasMonths = Boolean(matrix?.months.length);
   useLayoutEffect(() => {
@@ -133,6 +134,16 @@ export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, 
           </div>
         </div>
         <div className="monthly-actions">
+          <div className="monthly-sort">
+            <label htmlFor="breakdownSort" className="small text-muted text-nowrap">Sort by:</label>
+            <select id="breakdownSort" className="form-select" value={order} onChange={event => setOrder(event.target.value)}>
+              <option value="magnitude">Amount (absolute)</option>
+              <option value="name-asc">Name A–Z</option>
+              <option value="name-desc">Name Z–A</option>
+              <option value="total-desc">Highest total</option>
+              <option value="total-asc">Lowest total</option>
+            </select>
+          </div>
           <div className="monthly-controls" role="group" aria-label="Category rows">
             <button type="button" className="btn btn-outline-secondary" disabled={allExpanded}
               onClick={() => setExpanded(previous => new Set([...previous, ...groups.map(group => group.filters.category)]))}>

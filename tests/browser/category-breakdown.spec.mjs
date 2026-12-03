@@ -48,6 +48,41 @@ test('category breakdown expands and collapses all categories and distinguishes 
   await expect(train).toHaveCount(0);
 });
 
+test('category breakdown sorts both levels and keeps the selected order after a drilldown', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [
+    row('Art sale', 90, 'Art', 'Zest'),
+    row('Art supplies', -70, 'Art', 'Apricot'),
+    row('Art refund', 10, 'Art', 'Mango'),
+    row('Power bill', -100, 'Bills', 'Power'),
+    row('Credit refund', 100, 'Credit', 'Refunds'),
+  ]);
+  await tab(page, 'Categories');
+  const sort = page.getByLabel('Sort by:');
+  const categories = page.locator('.monthly-category .monthly-toggle');
+  const art = page.getByRole('button', { name: 'Art', exact: true });
+  const children = page.getByRole('rowgroup').filter({ has: art }).locator('.monthly-subcategory th');
+  await art.click();
+  await expect(sort).toHaveValue('magnitude');
+  await expect(categories).toHaveText(['Bills', 'Credit', 'Art']);
+  await expect(children).toHaveText(['Zest', 'Apricot', 'Mango']);
+  await sort.selectOption('name-asc');
+  await expect(categories).toHaveText(['Art', 'Bills', 'Credit']);
+  await expect(children).toHaveText(['Apricot', 'Mango', 'Zest']);
+  await sort.selectOption('total-desc');
+  await expect(categories).toHaveText(['Credit', 'Art', 'Bills']);
+  await expect(children).toHaveText(['Zest', 'Mango', 'Apricot']);
+  await sort.selectOption('total-asc');
+  await expect(categories).toHaveText(['Bills', 'Art', 'Credit']);
+  await expect(children).toHaveText(['Apricot', 'Mango', 'Zest']);
+  const amount = page.getByRole('button', { name: /Art → Apricot, Nov 2026/ });
+  await amount.click();
+  await expect(page.locator('#transactionsTbody')).toContainText('Art supplies');
+  await page.getByRole('button', { name: 'Back to Category breakdown' }).click();
+  await expect(sort).toHaveValue('total-asc');
+  await expect(amount).toBeFocused();
+});
+
 test('category breakdown follows Analytics and restores the expanded matrix after cell drilldowns', async ({ page }) => {
   await launch(page);
   await openRows(page, [

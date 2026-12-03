@@ -24,7 +24,16 @@ function addAmount(row, month, amount) {
   row.total.count++;
 }
 
-export function monthlyBreakdown(model, selectedMonth, mode, datasetMonths) {
+const byName = (a, b) => a.name.localeCompare(b.name);
+const rowOrders = new Map([
+  ['magnitude', (a, b) => Math.abs(b.total.amount) - Math.abs(a.total.amount) || byName(a, b)],
+  ['name-asc', byName],
+  ['name-desc', (a, b) => byName(b, a)],
+  ['total-desc', (a, b) => b.total.amount - a.total.amount || byName(a, b)],
+  ['total-asc', (a, b) => a.total.amount - b.total.amount || byName(a, b)],
+]);
+
+export function monthlyBreakdown(model, selectedMonth, mode, datasetMonths, order = 'magnitude') {
   const months = breakdownMonths(model, selectedMonth, datasetMonths);
   const total = createRow('Total', {});
   const categories = new Map();
@@ -49,9 +58,9 @@ export function monthlyBreakdown(model, selectedMonth, mode, datasetMonths) {
     addAmount(group.children.get(Subcategory), month, Amount);
   }
 
-  const byMagnitude = (a, b) => Math.abs(b.total.amount) - Math.abs(a.total.amount) || a.name.localeCompare(b.name);
-  const groups = [...categories.values()].sort(byMagnitude).map(group => ({
-    ...group, children: [...group.children.values()].sort(byMagnitude),
+  const compare = rowOrders.get(order) ?? rowOrders.get('magnitude');
+  const groups = [...categories.values()].sort(compare).map(group => ({
+    ...group, children: [...group.children.values()].sort(compare),
   }));
   return { months, total, groups };
 }

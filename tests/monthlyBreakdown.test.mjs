@@ -66,3 +66,28 @@ test('overall uses the dataset month list even when data in one of those months 
   assert.equal(matrix.total.months.has('2023-01'), false);
   assert.deepEqual(months, ['2026-10', '2026-08', '2023-01']);
 });
+
+test('category and subcategory rows can sort by magnitude, name or signed total', () => {
+  const date = '2026-10-12T12:00:00';
+  const entries = [
+    row('1', date, 90, 'Art', 'Zest'),
+    row('2', date, -70, 'Art', 'Apricot'),
+    row('3', date, 10, 'Art', 'Mango'),
+    row('4', date, -100, 'Bills', 'Power'),
+    row('5', date, 100, 'Credit', 'Refunds'),
+  ];
+  const model = analyticsModel(entries, createAnalyticsExclusions(), 'overall', '', now);
+  const orders = [
+    [undefined, ['Bills', 'Credit', 'Art'], ['Zest', 'Apricot', 'Mango']],
+    ['name-asc', ['Art', 'Bills', 'Credit'], ['Apricot', 'Mango', 'Zest']],
+    ['name-desc', ['Credit', 'Bills', 'Art'], ['Zest', 'Mango', 'Apricot']],
+    ['total-desc', ['Credit', 'Art', 'Bills'], ['Zest', 'Mango', 'Apricot']],
+    ['total-asc', ['Bills', 'Art', 'Credit'], ['Apricot', 'Mango', 'Zest']],
+  ];
+  for (const [order, categories, subcategories] of orders) {
+    const matrix = monthlyBreakdown(model, '', 'net', ['2026-10'], order);
+    assert.deepEqual(matrix.groups.map(group => group.name), categories, order);
+    assert.deepEqual(matrix.groups.find(group => group.name === 'Art').children.map(child => child.name), subcategories, order);
+    assert.deepEqual(matrix.total.total, { amount: 30, count: 5 });
+  }
+});
