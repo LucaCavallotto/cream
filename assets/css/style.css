@@ -3640,6 +3640,14 @@ body {
   letter-spacing: .045em;
 }
 
+.workspace-monthly { --sidebar-width: 76px; }
+.workspace-monthly .workspace-sidebar { padding-inline: 12px; align-items: center; }
+.workspace-monthly .workspace-nav { gap: 12px; }
+.workspace-monthly .workspace-tab { display: flex; justify-content: center; width: 48px; height: 48px; padding: 0; }
+.workspace-monthly .workspace-tab > i { width: auto; font-size: 18px; }
+.workspace-monthly .workspace-tab > span:not(.health-nav-count) { display: none; }
+.workspace-monthly .health-nav-count { position: absolute; top: 2px; right: 2px; font-size: 7px; }
+
 .workspace-content-monthly {
   display: flex;
   flex-direction: column;
@@ -3682,22 +3690,72 @@ body {
   color: var(--paper);
   border-color: var(--ink);
 }
-.monthly-breakdown-scroll {
-  --monthly-row-label: clamp(7rem, 18vw, 13rem);
-  --monthly-column-width: 6rem;
+.monthly-breakdown-frame {
+  --monthly-frame-radius: 12px;
+  display: flex;
   flex: 1;
   min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scroll-padding: 5rem var(--monthly-column-width) 4px var(--monthly-row-label);
+  overflow: clip;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--monthly-frame-radius);
+  clip-path: inset(0 round var(--monthly-frame-radius));
   background: var(--paper);
+}
+.monthly-breakdown-scroll {
+  --monthly-row-label: clamp(7.5rem, 10vw, 9rem);
+  --monthly-column-width: 3.75rem;
+  --monthly-total-width: 4.5rem;
+  --monthly-scrollbar-inset: 16px;
+  --monthly-scroll-track: var(--surface-strong);
+  --monthly-scroll-thumb: color-mix(in srgb, var(--muted) 70%, var(--monthly-scroll-track));
+  --monthly-shadow: color-mix(in srgb, var(--ink) 24%, transparent);
+  --monthly-hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--monthly-scroll-thumb) var(--monthly-scroll-track);
+  overscroll-behavior: contain;
+  scroll-padding: 4rem var(--monthly-total-width) 4px var(--monthly-row-label);
+}
+.monthly-breakdown-scroll:focus-visible { outline-offset: -2px; }
+.monthly-breakdown-scroll[data-overlay-scrollbar] { scroll-padding-bottom: 16px; }
+.monthly-scrollbar-guard { display: none; }
+.monthly-breakdown-scroll[data-overlay-scrollbar] .monthly-scrollbar-guard {
+  display: block;
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  height: 14px;
+  background: var(--monthly-scroll-track);
+  border-top: 1px solid var(--line);
+}
+@supports selector(::-webkit-scrollbar) {
+  .monthly-breakdown-scroll { scrollbar-color: auto; }
+  .monthly-breakdown-scroll::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+    background: var(--monthly-scroll-track);
+  }
+  .monthly-breakdown-scroll::-webkit-scrollbar-track,
+  .monthly-breakdown-scroll::-webkit-scrollbar-corner { background: var(--monthly-scroll-track); }
+  .monthly-breakdown-scroll::-webkit-scrollbar-track:vertical,
+  .monthly-breakdown-scroll::-webkit-scrollbar-corner { border-inline-start: 1px solid var(--line); }
+  .monthly-breakdown-scroll::-webkit-scrollbar-track:horizontal,
+  .monthly-breakdown-scroll::-webkit-scrollbar-corner { border-block-start: 1px solid var(--line); }
+  .monthly-breakdown-scroll::-webkit-scrollbar-thumb {
+    background: var(--monthly-scroll-thumb);
+    border: 2px solid var(--monthly-scroll-track);
+    border-radius: 999px;
+  }
 }
 .monthly-breakdown-table {
   min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+  font-size: 13px;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
 .monthly-breakdown-table th,
@@ -3708,13 +3766,13 @@ body {
 }
 .monthly-breakdown-table thead {
   position: sticky;
-  z-index: 2;
+  z-index: 3;
   top: 0;
 }
-.monthly-breakdown-table thead th { padding: 8px; background: var(--surface-strong); }
+.monthly-breakdown-table thead th { padding: 5px 4px; background: var(--surface-strong); }
 .monthly-breakdown-table th:first-child {
   position: sticky;
-  z-index: 1;
+  z-index: 2;
   left: 0;
   min-width: var(--monthly-row-label);
   width: var(--monthly-row-label);
@@ -3722,17 +3780,20 @@ body {
   border-right: 1px solid var(--line);
   text-align: left;
   white-space: normal;
-  overflow-wrap: anywhere;
 }
-.monthly-breakdown-table td { min-width: var(--monthly-column-width); }
+.monthly-breakdown-table :is(th, td):not(:first-child) { min-width: var(--monthly-column-width); }
 .monthly-breakdown-table :is(th, td):last-child {
   position: sticky;
-  z-index: 1;
+  z-index: 2;
   right: 0;
-  min-width: var(--monthly-column-width);
+  min-width: var(--monthly-total-width);
   border-left: 1px solid var(--line);
   background: var(--surface-strong);
 }
+.monthly-breakdown-table td:last-child { padding-inline-end: var(--monthly-scrollbar-inset); }
+.monthly-breakdown-table thead th:last-child { padding-inline-end: calc(4px + var(--monthly-scrollbar-inset)); }
+.monthly-breakdown-scroll[data-scrolled-start] tr > :first-child { box-shadow: 6px 0 8px -6px var(--monthly-shadow); }
+.monthly-breakdown-scroll[data-more-end] tr > :last-child { box-shadow: -6px 0 8px -6px var(--monthly-shadow); }
 .monthly-breakdown-table .monthly-total > * { background: var(--surface); font-weight: 700; }
 .monthly-category { --monthly-row-surface: var(--surface-strong); font-weight: 650; }
 .monthly-subcategory { --monthly-row-surface: var(--paper); }
@@ -3741,13 +3802,14 @@ body {
 }
 .monthly-total th,
 .monthly-subcategory th,
-.monthly-breakdown-table .monthly-empty { padding: 6px 8px; }
-.monthly-subcategory th { padding-inline-start: 1.5rem; font-weight: 500; }
+.monthly-empty-cell { padding: 4px 5px; }
+.monthly-subcategory th { padding-inline-start: 1.25rem; font-weight: 500; }
 .monthly-empty { color: var(--muted); }
+.monthly-empty-cell { color: color-mix(in srgb, var(--muted) 42%, var(--paper)); }
 .monthly-amount,
 .monthly-toggle {
   width: 100%;
-  padding: 6px 8px;
+  padding: 4px 3px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -3756,7 +3818,19 @@ body {
 }
 .monthly-amount:hover, .monthly-toggle:hover { text-decoration: underline; }
 .monthly-amount:focus-visible, .monthly-toggle:focus-visible { outline-offset: -2px; }
-.monthly-toggle { display: flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
+.monthly-amount .money-amount { font-family: Arial, Helvetica, sans-serif; }
+.monthly-toggle { display: flex; align-items: baseline; gap: 4px; max-width: var(--monthly-row-label); }
+.monthly-row-name {
+  display: block;
+  min-width: 0;
+  max-width: calc(var(--monthly-row-label) - 26px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.monthly-breakdown-table :is(tbody tr:hover > *, .monthly-column-hover) {
+  background-image: linear-gradient(var(--monthly-hover), var(--monthly-hover));
+}
 .monthly-outflow { --monthly-tone: var(--red); }
 .monthly-inflow { --monthly-tone: var(--green); }
 .monthly-outflow, .monthly-inflow {

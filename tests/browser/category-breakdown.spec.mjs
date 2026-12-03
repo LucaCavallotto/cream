@@ -78,7 +78,7 @@ test('category breakdown follows Analytics and restores the expanded matrix afte
   await expect(page.getByRole('button', { name: 'Back to Analytics', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Refresh page' })).toBeVisible();
   await expect(page.getByRole('table').getByRole('columnheader')).toHaveText([
-    'Category / Subcategory', 'Aug 2026', /Sept? 2026/, 'Oct 2026', 'Nov 2026', 'Total',
+    'Category / Subcategory', "Aug '26", "Sep '26", "Oct '26", "Nov '26", 'Total',
   ]);
   const group = page.getByRole('button', { name: 'Food & Dining', exact: true });
   const mode = name => page.getByRole('group', { name: 'Amounts to display' }).getByRole('button', { name, exact: true });
@@ -129,23 +129,62 @@ test('category breakdown fills the desktop work area and scrolls inside the tabl
   await page.setViewportSize({ width: 1440, height: 900 });
   await launch(page);
   await openRows(page, Array.from({ length: 42 }, (_, index) =>
-    row(`Purchase ${index}`, -index - 1, `Category ${index}`, 'Expense')));
-  await tab(page, 'Analytics');
-  await page.locator('#analyticsTimePeriod').selectOption('last_12_months');
+    row(`Purchase ${index}`, -index - 1, `Category ${index}`, 'Expense',
+      new Date(Date.UTC(2025, index % 20, 2, 12)).toISOString())));
   await tab(page, 'Categories');
 
   const area = page.getByRole('region', { name: 'Category breakdown table' });
+  const frame = page.locator('.monthly-breakdown-frame');
+  await expect(frame).toHaveCSS('border-radius', '12px');
+  await expect(frame).toHaveCSS('overflow', 'clip');
+  expect(await frame.evaluate(element => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    return [[left + 1, top + 1], [right - 1, top + 1], [left + 1, bottom - 1], [right - 1, bottom - 1]]
+      .every(([x, y]) => !element.contains(document.elementFromPoint(x, y)));
+  })).toBe(true);
   const matrix = await area.boundingBox();
   const sidebar = await page.getByRole('complementary', { name: 'Workspace navigation' }).boundingBox();
   const header = await page.locator('.app-chrome').boundingBox();
+  expect(sidebar.width).toBe(76);
   expect(matrix.x - sidebar.x - sidebar.width).toBeLessThan(20);
   expect(1440 - matrix.x - matrix.width).toBeLessThan(20);
   expect(matrix.y - header.y - header.height).toBeLessThan(90);
   expect(900 - matrix.y - matrix.height).toBeLessThan(65);
   const totalRow = page.getByRole('rowheader', { name: 'Total', exact: true });
   const totalColumn = page.getByRole('columnheader', { name: 'Total', exact: true });
+  const firstColumn = page.getByRole('columnheader', { name: 'Category / Subcategory' });
+  const monthHeader = page.getByRole('columnheader', { name: 'Jan 2025', exact: true });
+  const scrollbarPalettes = new Set();
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator('html')).toHaveAttribute('data-bs-theme', colorScheme);
+    const palette = await area.evaluate(element => {
+      const heading = element.querySelector('thead tr:first-child th');
+      const customScrollbar = CSS.supports('selector(::-webkit-scrollbar)');
+      return {
+        scrollbar: customScrollbar
+          ? getComputedStyle(element, '::-webkit-scrollbar-track').backgroundColor
+          : getComputedStyle(element).scrollbarColor,
+        customScrollbar,
+        corner: getComputedStyle(element, '::-webkit-scrollbar-corner').backgroundColor,
+        railWidth: getComputedStyle(element, '::-webkit-scrollbar').width,
+        heading: getComputedStyle(heading).backgroundColor,
+      };
+    });
+    expect(palette.scrollbar).toContain(palette.heading);
+    if (palette.customScrollbar) {
+      expect(palette.corner).toBe(palette.heading);
+      expect(palette.railWidth).toBe('12px');
+    }
+    scrollbarPalettes.add(palette.scrollbar);
+  }
+  expect(scrollbarPalettes.size).toBe(2);
   const rowBefore = await totalRow.boundingBox();
   const colBefore = await totalColumn.boundingBox();
+  const firstBefore = await firstColumn.boundingBox();
+  const monthBefore = await monthHeader.boundingBox();
+  await expect(firstColumn).toHaveCSS('box-shadow', 'none');
+  await expect(totalColumn).not.toHaveCSS('box-shadow', 'none');
   const scrolled = await area.evaluate(element => {
     element.scrollTop = (element.scrollHeight - element.clientHeight) / 2;
     element.scrollLeft = (element.scrollWidth - element.clientWidth) / 2;
@@ -155,15 +194,120 @@ test('category breakdown fills the desktop work area and scrolls inside the tabl
   expect(scrolled.left).toBeGreaterThan(0);
   expect(Math.abs((await totalRow.boundingBox()).y - rowBefore.y)).toBeLessThan(1.5);
   expect(Math.abs((await totalColumn.boundingBox()).x - colBefore.x)).toBeLessThan(1.5);
-  await expect(page.getByRole('columnheader', { name: 'Category / Subcategory' })).toBeInViewport();
+  expect(Math.abs((await firstColumn.boundingBox()).x - firstBefore.x)).toBeLessThan(1.5);
+  expect(Math.abs((await monthHeader.boundingBox()).y - monthBefore.y)).toBeLessThan(1.5);
+  await expect(firstColumn).not.toHaveCSS('box-shadow', 'none');
+  await expect(totalColumn).not.toHaveCSS('box-shadow', 'none');
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
   const grandTotal = page.getByRole('button', { name: /View transactions for Total, Period total/ });
+  const amount = grandTotal.locator('.money-amount');
+  await expect(area).toHaveCSS('scrollbar-gutter', 'stable');
+  const safeFromScrollbar = () => amount.evaluate(value => {
+    const scroll = value.closest('.monthly-breakdown-scroll');
+    const bounds = scroll.getBoundingClientRect();
+    const rightEdge = value.getBoundingClientRect().right;
+    const gutter = scroll.offsetWidth - scroll.clientWidth;
+    return {
+      needsVerticalScroll: scroll.scrollHeight > scroll.clientHeight,
+      fits: bounds.right - rightEdge >= Math.max(12, gutter),
+    };
+  });
+  await expect.poll(safeFromScrollbar).toEqual({ needsVerticalScroll: true, fits: true });
   const cell = await grandTotal.boundingBox();
   await page.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2);
   await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(42);
   await page.getByRole('button', { name: 'Back to Category breakdown' }).click();
   await expect.poll(() => area.evaluate(element => ({ top: element.scrollTop, left: element.scrollLeft }))).toEqual(scrolled);
+  await area.evaluate(element => { element.scrollLeft = element.scrollWidth; });
+  await expect(totalColumn).toHaveCSS('box-shadow', 'none');
+  await expect.poll(safeFromScrollbar).toEqual({ needsVerticalScroll: true, fits: true });
+
+  // Model a native overlay that leaves the scrollport height unchanged.
+  const overlay = await page.addStyleTag({ content: `
+    .monthly-breakdown-scroll { scrollbar-width: none; }
+    .monthly-breakdown-scroll::-webkit-scrollbar { display: none; }
+  ` });
+  const guard = area.locator('.monthly-scrollbar-guard');
+  await area.evaluate(element => {
+    element.scrollLeft = element.scrollWidth / 3;
+    element.scrollTop = element.scrollHeight / 3;
+  });
+  await expect(guard).toBeVisible();
+  const bottom = await area.boundingBox();
+  expect(Math.abs((await guard.boundingBox()).y + (await guard.boundingBox()).height - bottom.y - bottom.height)).toBeLessThan(1.5);
+  expect(await guard.evaluate(element => {
+    const { left, right, top, height } = element.getBoundingClientRect();
+    return [left + 5, (left + right) / 2, right - 5]
+      .every(x => document.elementFromPoint(x, top + height / 2) === element);
+  })).toBe(true);
+  await area.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  const lastRow = await area.locator('tbody tr').last().boundingBox();
+  expect(lastRow.y + lastRow.height).toBeLessThanOrEqual((await guard.boundingBox()).y + 1);
+  await overlay.evaluate(element => element.remove());
+});
+
+test('category breakdown fits a year of ordinary amounts on laptop screens and reveals long names', async ({ page }) => {
+  const category = 'Household purchases and everyday maintenance supplies';
+  const subcategory = 'Scheduled repairs and replacement parts for household appliances';
+  await launch(page);
+  await openRows(page, [
+    ...Array.from({ length: 12 }, (_, index) =>
+      row(`Purchase ${index}`, -836.50, category, subcategory, `2026-${String(index + 1).padStart(2, '0')}-02`)),
+    row('Salary', 240, 'Income', 'Salary', '2026-01-02'),
+  ]);
+  await tab(page, 'Categories');
+  const area = page.getByRole('region', { name: 'Category breakdown table' });
+  const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
+  const heading = page.getByRole('columnheader', { name: 'Jan 2026', exact: true });
+  const categoryButton = page.getByRole('button', { name: category, exact: true });
+  await expect(heading).toHaveText("Jan '26");
+  await expect(categoryButton).toHaveAttribute('title', category);
+  await categoryButton.click();
+  const subcategoryHeader = page.getByRole('rowheader', { name: subcategory, exact: true });
+  await expect(subcategoryHeader).toHaveAttribute('title', subcategory);
+  for (const width of [1024, 1180, 1280, 1366, 1440]) {
+    await page.setViewportSize({ width, height: 768 });
+    if (width === 1024) {
+      await expect(area).toHaveAttribute('data-more-end', '');
+      await area.evaluate(element => { element.scrollLeft = element.scrollWidth; });
+      await expect(area).toHaveAttribute('data-scrolled-start', '');
+      await expect(area).not.toHaveAttribute('data-more-end', '');
+      const lastMonth = page.getByRole('button', { name: new RegExp(`View transactions for ${category}, Dec 2026`) });
+      await expect(lastMonth).toHaveText('−€836.50');
+      const value = await lastMonth.locator('.money-amount').boundingBox();
+      const total = await page.getByRole('columnheader', { name: 'Total', exact: true }).boundingBox();
+      expect(value.x + value.width).toBeLessThanOrEqual(total.x);
+    } else {
+      await expect(area, `all months visible at ${width}px`).not.toHaveAttribute('data-more-end', '');
+    }
+    await expect(sidebar).toHaveCSS('width', '76px');
+    await expect(sidebar.locator('#breakdown-tab > span')).toBeHidden();
+    for (const label of [categoryButton, subcategoryHeader]) {
+      const name = label.locator('.monthly-row-name');
+      await expect(name).toHaveCSS('text-overflow', 'ellipsis');
+      expect(await name.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+    }
+  }
+  const amount = page.getByRole('button', { name: new RegExp(`View transactions for ${category}, Jan 2026`) });
+  await expect(amount).toHaveCSS('font-size', '13px');
+  expect((await amount.boundingBox()).height).toBeLessThan(30);
+  await expect(amount.locator('.money-number')).toHaveCSS('font-variant-numeric', 'tabular-nums');
+  const income = page.getByRole('row', { name: /^Income/ });
+  const februaryCell = income.getByRole('cell').nth(1);
+  const janIncome = income.getByRole('cell').first();
+  const otherCellInRow = amount.locator('xpath=../../td').nth(1);
+  await amount.hover();
+  await expect(heading).not.toHaveCSS('background-image', 'none');
+  await expect(janIncome).not.toHaveCSS('background-image', 'none');
+  await expect(otherCellInRow).not.toHaveCSS('background-image', 'none');
+  await expect(februaryCell).toHaveCSS('background-image', 'none');
+  await page.getByRole('heading', { name: 'Category breakdown' }).hover();
+  await expect(heading).toHaveCSS('background-image', 'none');
+  await tab(page, 'Analytics');
+  await expect(sidebar).toHaveCSS('width', '232px');
+  await page.setViewportSize({ width: 1180, height: 768 });
+  await expect(sidebar).toHaveCSS('width', '180px');
 });
 
 test('category breakdown defaults to all dataset months and follows a selected period', async ({ page }) => {
@@ -182,24 +326,24 @@ test('category breakdown defaults to all dataset months and follows a selected p
   await page.locator('#analyticsAddExclusion').click();
   await tab(page, 'Categories');
   const months = page.getByRole('table').getByRole('columnheader');
-  await expect(months).toHaveText(['Category / Subcategory', 'Jan 2022', 'Apr 2024', 'Aug 2026', 'Nov 2026', 'Total']);
+  await expect(months).toHaveText(['Category / Subcategory', "Jan '22", "Apr '24", "Aug '26", "Nov '26", 'Total']);
   await expect(page.getByRole('button', { name: 'Travel', exact: true })).toHaveCount(0);
   const matrixPeriod = page.locator('#breakdownTimePeriod');
   await expect(matrixPeriod).toHaveValue('overall');
   await matrixPeriod.selectOption('specific_month');
   await page.locator('#breakdownSpecificMonth').selectOption('2022-01');
-  await expect(months).toHaveText(['Category / Subcategory', 'Jan 2022', 'Total']);
+  await expect(months).toHaveText(['Category / Subcategory', "Jan '22", 'Total']);
   await tab(page, 'Analytics');
   await expect(period).toHaveValue('specific_month');
   await expect(page.locator('#analyticsSpecificMonth')).toHaveValue('2022-01');
   await page.locator('#analyticsSpecificMonth').selectOption('2026-11');
   await tab(page, 'Categories');
-  await expect(months).toHaveText(['Category / Subcategory', 'Nov 2026', 'Total']);
+  await expect(months).toHaveText(['Category / Subcategory', "Nov '26", 'Total']);
   await tab(page, 'Analytics');
   await period.selectOption('current_month');
   await tab(page, 'Categories');
   await expect(matrixPeriod).toHaveValue('current_month');
-  await expect(months).toHaveText(['Category / Subcategory', 'Nov 2026', 'Total']);
+  await expect(months).toHaveText(['Category / Subcategory', "Nov '26", 'Total']);
 
   await page.setViewportSize({ width: 600, height: 900 });
   await expect(page.getByRole('tab', { name: 'Categories' })).toHaveCount(0);
@@ -207,7 +351,7 @@ test('category breakdown defaults to all dataset months and follows a selected p
   await expect(period).toHaveValue('current_month');
   await page.setViewportSize({ width: 768, height: 900 });
   await tab(page, 'Categories');
-  await expect(months).toHaveText(['Category / Subcategory', 'Nov 2026', 'Total']);
+  await expect(months).toHaveText(['Category / Subcategory', "Nov '26", 'Total']);
   await page.getByRole('button', { name: /View transactions for Total, Period total/ }).click();
   await page.setViewportSize({ width: 600, height: 900 });
   await page.getByRole('button', { name: 'Back to Analytics', exact: true }).click();

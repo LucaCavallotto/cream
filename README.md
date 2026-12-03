@@ -89,6 +89,8 @@ The magnifying glasses in breakdowns open the exact category/subcategory or tag,
 
 Open **Categories** under **Analytics** in the desktop sidebar to see the category breakdown. The tab is available on computers when the window is at least 768 px wide. Changing **Time Period** or the specific month in either section updates both. **Overall**, the default, shows all months present in the file. Analytics exclusions apply to the matrix. The category labels, month headings, top totals and right-hand **Total** column stay visible during scrolling. Expand individual categories or use **Expand all** and **Collapse all** to show or hide subcategories. The view opens in **Net**. Switch to **Spending** or **Income** to see outflows or inflows. Fixed euro bands make the red and green heatmap comparable across months. A dash means no matching transactions, while a zero balance can contain offsetting entries. Click a month or period total to inspect its transactions. **Back to Category breakdown** restores the expanded rows and table position.
 
+Hover over a truncated category or subcategory name to read it in full. A shadow beside a fixed column indicates more months on that side. The sidebar uses icons throughout **Categories** to give the table more space.
+
 Each breakdown shows up to eight rows initially. Use **Show More** to see the rest of that list.
 
 A yellow notice in Overview and Analytics counts active category, subcategory and individual transaction exclusions. Expand **Show details** to inspect classification rules, or choose **Review exclusions** to open the relevant controls without resetting your selections.

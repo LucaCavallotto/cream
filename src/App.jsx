@@ -543,7 +543,7 @@ export default function App() {
           demoLoading={demoLoading}
         />
       )}
-      <div className={`workspace ${loaded ? '' : 'd-none'}`}>
+      <div className={`workspace ${loaded ? '' : 'd-none'}${monthlyBreakdownActive ? ' workspace-monthly' : ''}`}>
         <aside className="workspace-sidebar" aria-label="Workspace navigation">
           <div className="sidebar-top">
             <nav

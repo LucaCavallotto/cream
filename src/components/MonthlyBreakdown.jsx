@@ -9,7 +9,15 @@ const modes = [
   ['income', 'Income'],
 ];
 
-const heatLevels = ['12%', '23%', '36%', '52%'];
+const heatLevels = ['6%', '12%', '22%', '38%'];
+
+function highlightColumn(table, index) {
+  const highlighted = table.querySelectorAll('.monthly-column-hover');
+  if (highlighted[0]?.cellIndex === index && highlighted.length === table.rows.length) return;
+  highlighted.forEach(cell => cell.classList.remove('monthly-column-hover'));
+  if (index === undefined) return;
+  for (const row of table.rows) row.cells[index]?.classList.add('monthly-column-hover');
+}
 
 function BreakdownAmounts({ row, months, mode, parent, onOpen }) {
   const label = parent ? `${parent} → ${row.name}` : row.name;
@@ -27,7 +35,7 @@ function BreakdownAmounts({ row, months, mode, parent, onOpen }) {
             onClick={event => onOpen(row.filters, key === 'total' ? null : key, `${label} · ${period}`, event.currentTarget)}>
             <Money value={cell.amount} signed={mode === 'net'} />
           </button>
-        ) : <span className="monthly-empty" aria-label="No transactions">—</span>}
+        ) : <span className="monthly-empty-cell" aria-label="No transactions">—</span>}
       </td>
     );
   });
@@ -40,6 +48,7 @@ export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, 
   const shouldRender = active || opened;
   const lastCell = useRef(null);
   const scrollArea = useRef(null);
+  const table = useRef(null);
   const position = useRef(null);
   const matrix = useMemo(
     () => shouldRender ? monthlyBreakdown(model, selectedMonth, mode, datasetMonths) : null,
@@ -55,6 +64,35 @@ export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, 
     position.current = null;
     lastCell.current = null;
   }, [active]);
+  useLayoutEffect(() => {
+    if (!active || !hasMonths) return;
+    const area = scrollArea.current;
+    const grid = table.current;
+    const header = grid.tHead.rows[0];
+    const first = header.cells[0];
+    const last = header.cells[header.cells.length - 1];
+    const updateShadows = () => {
+      const bounds = grid.getBoundingClientRect();
+      const left = first.getBoundingClientRect().left;
+      const right = last.getBoundingClientRect().right;
+      const scrolledStart = left - bounds.left > 1;
+      const moreEnd = bounds.right - right > 1;
+      area.toggleAttribute('data-scrolled-start', scrolledStart);
+      area.toggleAttribute('data-more-end', moreEnd);
+      area.toggleAttribute('data-overlay-scrollbar',
+        (scrolledStart || moreEnd) && area.offsetHeight - area.clientHeight < 2);
+    };
+    updateShadows();
+    const observer = new ResizeObserver(updateShadows);
+    observer.observe(area);
+    observer.observe(grid);
+    area.addEventListener('scroll', updateShadows, { passive: true });
+    return () => {
+      observer.disconnect();
+      area.removeEventListener('scroll', updateShadows);
+      highlightColumn(grid);
+    };
+  }, [active, hasMonths]);
 
   if (!matrix) return null;
   const { months, total, groups } = matrix;
@@ -114,43 +152,50 @@ export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, 
         </div>
       </div>
       {hasMonths && (
-        <div className="monthly-breakdown-scroll" ref={scrollArea} role="region" aria-label="Category breakdown table" tabIndex={0}>
-          <table className="monthly-breakdown-table" aria-label="Totals by category, subcategory and month">
-            <thead>
-              <tr>
-                <th scope="col">Category / Subcategory</th>
-                {months.map(({ key, label }) => <th scope="col" key={key}>{label}</th>)}
-                <th scope="col">Total</th>
-              </tr>
-              <tr className="monthly-total">
-                <th scope="row">Total</th>
-                <BreakdownAmounts row={total} months={months} mode={mode} onOpen={openTransactions} />
-              </tr>
-            </thead>
-            {groups.map(group => {
-              const category = group.filters.category;
-              const isExpanded = expanded.has(category);
-              return (
-                <tbody key={category}>
-                  <tr className="monthly-category">
-                    <th scope="row">
-                      <button type="button" className="monthly-toggle" aria-expanded={isExpanded} onClick={() => toggle(category)}>
-                        <i className={`bi bi-chevron-${isExpanded ? 'down' : 'right'}`} aria-hidden="true" />
-                        {group.name}
-                      </button>
-                    </th>
-                    <BreakdownAmounts row={group} months={months} mode={mode} onOpen={openTransactions} />
-                  </tr>
-                  {isExpanded && group.children.map(row => (
-                    <tr className="monthly-subcategory" key={row.filters.subcategory}>
-                      <th scope="row">{row.name}</th>
-                      <BreakdownAmounts row={row} months={months} mode={mode} parent={group.name} onOpen={openTransactions} />
-                    </tr>
+        <div className="monthly-breakdown-frame">
+          <div className="monthly-breakdown-scroll" ref={scrollArea} role="region" aria-label="Category breakdown table" tabIndex={0}>
+            <table ref={table} className="monthly-breakdown-table" aria-label="Totals by category, subcategory and month"
+              onMouseOver={event => highlightColumn(event.currentTarget, event.target.closest('td, th')?.cellIndex)}
+              onMouseLeave={event => highlightColumn(event.currentTarget)}>
+              <thead>
+                <tr>
+                  <th scope="col">Category / Subcategory</th>
+                  {months.map(({ key, label }) => (
+                    <th scope="col" key={key} aria-label={label} title={label}>{label.slice(0, 3)} '{key.slice(2, 4)}</th>
                   ))}
-                </tbody>
-              );
-            })}
-          </table>
+                  <th scope="col">Total</th>
+                </tr>
+                <tr className="monthly-total">
+                  <th scope="row">Total</th>
+                  <BreakdownAmounts row={total} months={months} mode={mode} onOpen={openTransactions} />
+                </tr>
+              </thead>
+              {groups.map(group => {
+                const category = group.filters.category;
+                const isExpanded = expanded.has(category);
+                return (
+                  <tbody key={category}>
+                    <tr className="monthly-category">
+                      <th scope="row">
+                        <button type="button" className="monthly-toggle" title={group.name} aria-expanded={isExpanded} onClick={() => toggle(category)}>
+                          <i className={`bi bi-chevron-${isExpanded ? 'down' : 'right'}`} aria-hidden="true" />
+                          <span className="monthly-row-name">{group.name}</span>
+                        </button>
+                      </th>
+                      <BreakdownAmounts row={group} months={months} mode={mode} onOpen={openTransactions} />
+                    </tr>
+                    {isExpanded && group.children.map(row => (
+                      <tr className="monthly-subcategory" key={row.filters.subcategory}>
+                        <th scope="row" title={row.name}><span className="monthly-row-name">{row.name}</span></th>
+                        <BreakdownAmounts row={row} months={months} mode={mode} parent={group.name} onOpen={openTransactions} />
+                      </tr>
+                    ))}
+                  </tbody>
+                );
+              })}
+            </table>
+            <div className="monthly-scrollbar-guard" aria-hidden="true" />
+          </div>
         </div>
       )}
       {!groups.length ? (
