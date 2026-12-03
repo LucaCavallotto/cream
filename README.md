@@ -6,8 +6,6 @@ A personal finance workspace that works with your local CSV files. Record transa
 
 Choose **Take a look around** to explore the demo with sample transactions.
 
-![cream Overview with demo data, showing net flow, monthly expenses and a 12-month cash flow chart](assets/img/overview.webp)
-
 ## Contents
 
 - [Run locally](#run-locally)
@@ -49,57 +47,37 @@ npm run preview
 
 ## Open your first file
 
-Use **Create a new file** to start from scratch, or **Open an existing file** to continue with a CSV. Choose **Take a look around** directly below the cards to explore with a sample dataset.
-
-The demo contains 14 months of fictional transactions. Try **Pro Analytics** in the desktop sidebar to compare recurring rent, one-off repairs and a fully refunded purchase. Search for `#rome-weekend` to see a trip across categories, try excluding **Investments** in Analytics, or open **Dataset Health** to inspect intentionally incomplete records and a possible duplicate classification.
-
-| Action | What happens |
+| Action | What to do |
 | --- | --- |
-| **Create New File** | Starts an empty dataset on a computer. Choose a filename; the required CSV headers are handled for you. |
-| **Browse Files** | Opens an existing compatible CSV. You can also drop a file anywhere in the window. |
-| **Take a look around** | Opens the synthetic sample dataset. You can experiment with changes on devices that support CSV editing. The demo stays read only on protected devices. |
+| **Create New File** | Start an empty dataset on a computer. Choose a filename and cream adds the CSV headers. |
+| **Browse Files** | Select an existing CSV, or drop it into the window. |
+| **Take a look around** | Open the sample dataset. Try searching for `#rome-weekend`, excluding **Investments** in Analytics, or reviewing sample issues in Dataset Health. Demo edits are temporary. |
 
-Existing files open in **Overview**, in **read-only mode**. On desktop, including narrow windows, click the lock button in the header to unlock editing; click it again to lock the file. Each newly opened file starts locked. You can keep working while another file loads; if there are pending edits when it is ready, confirm before replacing the current dataset. New files created on a computer start editable. Smartphones and iPad remain read only; supported Android tablets can unlock editing.
-
-The filename stays in the header. Click **cream** to return to Overview without closing the file or losing edits and filters. Use the **×** close control to close the file and return to the landing page.
+Existing files open in **Overview** in read-only mode. On an editing-capable device, click the lock in the header to unlock the file. New files start editable. Click **cream** to return to Overview or **Close File** to return to the landing page.
 
 ## Explore the workspace
 
-Use the desktop sidebar or smartphone bottom navigation to switch sections. Keyboard users can use arrow keys, Home and End when the tabs have focus.
-
-| Section | Use it to |
+| Section | What to do |
 | --- | --- |
-| **Overview** | See all-time net flow, income, expenses, this month's spending, recent activity and dataset health. Net flow is income minus expenses, not a bank-account balance. |
-| **Transactions** | Search descriptions, amounts, classifications, tags and notes; sort records; filter by category, parent-qualified subcategory, income/expense/zero amounts and inclusive local date bounds. On desktop, unlock the file to edit or use bulk actions. |
-| **Analytics** | Choose a period and explore cash flow, spending, income and tags. Expand **Exclude categories** for category/subcategory rules or **Exclude transactions** for individual records. |
-| **Pro Analytics** | Compare monthly category and subcategory totals from the desktop sidebar. Shares the period with Analytics and uses all valid records for that period. |
-| **Dataset Health** | See how many issues affect how many transactions. Open an affected record to inspect it or, when unlocked, correct it. Expand “What gets checked?” for the checks and the custom classifications found in your file. |
+| **Overview** | Check all-time income, expenses and net flow (income minus expenses). Select **This month** to open Analytics for the current month. |
+| **Transactions** | Search, sort or filter by category, subcategory, exact tag, amount type, date or **Need / Want**. Use **Clear** to reset the search and filters. |
+| **Analytics** | Choose **Time Period** and explore cash flow, spending, income and tags. Use **Show More** for the full breakdown and the magnifying glass to inspect matching transactions. Expand a tag to see its income and expenses. A transaction with multiple tags contributes its full amount to each tag. |
+| **Pro Analytics** | Open the desktop section to compare monthly category and subcategory totals. The period is shared with Analytics. |
+| **Dataset Health** | Open affected transactions to inspect or correct issues. Expand **What gets checked?** to see the checks and review custom classifications. |
 
-Use the category legend below the expenses pie chart to hide or show individual slices. This changes the chart only; use analytics exclusions to change which transactions contribute to totals.
-
-**This month** opens Analytics with **Current Month** selected. **IN & OUT** shows all valid transactions from the last 12 months. Click a month on desktop to inspect its transactions and use **Back to Overview** to return to the chart. On a smartphone, tap a month to see the amounts.
+In either cash flow chart, click a month on a computer to open the matching transactions, or tap a month on a smartphone to see the amounts. Use **Back to Overview** or **Back to Analytics** to return to the chart.
 
 ### Filters and analytics exclusions
 
-Transaction filters combine with search. Choose **Tag** to match an exact tag, including on transactions with multiple tags. Empty From/To controls show **Any date**, meaning no date limit is applied. Use **Need / Want** to show **Need**, **Want** or **Not classified** records; **All classifications** removes this restriction. Old CSV records without NeedWant are included in Not classified. Filter the unclassified records, unlock editing on desktop and use bulk selection to assign a value. Updated records immediately leave the list when they no longer match the filter. **Clear** resets the ledger's search and selectors. **Select all** in desktop bulk-edit mode selects only visible matching records.
+In **Analytics**, use **Exclude categories** for category or subcategory rules and **Exclude transactions** for individual records. Each panel’s **Include all** and **Exclude all** affect only that panel’s rules. Bulk exclusions in the transaction panel cover the entire dataset, even when search is active. Use **Review exclusions** to manage active rules.
 
-In Analytics, select **Time Period** above the two exclusion panels. Each panel starts with **Include all** (green) and **Exclude all** (red). These controls affect only their own type of exclusion: category controls keep individual selections, and transaction controls keep category rules. Bulk transaction actions cover the entire dataset, even when the transaction search is active. Records covered by a category rule stay excluded until that rule is removed. You cannot add the same category exclusion twice. The monthly comparison always compares the current and previous calendar months using the same exclusions.
+Exclusions apply to Analytics and its transaction drilldowns. Overview uses all valid records across the file, and Pro Analytics uses all valid records for the selected period. Invalid dates and amounts stay outside calculations until corrected. Filters and exclusions reset when a file is opened, closed or the page reloads.
 
-**Period highlights** shows the three largest category/subcategory pairs for spending and income in Analytics and the largest of each in Overview, with their shares of the period. It also shows the tag with the largest net deficit and the tag with the largest net surplus. Exclusions apply to highlights in Analytics. Use the magnifying glass to inspect the matching records.
+### Pro Analytics
 
-In **Tags Breakdown**, tags are ordered by signed net balance, from the largest deficit to the highest surplus. The displayed balance keeps its sign and uses green for positive, red for negative and neutral text for zero. Expand a tag to see its balance, income and expenses, with subcategories listed directly under each spending category. The breakdown follows the selected period and exclusions. A transaction with multiple tags contributes its full amount to each tag.
+Choose **Overall** for all months, or select a shorter period. Use **Net**, **Spending** or **Income** to choose which amounts to compare. Expand a category to see its subcategories, or use **Expand all** and **Collapse all**.
 
-The magnifying glasses in breakdowns open the exact category/subcategory or tag, matching the source period, amount sign and exclusions. **Monthly Cash Flow Trend** follows **Time Period** at the top of Analytics. On a smartphone, tap a month in either cash flow chart to see its income and expenses in a tooltip. On a computer, hover to see the amounts or click to open the month's transactions within the chart's period and exclusions. **Back to Analytics** restores the analysis and the previous ledger search, sorting and filters. The selected category, subcategory, tag, type and date range appear in **Transaction filters**, where you can adjust them. **Clear** also removes the analytics exclusions from this ledger view.
-
-Open **Pro Analytics** under **Analytics** in the desktop sidebar to see the category breakdown. The tab is available on computers when the window is at least 768 px wide. Changing **Time Period** or the specific month in either section updates both. **Overall**, the default, shows all months present in the file. The category labels, month headings, top totals and right-hand **Total** column stay visible during scrolling. Expand individual categories or use **Expand all** and **Collapse all** to show or hide subcategories. The view opens in **Net**. Switch to **Spending** or **Income** to see outflows or inflows. Fixed euro bands make the red and green heatmap comparable across months. A dash means no matching transactions, while a zero balance can contain offsetting entries. Click a month or period total to inspect its transactions. **Back to Pro Analytics** restores the expanded rows and table position.
-
-Use **Sort by** to order categories and their subcategories by name or by signed total in the selected mode. The default, **Amount (absolute)**, puts the largest amounts first regardless of sign. Hover over a truncated category or subcategory name to read it in full. A shadow beside a fixed column indicates more months on that side. The sidebar uses icons throughout **Pro Analytics** to give the table more space.
-
-Each breakdown shows up to eight rows initially. Use **Show More** to see the rest of that list.
-
-A yellow notice in Analytics counts active category, subcategory and individual transaction exclusions. Expand **Show details** to inspect classification rules, or choose **Review exclusions** to open the relevant controls without resetting your selections.
-
-Exclusions apply only to Analytics and its transaction drilldowns. Overview and the ticker use all valid records across the entire file. Pro Analytics uses all valid records for the selected period. Recent activity and Dataset Health cover every record. Invalid dates and amounts stay outside calculations until corrected. Filters and exclusions reset when a file is opened, closed or the page reloads.
+Use **Sort by** to order categories and subcategories by name or by signed total. The default **Amount (absolute)** puts the largest amounts first regardless of sign. A dash means no matching transactions. A zero can include offsetting entries. Click a month or period total to inspect its transactions and use **Back to Pro Analytics** to resume your comparison.
 
 ### Optional Need / Want classification
 
@@ -109,11 +87,9 @@ Overview shows all-time spending across the three groups; Analytics uses the sel
 
 Old seven-column CSVs remain supported. Saving exports an eighth column, `NeedWant`, containing blank, `need` or `want`. Import accepts these values without case sensitivity; other values produce an import error without replacing the open file.
 
-### Appearance and dates
+### Dates
 
-Appearance follows your system's light/dark and reduced-motion preferences. With a file open, the ticker shows all-time totals, leading categories and monthly highlights. Click or tap the ticker to pause or resume it, or use Enter/Space when it has keyboard focus.
-
-Transaction dates use the device timezone: **DD-MM-YYYY HH:MM** in the ledger, with seconds shown in details. The editor uses that same local timezone. Times that do not exist during a daylight-saving change must be corrected before saving. The CSV and Quick Input use ISO timestamps; original offsets and fractional seconds are preserved when the date/time is not edited.
+Enter dates in the device’s local timezone in the editor. Use ISO dates or timestamps for CSV and Quick Inline Entry. Existing timestamp offsets and fractional seconds are preserved when you edit other fields.
 
 ## Add, classify and edit transactions
 
@@ -200,7 +176,7 @@ There is no automatic session recovery after reloading or closing the page. Keep
 
 ## Smartphones and Home Screen
 
-Smartphones, including Android, and iPad use protected **read-only** mode. You can browse records, search, sort, filter, change analytics exclusions and inspect Dataset Health. On the landing page, open an existing CSV or explore the demo. Create, edit and save your file on a computer; protected devices do not show the new-file section. Tap **Read only** in the header for an explanation.
+Smartphones, including Android, and iPad use protected **read-only** mode. You can browse records, search, sort, filter, change analytics exclusions and inspect Dataset Health. On the landing page, open an existing CSV or explore the demo. Create, edit and save your file on a computer. Supported Android tablets can also edit.
 
 On iPhone, open the site in Safari and use **Share → Add to Home Screen**. The shortcut provides no offline storage or CSV sync. If the icon is out of date, remove the shortcut and add it again.
 
@@ -238,7 +214,7 @@ Financial data is processed locally in the browser. There is no account, automat
 ```text
 src/                       React app, components and hooks
 assets/js/                 CSV, catalog, validation, analytics and reducer logic
-assets/css/style.css       Responsive styling and system themes
+assets/css/style.css       App styles
 public/                    Static assets copied unchanged into the build
   data/categories.json     Suggested classifications
   demo.csv                 Synthetic sample dataset
