@@ -315,7 +315,6 @@ test('mobile chart legends stay readable and health review controls keep a fixed
     const secondBox = await controls.nth(1).boundingBox();
     expect(firstBox.x).toBe(secondBox.x);
     expect(firstBox.width).toBe(secondBox.width);
-    await expect(page.locator('#cleanupStatus')).toHaveCSS('font-size', '17px');
   }
 });
 

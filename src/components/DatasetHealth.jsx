@@ -56,7 +56,7 @@ export default function DatasetHealth({
           review, not blocked transactions.
         </p>
         <p>
-          A transaction can have several issues. Transactions to review counts each affected record once. Issues found counts each individual problem. Checks cover the entire open dataset, independently of search and
+          The Needs review summary shows the number of issues and how many transactions have them. A transaction can have several issues. Checks cover the entire open dataset, independently of search and
           analytics filters. Invalid dates and amounts stay outside analytics
           until corrected. Corrections stay in memory until Save Changes; Undo
           Changes restores your last saved data.
@@ -70,29 +70,35 @@ export default function DatasetHealth({
       <div className="health-summary" aria-live="polite">
         {[
           ['cleanupTotal', 'Total transactions', report.total, ''],
-          ['cleanupCustom', 'Transactions with custom classifications', report.customRows.length, ''],
           ['cleanupClean', 'No detected issues', report.clean, 'text-success'],
-          [
-            'cleanupDirty',
-            'Transactions to review',
-            report.dirty.length,
-            'text-warning',
-          ],
-          ['cleanupIssueCount', 'Issues found', report.issueCount, report.issueCount ? 'text-danger' : ''],
         ].map(([id, label, value, color]) => (
           <div key={id}>
-            <h6 className={id === 'cleanupIssueCount' && value > 0 ? 'text-danger' : 'text-muted'}>{label}</h6>
-            <p id={id} className={`h3 mb-0 ${color}`}>
-              {id === 'cleanupCustom' ? <button type="button" className="health-summary-link" aria-label="Show transactions with custom classifications" onClick={() => { setFilter('custom'); setLimit(50); setSelected(null); }}>{value}</button> : value}
-            </p>
+            <h6 className="text-muted">{label}</h6>
+            <p id={id} className={`h3 mb-0 ${color}`}>{value}</p>
           </div>
         ))}
+        <div>
+          <h6 className={report.issueCount ? 'text-danger' : 'text-muted'}>Needs review</h6>
+          <p className="h3 mb-0 health-summary-review">
+            <span>
+              <span id="cleanupIssueCount" className={report.issueCount ? 'text-danger' : undefined}>{report.issueCount}</span>
+              {' '}<span className="health-review-text">{report.issueCount === 1 ? 'issue' : 'issues'}</span>
+            </span>
+            {' '}<span className="health-review-text">
+              in <span id="cleanupDirty">{report.dirty.length}</span>
+              {' '}{report.dirty.length === 1 ? 'transaction' : 'transactions'}
+            </span>
+          </p>
+        </div>
+        <div>
+          <h6 className="text-warning">Transactions with custom classifications</h6>
+          <p id="cleanupCustom" className="h3 mb-0 text-warning">
+            <button type="button" className="health-summary-button" aria-label="Show transactions with custom classifications" onClick={() => { setFilter('custom'); setLimit(50); setSelected(null); }}>
+              {report.customRows.length}
+            </button>
+          </p>
+        </div>
       </div>
-      <p id="cleanupStatus" role="status">
-        {report.total
-          ? `${Math.round((report.clean / report.total) * 100)}% of transactions have no detected issues.`
-          : 'No transactions to check. Open a CSV or add transactions to get started.'}
-      </p>
       <div className="mb-3" style={{ maxWidth: 420 }}>
         <label htmlFor="cleanupFilter" className="form-label">
           Filter by issue

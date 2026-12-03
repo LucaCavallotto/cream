@@ -11,7 +11,7 @@ test('analytics KPI pairs share rows beside a centered balance and stack on narr
     await tab(page, section);
     const panel = page.getByRole('region', { name: 'Period highlights' });
     for (const [heading, size] of [
-      ['Top spending', '21px'], ['Top income', '21px'],
+      ['Top spending category', '21px'], ['Top income category', '21px'],
       ['Top spending tag', '19px'], ['Top income tag', '19px'],
     ]) {
       const title = panel.getByRole('heading', { name: heading, exact: true });

@@ -36,17 +36,24 @@ test('analytics stacks cards in narrow windows and ranks tags by the visible amo
     const [spending, income, tags] = await Promise.all((await cards.all()).map(card => card.boundingBox()));
     const pie = await page.locator('.chart-card-pie').boundingBox();
     const need = await page.locator('#analytics-tab-pane .need-want-summary').boundingBox();
+    const health = await page.locator('#analytics-tab-pane .health-spotlight').boundingBox();
     const trend = await page.locator('.chart-card-line').boundingBox();
     expect(need.y).toBeGreaterThanOrEqual(trend.y + trend.height);
     expect(need.x).toBe(trend.x);
-    expect(spending.y).toBeGreaterThanOrEqual(Math.max(need.y + need.height, pie.y + pie.height));
+    expect(spending.y).toBeGreaterThanOrEqual(health.y + health.height);
     if (width < 768) {
       expect(pie.y).toBeGreaterThanOrEqual(need.y + need.height);
       expect(pie.width).toBe(trend.width);
     } else {
       expect(pie.y).toBe(need.y);
-      expect(pie.x + pie.width).toBeCloseTo(trend.x + trend.width, 0);
     }
+    if (width < 1200) {
+      expect(health.y).toBeGreaterThanOrEqual(pie.y + pie.height);
+    } else {
+      expect(health.y).toBe(pie.y);
+      expect(health.x).toBeGreaterThanOrEqual(pie.x + pie.width);
+    }
+    expect(health.x + health.width).toBeCloseTo(trend.x + trend.width, 0);
     if (width < 1200) {
       expect(income.y).toBeGreaterThanOrEqual(spending.y + spending.height);
       expect(tags.y).toBeGreaterThanOrEqual(income.y + income.height);

@@ -25,6 +25,7 @@ test('cream opens the bundled demo in Overview and the shortcuts reach real data
     .getByRole('button', { name: 'Review dataset', exact: false })
     .click();
   await expect(page.locator('#cleanupDirty')).toHaveText('8');
+  await expect(page.locator('.health-summary-review')).toHaveText('9 issues in 8 transactions');
   await expect(page.locator('#cleanupCustom')).toHaveText('3');
   await tab(page, 'Overview');
   await page.locator('.recent-transaction').first().click();
@@ -299,11 +300,17 @@ test('LAN-compatible IDs support CSV import, manual and multiline entry, and dow
 });
 
 test('issue counts highlight problems and the cream logo returns to Overview without discarding edits', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await launch(page);
   await openRows(page, [row('Needs review', -1, 'Unknown', '')]);
   await tab(page, 'Dataset Health');
   await expect(page.locator('#cleanupIssueCount')).toHaveClass(/text-danger/);
-  await expect(page.getByRole('heading', { name: 'Issues found', exact: true })).toHaveClass(/text-danger/);
+  await expect(page.locator('#cleanupDirty')).toHaveCSS('color', 'rgb(89, 95, 89)');
+  await expect(page.locator('#cleanupCustom button')).toHaveCSS('color', 'rgb(145, 102, 32)');
+  await expect(page.locator('#cleanupCustom button')).toHaveCSS('text-decoration-line', 'none');
+  await expect(page.getByRole('heading', { name: 'Transactions with custom classifications', exact: true })).toHaveClass(/text-warning/);
+  await expect(page.locator('.health-summary-review')).toHaveText('1 issue in 1 transaction');
+  await expect(page.getByRole('heading', { name: 'Needs review', exact: true })).toHaveClass(/text-danger/);
   await addModal(page);
   await page.locator('#inlineInput').fill('2026-11-18, -1, Pending');
   await page.getByRole('button', { name: 'Save Transaction', exact: true }).click();
@@ -387,6 +394,7 @@ test('working text is comfortably sized and the overview balance separates sign 
   expect(value.x - (currency.x + currency.width)).toBeGreaterThan(3);
   await expect(page.locator('#overview-tab-pane h1')).toHaveText('Overview');
   await expect(page.locator('#overview-tab-pane .page-description')).toHaveText('Income, spending and dataset health at a glance.');
+  await expect(page.getByText('All included data', { exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await tab(page, 'Transactions');
   await expect(page.locator('.mobile-visible .fw-bold.text-truncate')).toHaveCSS('font-size', '16px');
@@ -482,19 +490,67 @@ test('workspace headings pair section names with one helpful subtitle', async ({
 test('desktop Dataset Health card uses a prominent contained percentage graphic', async ({ page }) => {
   await launch(page); await openRows(page, [row('Clean'), row('Review', -1, '', '')]);
   await tab(page, 'Overview');
+  const overview = page.locator('#overview-tab-pane');
   for (const width of [1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1080 });
-    const panel = await page.locator('.health-spotlight').boundingBox();
-    const ring = await page.locator('.health-ring').boundingBox();
+    const panel = await overview.locator('.health-spotlight').boundingBox();
+    const ring = await overview.locator('.health-ring').boundingBox();
     expect(ring.width).toBeGreaterThanOrEqual(160);
     expect(ring.width).toBeLessThanOrEqual(224);
     expect(ring.height / panel.height).toBeGreaterThan(.25);
     expect(ring.x).toBeGreaterThanOrEqual(panel.x);
     expect(ring.x + ring.width).toBeLessThanOrEqual(panel.x + panel.width);
-    const caption = await page.locator('.health-ring-caption').boundingBox();
+    const caption = await overview.locator('.health-ring-caption').boundingBox();
     expect(caption.y).toBeGreaterThanOrEqual(ring.y + ring.height);
   }
-  await expect(page.locator('.health-spotlight h2')).toHaveText('Dataset health');
+  await expect(overview.locator('.health-spotlight h2')).toHaveText('Dataset health');
+});
+
+test('Overview and Analytics share the full dataset health report and card colors', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await launch(page);
+  await openRows(page, [
+    ...Array.from({ length: 200 }, (_, i) => row(`Clean ${i}`)),
+    row('Review', -1, '', '', '2026-10-10'),
+    row('Salary', 100, 'Income', 'Salary'),
+  ]);
+  for (const [name, id] of [['Overview', 'overview'], ['Analytics', 'analytics']]) {
+    await tab(page, name);
+    const pane = page.locator(`#${id}-tab-pane`);
+    if (name === 'Analytics') await pane.locator('#analyticsTimePeriod').selectOption('current_month');
+    await expect(pane.locator('.health-ring')).toHaveText('99%');
+    await expect(pane.locator('.health-ring-caption')).toHaveText('1 of 202 transactions to review.');
+    await expect(pane.locator('.need-want-row-want h3')).toHaveCSS('color', 'rgb(193, 62, 59)');
+    for (const [kind, color] of [['spending', 'rgb(193, 62, 59)'], ['income', 'rgb(20, 122, 75)']]) {
+      await expect(pane.getByRole('heading', { name: `Top ${kind} category`, exact: true })).toHaveCSS('color', color);
+      await expect(pane.getByRole('heading', { name: `Top ${kind} tag`, exact: true })).toHaveCSS('color', color);
+      await expect(pane.locator(`.highlight-${kind} .highlight-label`).first()).toHaveCSS('color', 'rgb(22, 24, 23)');
+      await expect(pane.locator(`.highlight-${kind} .highlight-amount`).first()).toHaveCSS('color', color);
+    }
+  }
+  await page.getByRole('tabpanel', { name: 'Analytics' }).getByRole('button', { name: 'Review dataset' }).click();
+  await expect(page.locator('.health-summary h6')).toHaveText([
+    'Total transactions', 'No detected issues', 'Needs review', 'Transactions with custom classifications',
+  ]);
+  await expect(page.locator('#cleanupStatus')).toHaveCount(0);
+});
+
+test('the editable desktop ledger keeps amounts and actions in view with long transaction fields', async ({ page }) => {
+  await launch(page);
+  await openRows(page, [{
+    ...row('Example transaction with a long description', -9876543210.12, 'LongCategory'.repeat(10), 'LongSubcategory'.repeat(10)),
+    Tags: '#' + 'longtag'.repeat(20),
+    Notes: 'A note with extra details. '.repeat(20),
+  }]);
+  const table = page.locator('#transactionsTable');
+  for (const width of [768, 900, 1024, 1200, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await table.evaluate(el => el.parentElement.scrollWidth <= el.parentElement.clientWidth)).toBe(true);
+    for (const selector of ['.amount-cell', '.btn-edit', '.btn-del']) {
+      const bounds = await table.locator(selector).boundingBox();
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+    }
+  }
 });
 
 test('desktop navigation stays anchored and file status stays beside the filename', async ({ page }) => {

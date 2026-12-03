@@ -8,6 +8,7 @@ import { formatDate } from '../../assets/js/dateTime.js';
 import Money from './Money.jsx';
 import { getCategoryMeta } from '../../assets/js/categoryMeta.js';
 import PeriodHighlights from './PeriodHighlights.jsx';
+import DatasetHealthCard from './DatasetHealthCard.jsx';
 
 function CardCallout({ children, onClick }) {
   return <div className="card-callout"><button type="button" onClick={onClick}>{children}<span aria-hidden="true">↗</span></button></div>;
@@ -32,9 +33,6 @@ export default function Overview({
       compareTransactions(a, b, { column: 'Date', direction: 'desc' }),
     )
     .slice(0, 5);
-  const cleanPercent = health.total
-    ? Math.round((health.clean / health.total) * 100)
-    : 0;
   const comparison =
     model.previous > 0
       ? `${model.percent > 0 ? '+' : ''}${model.percent.toFixed(1)}%`
@@ -46,16 +44,6 @@ export default function Overview({
           <h1>Overview</h1>
           <p className="page-description">Income, spending and dataset health at a glance.</p>
         </div>
-        <span className="date-stamp">
-          {new Date().toLocaleDateString('en-GB', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })}
-          <span>
-            <span className="status-dot" /> All included data
-          </span>
-        </span>
       </div>
       <div className="overview-hero-grid">
         <section className="net-hero" aria-label="All-time cash flow">
@@ -132,31 +120,7 @@ export default function Overview({
           <AnalyticsChart type="line" model={flowModel} active={active} theme={theme} reducedMotion={reducedMotion} id="overviewCashFlowChart" onDrilldown={onDrilldown} />
           <CardCallout onClick={() => onAnalytics('last_12_months')}>Explore cash flow</CardCallout>
         </section>
-        <section className="cream-panel health-spotlight">
-          <div className="panel-kicker">
-            <h2>Dataset health</h2>
-            <i className="bi bi-shield-check" aria-hidden="true" />
-          </div>
-          <p className="card-description">Check completeness and classifications.</p>
-          <div
-            className="health-ring"
-            style={{ '--clean-percent': `${cleanPercent}%` }}
-          >
-            <span>
-              {health.total ? `${cleanPercent}%` : '—'}
-
-            </span>
-          </div>
-          <p className="health-ring-caption">No detected issues</p>
-          <p>
-            {!health.total
-              ? 'No transactions.'
-              : health.dirty.length
-                ? `${health.dirty.length} ${health.dirty.length === 1 ? 'transaction' : 'transactions'} to review.`
-                : 'No records to review.'}
-          </p>
-          <CardCallout onClick={() => onTab('Dataset Health')}>Review dataset</CardCallout>
-        </section>
+        <DatasetHealthCard health={health} onReview={() => onTab('Dataset Health')} />
         <NeedWantSummary rows={model.selection.included} />
       </div>
       <PeriodHighlights

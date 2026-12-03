@@ -33,9 +33,8 @@ test('Overview callouts route to matching analytics periods and use the shared c
   await expect(highlights.locator('ol')).toHaveCount(0);
   await expect(highlights.locator('ul > li')).toHaveCount(2);
   await expect(highlights.locator('ul').first()).toHaveCSS('list-style-type', 'none');
-  await expect(page.locator('.health-ring')).not.toContainText('no issues');
-  const ring = await page.locator('.health-ring').boundingBox();
-  const caption = await page.locator('.health-ring-caption').boundingBox();
+  const ring = await page.locator('.overview .health-ring').boundingBox();
+  const caption = await page.locator('.overview .health-ring-caption').boundingBox();
   expect(caption.y).toBeGreaterThanOrEqual(ring.y + ring.height);
   await page.getByRole('button', { name: 'This month.', exact: true }).click();
   await expect(page.locator('#analyticsTimePeriod')).toHaveValue('current_month');

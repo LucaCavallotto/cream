@@ -7,6 +7,7 @@ import { isValidTransactionDate } from '../../assets/js/datasetHealth.js';
 import AnalyticsFilters from './AnalyticsFilters.jsx';
 import Money from './Money.jsx';
 import MonthlyBreakdown from './MonthlyBreakdown.jsx';
+import DatasetHealthCard from './DatasetHealthCard.jsx';
 import { analyticsMonthKey } from '../../assets/js/analyticsScope.js';
 
 function ChartCard({ type, model, active, theme, reducedMotion, onDrilldown }) {
@@ -263,6 +264,8 @@ export default function Analytics({
   dispatch,
   onDrilldown,
   onView,
+  health,
+  onReviewHealth,
   onReviewExclusions,
   active,
   theme,
@@ -456,6 +459,7 @@ export default function Analytics({
           theme={theme}
           reducedMotion={reducedMotion}
         />
+        <DatasetHealthCard health={health} onReview={onReviewHealth} />
       </div>
       <div className="analytics-breakdowns">
         <Breakdown

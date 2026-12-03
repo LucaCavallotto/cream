@@ -666,6 +666,8 @@ export default function App() {
                         reducedMotion={reducedMotion}
                         onDrilldown={openDrilldown}
                         onView={view => changeTab('Analytics', view)}
+                        health={health}
+                        onReviewHealth={() => changeTab('Dataset Health')}
                         onReviewExclusions={reviewExclusions}
                       />
                     </Suspense>

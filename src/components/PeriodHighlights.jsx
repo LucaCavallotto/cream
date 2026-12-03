@@ -11,8 +11,8 @@ function ViewTransactions({ name, scope, onDrilldown }) {
 export default function PeriodHighlights({ model, onDrilldown, active, compact = false }) {
   const List = compact ? 'ul' : 'ol';
   const sections = [
-    { heading: 'Top spending', kind: 'expenses', groups: model.spending, total: model.expenses },
-    { heading: 'Top income', kind: 'income', groups: model.incomeGroups, total: model.income },
+    { heading: 'Top spending category', kind: 'expenses', groups: model.spending, total: model.expenses },
+    { heading: 'Top income category', kind: 'income', groups: model.incomeGroups, total: model.income },
   ];
   return (
     <section className="cream-panel period-highlights" aria-labelledby={compact ? 'overviewHighlightsHeading' : 'highlightsHeading'}>
@@ -20,6 +20,7 @@ export default function PeriodHighlights({ model, onDrilldown, active, compact =
       <div className="highlights-columns">
         {sections.map(({ heading, kind, groups, total }) => {
           const spending = kind === 'expenses';
+          const tagHeading = spending ? 'Top spending tag' : 'Top income tag';
           const ranked = groups.flatMap(group => group.subcategories.map(([subcategory, amount]) => ({
             category: group.name, subcategory, amount,
           }))).sort((a, b) => b.amount - a.amount || a.category.localeCompare(b.category) || a.subcategory.localeCompare(b.subcategory)).slice(0, 3);
@@ -48,13 +49,13 @@ export default function PeriodHighlights({ model, onDrilldown, active, compact =
               })}
             </List> : <p className="highlight-empty">No {kind} in this period.</p>}
             <div className="highlight-tag">
-              <h4>{spending ? 'Top spending tag' : 'Top income tag'}</h4>
+              <h4>{tagHeading}</h4>
               {topTags.length ? topTags.map(tag => <div key={tag.name} className="highlight-row">
                 <span className="highlight-label">{tag.name}</span>
                 <div className="highlight-amount">
                   <Money value={tag.income - tag.expenses} signed fit={active} />
                 </div>
-                <ViewTransactions name={tag.name} scope={{ kind: 'tags', tag: tag.name, side: kind, label: tag.name + ' · ' + heading }} onDrilldown={onDrilldown} />
+                <ViewTransactions name={tag.name} scope={{ kind: 'tags', tag: tag.name, side: kind, label: tag.name + ' · ' + tagHeading }} onDrilldown={onDrilldown} />
               </div>) : <p className="highlight-empty">No tagged {spending ? 'expenses' : 'income'}.</p>}
             </div>
           </div>;

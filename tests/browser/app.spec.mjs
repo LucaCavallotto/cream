@@ -136,6 +136,7 @@ test('Dataset Health repairs invalid source values and undo restores the report'
   await tab(page, 'Dataset Health');
   await expect(page.locator('#cleanupDirty')).toHaveText('1');
   await expect(page.locator('#cleanupIssueCount')).toHaveText('2');
+  await expect(page.locator('.health-summary-review')).toHaveText('2 issues in 1 transaction');
   await page.getByRole('button', { name: 'Review / Edit transaction 1', exact: true }).click();
   await expect(page.locator('#expenseModal')).toHaveCSS('opacity', '1');
   await expect(page.locator('#transactionHealthIssues')).toContainText('12oops');
