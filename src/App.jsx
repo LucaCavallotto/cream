@@ -40,12 +40,12 @@ import { analyticsMonthKey } from '../assets/js/analyticsScope.js';
 const Analytics = lazy(() => import('./components/Analytics.jsx'));
 const MonthlyBreakdown = lazy(() => import('./components/MonthlyBreakdown.jsx'));
 
-const breakdownTab = 'Category breakdown';
+const breakdownTab = 'Pro Analytics';
 const tabs = [
   ['Overview', 'overview', 'bi-grid-1x2'],
   ['Transactions', 'list', 'bi-list-ul'],
   ['Analytics', 'analytics', 'bi-graph-up'],
-  [breakdownTab, 'breakdown', 'bi-table', 'Categories'],
+  [breakdownTab, 'breakdown', 'bi-table'],
   ['Dataset Health', 'cleanup', 'bi-shield-check', 'Health'],
 ];
 
@@ -55,7 +55,6 @@ export default function App() {
   );
   const [exclusionReview, setExclusionReview] = useState(null);
   const reviewExclusions = () => {
-    changeTab('Analytics');
     setExclusionReview(previous => ({ sessionId: state.sessionId, sequence: (previous?.sequence || 0) + 1 }));
   };
   const chrome = useRef(null);
@@ -79,14 +78,21 @@ export default function App() {
     .filter(transaction => isValidTransactionDate(transaction.DateTime))
     .map(transaction => analyticsMonthKey(new Date(transaction.DateTime))))].sort().reverse(), [state.transactions]);
   const selectedMonth = datasetMonths.includes(state.analyticsMonth) ? state.analyticsMonth : datasetMonths[0] || '';
-  const analytics = useMemo(
-    () => analyticsModel(state.transactions, state.analyticsExclusions, state.analyticsPeriod, selectedMonth),
-    [state.transactions, state.analyticsExclusions, state.analyticsPeriod, selectedMonth],
-  );
   const periodControls = { period: state.analyticsPeriod, month: selectedMonth, months: datasetMonths, dispatch };
+  const fullPeriodAnalytics = useMemo(
+    () => analyticsModel(state.transactions, undefined, state.analyticsPeriod, selectedMonth),
+    [state.transactions, state.analyticsPeriod, selectedMonth],
+  );
+  const hasExclusions = Object.values(state.analyticsExclusions).some(values => values.size > 0);
+  const analytics = useMemo(
+    () => hasExclusions
+      ? analyticsModel(state.transactions, state.analyticsExclusions, state.analyticsPeriod, selectedMonth)
+      : fullPeriodAnalytics,
+    [hasExclusions, fullPeriodAnalytics, state.transactions, state.analyticsExclusions, state.analyticsPeriod, selectedMonth],
+  );
   const model = useMemo(
-    () => overviewModel(state.transactions, state.analyticsExclusions),
-    [state.transactions, state.analyticsExclusions],
+    () => overviewModel(state.transactions),
+    [state.transactions],
   );
   const health = useMemo(
     () => analyzeDataset(state.transactions, state.suggestedCategories),
@@ -379,6 +385,7 @@ export default function App() {
   }
   const refreshPage = useEffectEvent(() => leaveFile('reload'));
   useEffect(() => {
+    if (!state.fileName) return;
     function onKeyDown(event) {
       const reload = event.key === 'F5' || (event.key.toLowerCase() === 'r' && (event.ctrlKey || event.metaKey));
       if (!reload || event.altKey || event.shiftKey) return;
@@ -387,7 +394,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [state.fileName]);
   function openModal(transaction, returnFocus) {
     if (viewOnly && !transaction) return;
     setModal({ transaction, returnFocus });
@@ -562,7 +569,7 @@ export default function App() {
                   role="tab"
                   aria-controls={`${id}-tab-pane`}
                   aria-selected={state.tab === name}
-                  aria-label={name === breakdownTab ? label : name}
+                  aria-label={name}
                   title={name}
                   tabIndex={state.tab === name ? 0 : -1}
                   onClick={() => changeTab(name)}
@@ -644,7 +651,7 @@ export default function App() {
                   aria-labelledby={`${id}-tab`}
                   tabIndex="0"
                 >
-                  {(name === 'Overview' || name === 'Analytics') &&
+                  {name === 'Analytics' &&
                     <ExclusionsNotice exclusions={state.analyticsExclusions} onReview={reviewExclusions} />}
                   {name === 'Overview' ? (
                     <Overview
@@ -692,11 +699,10 @@ export default function App() {
                       />
                     </Suspense>
                   ) : name === breakdownTab ? (
-                    <Suspense fallback={<p role="status">Loading category breakdown…</p>}>
-                      <MonthlyBreakdown model={analytics} selectedMonth={selectedMonth} datasetMonths={datasetMonths}
+                    <Suspense fallback={<p role="status">Loading Pro Analytics…</p>}>
+                      <MonthlyBreakdown model={fullPeriodAnalytics} selectedMonth={selectedMonth} datasetMonths={datasetMonths}
                         active={monthlyBreakdownActive} onDrilldown={openDrilldown}
-                        hasExclusions={Object.values(state.analyticsExclusions).some(values => values.size > 0)}
-                        onReviewExclusions={reviewExclusions} periodControls={<AnalyticsPeriodControls {...periodControls} matrix />} />
+                        periodControls={<AnalyticsPeriodControls {...periodControls} matrix />} />
                     </Suspense>
                   ) : (
                     <DatasetHealth

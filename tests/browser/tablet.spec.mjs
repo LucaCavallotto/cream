@@ -20,7 +20,7 @@ test('category breakdown stays out of tablet navigation in both orientations', a
   for (const viewport of [{ width, height }, { width: height, height: width }]) {
     await page.setViewportSize(viewport);
     await expect(page.getByRole('tab')).toHaveCount(4);
-    await expect(page.getByRole('tab', { name: 'Categories' })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Pro Analytics' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Category breakdown' })).toHaveCount(0);
     await expect(page.getByRole('tab', { name: 'Analytics', exact: true })).toHaveAttribute('aria-selected', 'true');
   }

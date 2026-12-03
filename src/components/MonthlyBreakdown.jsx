@@ -41,7 +41,7 @@ function BreakdownAmounts({ row, months, mode, parent, onOpen }) {
   });
 }
 
-export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, active, hasExclusions, periodControls, onReviewExclusions, onDrilldown }) {
+export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, active, periodControls, onDrilldown }) {
   const [mode, setMode] = useState('net');
   const [order, setOrder] = useState('magnitude');
   const [expanded, setExpanded] = useState(new Set());
@@ -127,11 +127,8 @@ export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, 
     <section className="monthly-breakdown" aria-labelledby="category-breakdown">
       <div className="monthly-breakdown-heading">
         <div className="monthly-title">
-          <h1 id="category-breakdown">Category breakdown</h1>
-          <div className="monthly-period">
-            {periodControls}
-            {hasExclusions && <button type="button" className="btn btn-link monthly-review" onClick={onReviewExclusions}>Review exclusions</button>}
-          </div>
+          <h1 id="category-breakdown">Pro Analytics</h1>
+          {periodControls}
         </div>
         <div className="monthly-actions">
           <div className="monthly-sort">
@@ -210,7 +207,7 @@ export default function MonthlyBreakdown({ model, selectedMonth, datasetMonths, 
         </div>
       )}
       {!groups.length ? (
-        <p className="monthly-empty mt-3" role="status">No transactions match this mode, period and exclusions.</p>
+        <p className="monthly-empty mt-3" role="status">No transactions match this mode and period.</p>
       ) : (
         <div className="monthly-legend" aria-label="Heatmap scale">
           {mode === 'net' ? <span>Red · Outflow / Green · Inflow</span> : <span>{mode === 'income' ? 'Income' : 'Spending'}</span>}

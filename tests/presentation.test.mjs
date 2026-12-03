@@ -6,7 +6,6 @@ import {
   overviewModel,
 } from '../assets/js/presentation.js';
 import { chartConfig } from '../assets/js/analyticsModel.js';
-import { createAnalyticsExclusions } from '../assets/js/analyticsScope.js';
 
 const now = new Date('2026-11-18T12:00:00+01:00');
 const row = (id, Amount, Category = 'Bar') => ({
@@ -28,31 +27,25 @@ test('money presentation preserves signs, zero, decimals and English grouping', 
   assert.equal(formatMoney(-0, true), '€0.00');
 });
 
-test('overview and ticker share analytics exclusions and omit invalid source values without changing the dataset', () => {
+test('overview and ticker count all valid transactions without changing the dataset', () => {
   const rows = [
     row('salary', 1000, 'Income'),
     row('coffee', -10),
     row('etf', -500, 'Investments'),
     row('invalid', 'bad'),
   ];
-  const before = structuredClone(rows),
-    exclusions = createAnalyticsExclusions();
-  exclusions.categories.add('Investments');
-  const model = overviewModel(rows, exclusions, now);
-  assert.equal(model.net, 990);
-  assert.equal(model.expenses, 10);
+  const before = structuredClone(rows);
+  const model = overviewModel(rows, now);
+  assert.equal(model.net, 490);
+  assert.equal(model.expenses, 510);
   const items = datasetTicker(model);
-  assert.equal(items.find((item) => item.key === 'net').value, '+€990.00');
+  assert.equal(items.find((item) => item.key === 'net').value, '+€490.00');
   assert.equal(
     items.find((item) => item.key === 'records').value,
-    '2 transactions',
-  );
-  assert.equal(
-    items.find((item) => item.key === 'excluded').value,
-    '1 transaction',
+    '3 transactions',
   );
   assert.equal(items.find((item) => item.key === 'invalid').value, '1 record');
-  assert(!items.some((item) => item.label === 'INVESTMENTS'));
+  assert(items.some((item) => item.label === 'INVESTMENTS'));
   assert.deepEqual(rows, before);
 });
 
@@ -61,7 +54,6 @@ test('ticker distinguishes negative and zero flow and limits the category strip 
     Array.from({ length: 7 }, (_, i) =>
       row(`expense${i}`, -(i + 1), `Category ${i}`),
     ),
-    createAnalyticsExclusions(),
     now,
   );
   const items = datasetTicker(model);
@@ -73,7 +65,7 @@ test('ticker distinguishes negative and zero flow and limits the category strip 
     ['CATEGORY 6', 'CATEGORY 5', 'CATEGORY 4', 'CATEGORY 3'],
   );
   const empty = datasetTicker(
-    overviewModel([], createAnalyticsExclusions(), now),
+    overviewModel([], now),
   );
   assert.equal(empty.find((item) => item.key === 'net').tone, 'neutral');
   assert.equal(empty.find((item) => item.key === 'income').tone, 'neutral');
@@ -92,15 +84,13 @@ test('ticker ranks income and monthly highlights within the included dataset', (
     datedRow('rent', -200, 'Housing', '11'),
     datedRow('contract', 100, 'Contract', '11'),
     datedRow('interest', 120, 'Interest', '12'),
-    datedRow('excluded purchase', -900, 'Hidden', '11'),
+    datedRow('home purchase', -900, 'Home', '11'),
   ];
-  const exclusions = createAnalyticsExclusions();
-  exclusions.categories.add('Hidden');
-  const items = datasetTicker(overviewModel(rows, exclusions, now));
+  const items = datasetTicker(overviewModel(rows, now));
   assert.deepEqual(items.filter(item => item.key.startsWith('income-category:')).map(item => item.value), ['+€400.00', '+€120.00']);
   const find = key => items.find(item => item.key === key);
   assert.equal(find('most-spent').label, 'HIGHEST SPEND · NOV 2026');
-  assert.equal(find('most-spent').value, '€200.00');
+  assert.equal(find('most-spent').value, '€1,100.00');
   assert.equal(find('least-spent').label, 'LOWEST SPEND · SEPT 2026');
   assert.equal(find('least-spent').value, '€60.00');
   assert.equal(find('best-net').label, 'BEST NET · SEPT 2026');
@@ -110,7 +100,6 @@ test('ticker ranks income and monthly highlights within the included dataset', (
 test('charts follow the system palette and reduced-motion setting without changing the financial series', () => {
   const model = overviewModel(
     [row('salary', 1000, 'Income'), row('coffee', -10)],
-    createAnalyticsExclusions(),
     now,
   );
   const light = chartConfig('line', model),
@@ -138,7 +127,7 @@ test('charts follow the system palette and reduced-motion setting without changi
 
 
 test('compact charts rotate month labels and use a separate pie legend', () => {
-  const model = overviewModel([row('Coffee', -10)], createAnalyticsExclusions(), now);
+  const model = overviewModel([row('Coffee', -10)], now);
   const config = chartConfig('line', model, { compact: true });
   assert.equal(config.options.scales.x.ticks.minRotation, 90);
   assert.equal(config.options.scales.x.ticks.maxRotation, 90);

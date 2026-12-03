@@ -3694,10 +3694,8 @@ body {
 }
 .monthly-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-width: 0; }
 .monthly-title h1 { margin: 0; font-size: clamp(1.25rem, 2.4vw, 1.75rem); }
-.monthly-period { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
-.monthly-period .analytics-period-controls { justify-content: flex-start; flex-wrap: wrap; }
-.monthly-period .form-select { width: auto; }
-.monthly-review { padding: 0; border: 0; font-size: 14px; }
+.monthly-title .analytics-period-controls { justify-content: flex-start; flex-wrap: wrap; }
+.monthly-title .form-select { width: auto; }
 .monthly-actions, .monthly-controls { display: flex; flex-wrap: wrap; gap: 4px; }
 .monthly-actions { gap: 6px 12px; }
 .monthly-sort { display: flex; align-items: center; gap: 6px; }
@@ -3772,8 +3770,8 @@ body {
   min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 13.5px;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
 .monthly-breakdown-table th,

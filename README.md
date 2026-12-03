@@ -47,7 +47,7 @@ npm run preview
 
 Use **Create a new file** to start from scratch, or **Open an existing file** to continue with a CSV. Choose **Take a look around** directly below the cards to explore with a sample dataset.
 
-The demo contains 14 months of fictional transactions. Try **Categories** in the desktop sidebar to compare recurring rent, one-off repairs and a fully refunded purchase. Search for `#rome-weekend` to see a trip across categories, try excluding **Investments** in Analytics, or open **Dataset Health** to inspect intentionally incomplete records and a possible duplicate classification.
+The demo contains 14 months of fictional transactions. Try **Pro Analytics** in the desktop sidebar to compare recurring rent, one-off repairs and a fully refunded purchase. Search for `#rome-weekend` to see a trip across categories, try excluding **Investments** in Analytics, or open **Dataset Health** to inspect intentionally incomplete records and a possible duplicate classification.
 
 | Action | What happens |
 | --- | --- |
@@ -65,15 +65,15 @@ Use the desktop sidebar or smartphone bottom navigation to switch sections. Keyb
 
 | Section | Use it to |
 | --- | --- |
-| **Overview** | See all-time included net flow, income, expenses, this month's spending, recent activity and dataset health. Net flow is income minus expenses, not a bank-account balance. |
+| **Overview** | See all-time net flow, income, expenses, this month's spending, recent activity and dataset health. Net flow is income minus expenses, not a bank-account balance. |
 | **Transactions** | Search descriptions, amounts, classifications, tags and notes; sort records; filter by category, parent-qualified subcategory, income/expense/zero amounts and inclusive local date bounds. On desktop, unlock the file to edit or use bulk actions. |
 | **Analytics** | Choose a period and explore cash flow, spending, income and tags. Expand **Exclude categories** for category/subcategory rules or **Exclude transactions** for individual records. |
-| **Categories** | Compare monthly category and subcategory totals from the desktop sidebar. Shares the period and exclusions with Analytics. |
+| **Pro Analytics** | Compare monthly category and subcategory totals from the desktop sidebar. Shares the period with Analytics and uses all valid records for that period. |
 | **Dataset Health** | See how many issues affect how many transactions. Open an affected record to inspect it or, when unlocked, correct it. Expand “What gets checked?” for the checks and the custom classifications found in your file. |
 
 Use the category legend below the expenses pie chart to hide or show individual slices. This changes the chart only; use analytics exclusions to change which transactions contribute to totals.
 
-Overview cards use centered callouts at the bottom. **This month** opens Analytics with **Current Month** selected. **IN & OUT** uses the same **Last 12 Months** cash-flow chart as Analytics. Click or tap a month to inspect its transactions and use **Back to Overview** to return to the chart. Recent transaction rows open their details.
+Overview cards use centered callouts at the bottom. **This month** opens Analytics with **Current Month** selected. **IN & OUT** shows all valid transactions from the last 12 months. Click a month on desktop to inspect its transactions and use **Back to Overview** to return to the chart. On a smartphone, tap a month to see the amounts. Recent transaction rows open their details.
 
 ### Filters and analytics exclusions
 
@@ -81,27 +81,27 @@ Transaction filters combine with search. Choose **Tag** to match an exact tag, i
 
 In Analytics, select **Time Period** above the two exclusion panels. Each panel starts with **Include all** (green) and **Exclude all** (red). These controls affect only their own type of exclusion: category controls keep individual selections, and transaction controls keep category rules. Bulk transaction actions cover the entire dataset, even when the transaction search is active. Records covered by a category rule stay excluded until that rule is removed. You cannot add the same category exclusion twice. The monthly comparison always compares the current and previous calendar months using the same exclusions.
 
-**Period highlights** shows the three largest category/subcategory pairs for spending and income in Analytics and the largest of each in Overview, with their shares of the period. It also shows the tag with the largest net deficit and the tag with the largest net surplus. Analytics exclusions apply. Use the magnifying glass to inspect the matching records.
+**Period highlights** shows the three largest category/subcategory pairs for spending and income in Analytics and the largest of each in Overview, with their shares of the period. It also shows the tag with the largest net deficit and the tag with the largest net surplus. Exclusions apply to highlights in Analytics. Use the magnifying glass to inspect the matching records.
 
 In **Tags Breakdown**, tags are ordered by signed net balance, from the largest deficit to the highest surplus. The displayed balance keeps its sign and uses green for positive, red for negative and neutral text for zero. Expand a tag to see its balance, income and expenses, with subcategories listed directly under each spending category. The breakdown follows the selected period and exclusions. A transaction with multiple tags contributes its full amount to each tag.
 
 The magnifying glasses in breakdowns open the exact category/subcategory or tag, matching the source period, amount sign and exclusions. **Monthly Cash Flow Trend** follows **Time Period** at the top of Analytics. On a smartphone, tap a month in either cash flow chart to see its income and expenses in a tooltip. On a computer, hover to see the amounts or click to open the month's transactions within the chart's period and exclusions. **Back to Analytics** restores the analysis and the previous ledger search, sorting and filters. The selected category, subcategory, tag, type and date range appear in **Transaction filters**, where you can adjust them. **Clear** also removes the analytics exclusions from this ledger view.
 
-Open **Categories** under **Analytics** in the desktop sidebar to see the category breakdown. The tab is available on computers when the window is at least 768 px wide. Changing **Time Period** or the specific month in either section updates both. **Overall**, the default, shows all months present in the file. Analytics exclusions apply to the matrix. The category labels, month headings, top totals and right-hand **Total** column stay visible during scrolling. Expand individual categories or use **Expand all** and **Collapse all** to show or hide subcategories. The view opens in **Net**. Switch to **Spending** or **Income** to see outflows or inflows. Fixed euro bands make the red and green heatmap comparable across months. A dash means no matching transactions, while a zero balance can contain offsetting entries. Click a month or period total to inspect its transactions. **Back to Category breakdown** restores the expanded rows and table position.
+Open **Pro Analytics** under **Analytics** in the desktop sidebar to see the category breakdown. The tab is available on computers when the window is at least 768 px wide. Changing **Time Period** or the specific month in either section updates both. **Overall**, the default, shows all months present in the file. The category labels, month headings, top totals and right-hand **Total** column stay visible during scrolling. Expand individual categories or use **Expand all** and **Collapse all** to show or hide subcategories. The view opens in **Net**. Switch to **Spending** or **Income** to see outflows or inflows. Fixed euro bands make the red and green heatmap comparable across months. A dash means no matching transactions, while a zero balance can contain offsetting entries. Click a month or period total to inspect its transactions. **Back to Pro Analytics** restores the expanded rows and table position.
 
-Use **Sort by** to order categories and their subcategories by name or by signed total in the selected mode. The default, **Amount (absolute)**, puts the largest amounts first regardless of sign. Hover over a truncated category or subcategory name to read it in full. A shadow beside a fixed column indicates more months on that side. The sidebar uses icons throughout **Categories** to give the table more space.
+Use **Sort by** to order categories and their subcategories by name or by signed total in the selected mode. The default, **Amount (absolute)**, puts the largest amounts first regardless of sign. Hover over a truncated category or subcategory name to read it in full. A shadow beside a fixed column indicates more months on that side. The sidebar uses icons throughout **Pro Analytics** to give the table more space.
 
 Each breakdown shows up to eight rows initially. Use **Show More** to see the rest of that list.
 
-A yellow notice in Overview and Analytics counts active category, subcategory and individual transaction exclusions. Expand **Show details** to inspect classification rules, or choose **Review exclusions** to open the relevant controls without resetting your selections.
+A yellow notice in Analytics counts active category, subcategory and individual transaction exclusions. Expand **Show details** to inspect classification rules, or choose **Review exclusions** to open the relevant controls without resetting your selections.
 
-Exclusions do not delete or modify CSV rows. Overview and the ticker use all-time data with the current exclusions. Recent activity and Dataset Health cover every record. Invalid dates and amounts stay outside calculations until corrected. Filters and exclusions reset when a file is opened, closed or the page reloads.
+Exclusions apply only to Analytics and its transaction drilldowns. Overview and the ticker use all valid records across the entire file. Pro Analytics uses all valid records for the selected period. Recent activity and Dataset Health cover every record. Invalid dates and amounts stay outside calculations until corrected. Filters and exclusions reset when a file is opened, closed or the page reloads.
 
 ### Optional Need / Want classification
 
 Use **Need / Want** in the transaction editor to mark an expense as **Need** or **Want**, or leave it **Not classified**. Existing records start unclassified. Desktop bulk selection also supports assigning or clearing the value with **Apply**. Quick Input keeps its current formats; the editor selection applies to the inserted rows, like tags and notes.
 
-Overview shows all-time included spending across the three groups; Analytics uses the selected period and exclusions. Income and zero amounts do not contribute. Missing Need/Want is not a Dataset Health issue.
+Overview shows all-time spending across the three groups; Analytics uses the selected period and exclusions. Income and zero amounts do not contribute. Missing Need/Want is not a Dataset Health issue.
 
 Old seven-column CSVs remain supported. Saving exports an eighth column, `NeedWant`, containing blank, `need` or `want`. Import accepts these values without case sensitivity; other values produce an import error without replacing the open file.
 
@@ -192,7 +192,7 @@ Safari on Mac and Firefox use an updated copy, shared where the browser supports
 
 Confirming a download acknowledges the exported snapshot; edits made afterwards still remain unsaved. The undo button restores the last successfully saved dataset.
 
-Use **Close File** in the cream header for an in-app confirmation before leaving. The header also offers **Refresh page** on computers and tablets. With pending edits in an editable personal CSV, choose **Save changes**, **Discard changes**, or **Cancel**. An open transaction draft must pass the editor's validation before it can be saved. If the file is locked, cancel and unlock it to save. You can also use F5 or Ctrl/Cmd+R when the browser passes the shortcut to cream. Cream requests a native confirmation when a file is open and you reload from the browser toolbar or close the tab. The browser controls whether the prompt appears, and mobile browsers may skip it.
+Use **Close File** in the cream header for an in-app confirmation before leaving. The header also offers **Refresh page** on computers and tablets. With pending edits in an editable personal CSV, choose **Save changes**, **Discard changes**, or **Cancel**. An open transaction draft must pass the editor's validation before it can be saved. If the file is locked, cancel and unlock it to save. With a file open, F5 or Ctrl/Cmd+R asks for confirmation when the browser passes the shortcut to cream. On the landing page, refresh reloads immediately. Cream requests a native confirmation when a file is open and you reload from the browser toolbar or close the tab. The browser controls whether the prompt appears, and mobile browsers may skip it.
 
 Replacing an edited file asks before discarding pending changes. Filters do not count as file edits. Demo edits stay in memory and are discarded when you close, replace or reload the sample dataset. A personal file named `demo.csv` works normally.
 

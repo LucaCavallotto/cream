@@ -27,7 +27,7 @@ export default function Overview({
   onViewAll,
   onDrilldown,
 }) {
-  const flowModel = useMemo(() => analyticsModel(state.transactions, state.analyticsExclusions, 'last_12_months', ''), [state.transactions, state.analyticsExclusions]);
+  const flowModel = useMemo(() => analyticsModel(state.transactions, undefined, 'last_12_months', ''), [state.transactions]);
   const recent = [...state.transactions]
     .sort((a, b) =>
       compareTransactions(a, b, { column: 'Date', direction: 'desc' }),

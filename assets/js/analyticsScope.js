@@ -37,7 +37,7 @@ export function isExcludedFromAnalytics(transaction, exclusions) {
     exclusions.transactions.has(transaction.id);
 }
 
-export function selectAnalyticsTransactions(transactions, exclusions) {
+export function selectAnalyticsTransactions(transactions, exclusions = createAnalyticsExclusions()) {
   const valid = transactions.filter(t => Number.isFinite(t.Amount) && isValidTransactionDate(t.DateTime));
   return {
     included: valid.filter(t => !isExcludedFromAnalytics(t, exclusions)),

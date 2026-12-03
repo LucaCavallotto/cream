@@ -72,7 +72,7 @@ export async function openRows(page, rows) {
 
 export async function tab(page, name) {
   await page.getByRole('tab', { name, exact: true }).click();
-  const id = { Overview: 'overview', Transactions: 'list', Analytics: 'analytics', Categories: 'breakdown', 'Dataset Health': 'cleanup' }[name];
+  const id = { Overview: 'overview', Transactions: 'list', Analytics: 'analytics', 'Pro Analytics': 'breakdown', 'Dataset Health': 'cleanup' }[name];
   await expect(page.locator(`#${id}-tab-pane`)).toHaveCSS('opacity', '1');
 }
 

@@ -53,9 +53,10 @@ export default function Transactions({
       setBulkNeedWant('');
     }
   }, [state.isSelectionMode]);
+  const exclusions = state.analyticsReturnContext?.returnTab === 'Analytics' ? state.analyticsExclusions : undefined;
   const rows = useMemo(
     () =>
-      drilldownTransactions(state.transactions, state.analyticsExclusions, state.analyticsDrilldown, state.transactionFilters)
+      drilldownTransactions(state.transactions, exclusions, state.analyticsDrilldown, state.transactionFilters)
         .filter(
           (t) =>
             !state.searchQuery ||
@@ -75,7 +76,7 @@ export default function Transactions({
         .sort((a, b) => compareTransactions(a, b, state.sort)),
     [
       state.transactions,
-      state.analyticsExclusions,
+      exclusions,
       state.analyticsDrilldown,
       state.searchQuery,
       state.sort,

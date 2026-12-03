@@ -74,6 +74,30 @@ test('in-app refresh confirms a clean session and can discard edits without a se
   expect(browserDialogs).toEqual([]);
 });
 
+test('the landing allows browser reload and refresh shortcuts without a confirmation', async ({ page }) => {
+  await launch(page);
+  const shortcutIsFree = key => page.evaluate(value => window.dispatchEvent(new KeyboardEvent('keydown', {
+    key: value, ctrlKey: value === 'r', cancelable: true,
+  })), key);
+  expect(await shortcutIsFree('F5')).toBe(true);
+  expect(await shortcutIsFree('r')).toBe(true);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: /Take a look around/ }).click();
+  await expect(page.locator('#currentFileName')).toHaveText('demo.csv');
+  await page.getByRole('button', { name: 'Close File', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.locator('#landingView')).toBeVisible();
+  expect(await shortcutIsFree('F5')).toBe(true);
+  const dialogs = [];
+  page.on('dialog', async dialog => {
+    dialogs.push(dialog.type());
+    await dialog.dismiss();
+  });
+  await page.reload();
+  await expect(page.locator('#landingView')).toBeVisible();
+  expect(dialogs).toEqual([]);
+});
+
 test('the refresh shortcut keeps an invalid transaction draft open', async ({ page }) => {
   await launch(page);
   await openRows(page, [row('Original')]);

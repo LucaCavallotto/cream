@@ -38,14 +38,14 @@ test('cream opens the bundled demo in Overview and the shortcuts reach real data
   await expect(
     page.locator('#transactionsTbody .mobile-row-click'),
   ).toHaveCount(136);
-  await tab(page, 'Categories');
+  await tab(page, 'Pro Analytics');
   await page.getByRole('button', { name: 'Food & Dining', exact: true }).click();
   await page.getByRole('button', { name: /Food & Dining → Pizza, Sept? 2026/ }).click();
   await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(1);
   await expect(page.locator('#transactionsTbody')).toContainText('Pizza, supplì and drinks');
 });
 
-test('overview and ticker use all-time included totals while activity and dataset health keep every record', async ({
+test('overview and ticker keep all-time totals when Analytics has exclusions', async ({
   page,
 }) => {
   await launch(page);
@@ -65,10 +65,11 @@ test('overview and ticker use all-time included totals while activity and datase
     .locator('#analyticsExcludeCategory')
     .selectOption(JSON.stringify('Investments'));
   await page.locator('#analyticsAddExclusion').click();
+  await expect(page.locator('#metricExpenses')).toHaveText('€10.00');
   await tab(page, 'Overview');
-  await expect(page.locator('#overviewNet')).toHaveText('+€990.00');
-  await expect(page.locator('#overviewExpenses')).toHaveText('€10.00');
-  await expect(ticker).toContainText('+€990.00');
+  await expect(page.locator('#overviewNet')).toHaveText('+€490.00');
+  await expect(page.locator('#overviewExpenses')).toHaveText('€510.00');
+  await expect(ticker).toContainText('+€490.00');
   await expect(ticker).toContainText('NEEDS REPAIR');
   await expect(page.locator('.recent-transaction')).toHaveCount(4);
   await tab(page, 'Dataset Health');
@@ -439,7 +440,7 @@ test('Dataset Health count stays inside narrow desktop navigation without clippi
         range.selectNodeContents(element);
         return { text: element.textContent, lines: range.getClientRects().length, fits: element.scrollWidth <= element.clientWidth };
       }));
-      expect(labels.map(({ text }) => text)).toEqual(['Overview', 'Transactions', 'Analytics', 'Categories', 'Health']);
+      expect(labels.map(({ text }) => text)).toEqual(['Overview', 'Transactions', 'Analytics', 'Pro Analytics', 'Health']);
       for (const { text, lines, fits } of labels) {
         expect(lines, `${text} lines at ${width}px`).toBe(1);
         expect(fits, `${text} fits at ${width}px`).toBe(true);
@@ -597,9 +598,9 @@ test('the editable demo banner places the action alongside the message and stack
   const action = notice.getByRole('button', { name: 'Try adding a transaction' });
   await expect(action).toBeVisible();
   await expect(notice).toHaveCSS('flex-direction', 'row');
-  await tab(page, 'Categories');
+  await tab(page, 'Pro Analytics');
   await expect(notice).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Category breakdown' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pro Analytics' })).toBeVisible();
   await tab(page, 'Analytics');
   await expect(notice).toBeVisible();
   for (const colorScheme of ['light', 'dark']) {

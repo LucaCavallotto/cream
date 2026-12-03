@@ -45,7 +45,7 @@ test('scrolling across cash flow stays in Analytics and clicking a month opens i
   const beforeScroll = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 100);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(beforeScroll);
-  await expect(page.getByRole('tab', { name: 'Analytics' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Analytics', exact: true })).toHaveAttribute('aria-selected', 'true');
   await chart.scrollIntoViewIfNeeded();
   const scrollY = await page.evaluate(() => window.scrollY);
   await chart.click({ position });

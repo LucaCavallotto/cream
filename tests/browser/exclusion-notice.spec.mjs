@@ -21,7 +21,10 @@ for (const width of [390, 1280]) test(`exclusion notices preserve rules and open
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme });
     await tab(page, 'Overview');
-    const notice = page.locator('#overview-tab-pane .exclusions-notice');
+    await expect(page.locator('#overview-tab-pane .exclusions-notice')).toHaveCount(0);
+    await expect(page.locator('#overviewNet')).toHaveText('+€490.00');
+    await tab(page, 'Analytics');
+    const notice = page.locator('#analytics-tab-pane .exclusions-notice');
     await expect(notice).toContainText('1 category, 1 subcategory and 1 individual transaction');
     await notice.getByText('Show details', { exact: true }).click();
     await expect(notice.locator('li')).toHaveText(['Investments', 'Bar / Coffee']);

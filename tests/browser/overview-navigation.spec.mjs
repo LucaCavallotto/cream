@@ -75,8 +75,9 @@ test('clicking the Overview cash flow chart opens its month and returns to the c
   await chart.click({ position });
   await expect(page.locator('#filter-from')).toHaveValue('2026-10-01');
   await expect(page.locator('#filter-to')).toHaveValue('2026-10-31');
-  await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(1);
+  await expect(page.locator('#transactionsTbody .mobile-row-click')).toHaveCount(2);
   await expect(page.locator('#transactionsTbody')).toContainText('October coffee');
+  await expect(page.locator('#transactionsTbody')).toContainText('October shopping');
   await page.getByRole('button', { name: 'Back to Overview' }).click();
   await expect(search).toHaveValue('salary');
   await expect(page.locator('#overview-tab')).toHaveAttribute('aria-selected', 'true');

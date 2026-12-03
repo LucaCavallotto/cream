@@ -7,7 +7,7 @@ test('category breakdown stays out of phone navigation in either orientation', a
   for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(viewport);
     await expect(page.getByRole('tab')).toHaveCount(4);
-    await expect(page.getByRole('tab', { name: 'Categories' })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Pro Analytics' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Category breakdown' })).toHaveCount(0);
     const analytics = page.getByRole('tab', { name: 'Analytics' });
     await expect(analytics).toBeInViewport();

@@ -3,7 +3,7 @@ import { analyticsModel } from './analyticsModel.js';
 import { formatMoney } from './money.js';
 export { formatMoney } from './money.js';
 
-// The ticker uses the same validated, excluded scope as analytics, not market prices.
+// The ticker summarizes the valid records in the supplied dataset.
 export function datasetTicker(model) {
   const items = [
     {
@@ -81,13 +81,6 @@ export function datasetTicker(model) {
       tone: 'positive',
     });
   }
-  if (model.selection.excluded.length)
-    items.push({
-      key: 'excluded',
-      label: 'EXCLUDED',
-      value: `${model.selection.excluded.length} transaction${model.selection.excluded.length === 1 ? '' : 's'}`,
-      tone: 'neutral',
-    });
   if (model.selection.invalidCount)
     items.push({
       key: 'invalid',
@@ -98,6 +91,6 @@ export function datasetTicker(model) {
   return items;
 }
 
-export function overviewModel(transactions, exclusions, now = new Date()) {
-  return analyticsModel(transactions, exclusions, 'overall', '', now);
+export function overviewModel(transactions, now = new Date()) {
+  return analyticsModel(transactions, undefined, 'overall', '', now);
 }
