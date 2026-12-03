@@ -661,6 +661,28 @@ test('landing centers the hero, aligns the action cards, and keeps the demo clos
   }
 });
 
+test('landing explains the copy-based save flow when direct CSV saving is unavailable', async ({ page }) => {
+  await launch(page);
+  const note = page.getByRole('complementary', { name: 'Saving CSV files' });
+  await expect(note).toBeVisible();
+  await expect(note).toContainText('Safari on Mac, Firefox');
+  await expect(note).toContainText('shares or downloads an updated CSV');
+  await expect(note).toContainText('Use that copy next time');
+  await expect(note).toContainText('desktop Chrome, use Browse Files to save directly');
+  await expect(note).toContainText('over HTTPS or on localhost');
+
+  await page.getByRole('button', { name: /Take a look around/ }).click();
+  await expect(page.locator('#currentFileName')).toHaveText('demo.csv');
+  await page.evaluate(() => {
+    window.showOpenFilePicker = () => {};
+    window.showSaveFilePicker = () => {};
+  });
+  await page.getByRole('button', { name: 'Close File', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(page.locator('#landingView')).toBeVisible();
+  await expect(note).toHaveCount(0);
+});
+
 test('landing Open card highlights its full drop surface and imports the CSV', async ({ page }) => {
   await launch(page);
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });

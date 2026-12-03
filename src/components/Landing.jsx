@@ -18,6 +18,9 @@ function FilePreview() {
 }
 
 export default function Landing({ ready, readOnly, onCreate, onOpen, onDemo, demoLoading }) {
+  const canSaveDirectly = window.isSecureContext
+    && typeof window.showOpenFilePicker === 'function'
+    && typeof window.showSaveFilePicker === 'function';
   return (
     <main id="landingView" className="landing-view" tabIndex={-1}>
       <section className={`landing-hero ${readOnly ? 'landing-read-only' : ''}`} aria-label="Choose how to get started">
@@ -25,6 +28,16 @@ export default function Landing({ ready, readOnly, onCreate, onOpen, onDemo, dem
           <h1>Welcome to <CreamWordmark>.</CreamWordmark></h1>
           <p className="landing-description">{readOnly ? 'Open your CSV to explore transactions, analytics and dataset health.' : 'A clear view of your transactions, starting with a CSV. Create a new file or open one you already have.'}</p>
           {readOnly && <p className="landing-read-only-note"><i className="bi bi-laptop" aria-hidden="true" /> Create and edit your file on a computer. This device supports viewing only.</p>}
+          {!readOnly && !canSaveDirectly && (
+            <aside className="landing-save-note" aria-label="Saving CSV files">
+              <i className="bi bi-info-circle" aria-hidden="true" />
+              <div>
+                <strong>Saving CSV files</strong>
+                <p>In Safari on Mac, Firefox, and browsers without direct file access, <strong>Save Changes</strong> shares or downloads an updated CSV. Use that copy next time.</p>
+                <p>In desktop Chrome, use <strong>Browse Files</strong> to save directly to the original CSV when cream is open over HTTPS or on localhost.</p>
+              </div>
+            </aside>
+          )}
         </header>
         <div className="landing-actions">
           {!readOnly && <section className="landing-choice landing-new-file" aria-labelledby="newFileTitle">

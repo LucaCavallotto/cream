@@ -661,6 +661,22 @@ button.cream-wordmark:hover { color: var(--green); }
 }
 .landing-read-only-note { margin-top: 12px; font-size: 1rem; }
 .landing-read-only-note i { margin-right: 4px; }
+.landing-save-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.landing-save-note > i { flex: 0 0 auto; color: var(--muted); }
+.landing-save-note p { margin: 4px 0 0; }
 
 .landing-actions {
   display: grid;

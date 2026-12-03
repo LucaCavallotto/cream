@@ -16,6 +16,7 @@ export async function checkProtectedLanding(page, info, protectedDevice = true) 
       await expect(page.locator('#btnCreateNewFile')).toHaveCount(0);
       await expect(page.getByText('START FRESH', { exact: true })).toHaveCount(0);
       await expect(page.locator('.landing-read-only-note')).toHaveText('Create and edit your file on a computer. This device supports viewing only.');
+      await expect(page.getByRole('complementary', { name: 'Saving CSV files' })).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Browse Files', exact: true })).toBeEnabled();
       await expect(page.getByRole('button', { name: /Take a look around/ })).toBeEnabled();
       const welcome = await page.locator('.landing-welcome').boundingBox();

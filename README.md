@@ -188,6 +188,8 @@ Invalid dates, amounts, missing descriptions, malformed quoting or extra fields 
 - With a supported native file handle, cream writes to the selected file and shows a **Changes saved** notice.
 - In other supported desktop contexts, it downloads an updated CSV. Keep the downloaded copy as your new version; the original file is not overwritten automatically. After checking that the download finished, choose **Confirm saved** in the cream dialog. If it was cancelled or blocked, choose **Keep unsaved** and retry. Until confirmation, pending edits remain protected.
 
+Safari on Mac and Firefox use an updated copy, shared where the browser supports file sharing or downloaded otherwise. In desktop Chrome, open the CSV with **Browse Files** over HTTPS or on localhost to save directly to the original file.
+
 Confirming a download acknowledges the exported snapshot; edits made afterwards still remain unsaved. The undo button restores the last successfully saved dataset.
 
 Use **Close File** in the cream header for an in-app confirmation before leaving. The header also offers **Refresh page** on computers and tablets. With pending edits in an editable personal CSV, choose **Save changes**, **Discard changes**, or **Cancel**. An open transaction draft must pass the editor's validation before it can be saved. If the file is locked, cancel and unlock it to save. You can also use F5 or Ctrl/Cmd+R when the browser passes the shortcut to cream. Cream requests a native confirmation when a file is open and you reload from the browser toolbar or close the tab. The browser controls whether the prompt appears, and mobile browsers may skip it.
