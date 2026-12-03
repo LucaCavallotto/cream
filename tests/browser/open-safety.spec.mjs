@@ -30,9 +30,17 @@ test('a slow open checks current unsaved edits when the replacement is ready', a
 
 test('closing a file invalidates a pending open', async ({ page }) => {
   await prepare(page); await slowOpen(page);
-  await page.locator('#btnCloseFile').click();
-  await page.evaluate(() => window.releaseSlow());
-  await expect(page.locator('#landingView')).toBeVisible();
+  await page.getByRole('button', { name: 'Close File', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Confirm action' })
+    .getByRole('button', { name: 'Confirm', exact: true }).click();
+  const landing = page.locator('#landingView');
+  await expect(landing).toBeVisible();
+
+  await page.evaluate(async () => {
+    window.releaseSlow();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await expect(landing).toBeVisible();
   await expect(page.locator('#currentFileName')).toHaveCount(0);
 });
 
